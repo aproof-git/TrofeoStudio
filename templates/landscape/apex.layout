@@ -1,0 +1,24 @@
+# Trofeo Studio • apex • 1920 × 462
+rect x=2 y=5 w=16 h=0.85 color=#53E7FF opacity=100
+rect x=18 y=5 w=16 h=0.85 color=#507AFF opacity=100
+rect x=34 y=5 w=16 h=0.85 color=#E677FF opacity=100
+rect x=50 y=5 w=16 h=0.85 color=#FF5366 opacity=100
+rect x=66 y=5 w=16 h=0.85 color=#FFCC67 opacity=100
+rect x=82 y=5 w=16 h=0.85 color=#ACFC52 opacity=100
+text x=16 y=21 anchor=c w=26 size=4 color=#53E7FF font=smooth weight=medium text="APEX    /    FPS"
+text x=16 y=50 anchor=c w=27 size=17 color=#EFF7FF font=smooth weight=medium text="{fps}"
+bar x=3 y=77 w=26 h=1.5 value=fps color=#53E7FF back=#233347 max=240 color2=#E677FF
+text x=42 y=21 anchor=c w=19 size=4 color=#53E7FF font=smooth weight=medium text="CPU"
+text x=42 y=45 anchor=c w=19 size=8 color=#EFF7FF font=smooth weight=medium text="{cpu_temp}"
+text x=42 y=66 anchor=c w=19 size=4 color=#EFF7FF font=smooth weight=medium text="{cpu_freq}"
+bar x=33 y=77 w=18 h=1.5 value=cpu color=#53E7FF back=#233347
+text x=64 y=21 anchor=c w=19 size=4 color=#E677FF font=smooth weight=medium text="GPU"
+text x=64 y=45 anchor=c w=19 size=8 color=#EFF7FF font=smooth weight=medium text="{gpu_temp}"
+text x=64 y=66 anchor=c w=19 size=4 color=#EFF7FF font=smooth weight=medium text="{gpu_power}"
+bar x=55 y=77 w=18 h=1.5 value=gpu color=#E677FF back=#233347
+text x=86 y=21 anchor=c w=19 size=4 color=#ACFC52 font=smooth weight=medium text="RAM"
+text x=86 y=45 anchor=c w=19 size=8 color=#EFF7FF font=smooth weight=medium text="{ram}"
+text x=86 y=66 anchor=c w=19 size=4 color=#EFF7FF font=smooth weight=medium text="{ram_used}"
+bar x=77 y=77 w=18 h=1.5 value=ram color=#ACFC52 back=#233347
+text x=16 y=90 anchor=c w=26 size=3 color=#ABC2DC font=smooth weight=medium text="{time_short}"
+spectrum x=33 y=83 w=63 h=12 shape=row style=mirror sym=true bars=64 gap=12 color=#53E7FF color2=#E677FF

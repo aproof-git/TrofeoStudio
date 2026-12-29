@@ -1,0 +1,21 @@
+# Trofeo Studio • prism • 1920 × 462
+rect x=2 y=4 w=16 h=0.85 color=#53E7FF opacity=100
+rect x=18 y=4 w=16 h=0.85 color=#507AFF opacity=100
+rect x=34 y=4 w=16 h=0.85 color=#E677FF opacity=100
+rect x=50 y=4 w=16 h=0.85 color=#FF5366 opacity=100
+rect x=66 y=4 w=16 h=0.85 color=#FFCC67 opacity=100
+rect x=82 y=4 w=16 h=0.85 color=#ACFC52 opacity=100
+rect x=2 y=95 w=16 h=0.85 color=#53E7FF opacity=100
+rect x=18 y=95 w=16 h=0.85 color=#507AFF opacity=100
+rect x=34 y=95 w=16 h=0.85 color=#E677FF opacity=100
+rect x=50 y=95 w=16 h=0.85 color=#FF5366 opacity=100
+rect x=66 y=95 w=16 h=0.85 color=#FFCC67 opacity=100
+rect x=82 y=95 w=16 h=0.85 color=#ACFC52 opacity=100
+ring x=13 y=42 w=13 h=54 anchor=c value=cpu text="{cpu}" thick=11 color=#53E7FF back=#223048
+text x=13 y=82 anchor=c w=22 size=4 color=#53E7FF font=smooth weight=medium text="CPU  {cpu_temp}   {cpu_freq}"
+ring x=87 y=42 w=13 h=54 anchor=c value=gpu text="{gpu}" thick=11 color=#E677FF back=#223048
+text x=87 y=82 anchor=c w=22 size=4 color=#E677FF font=smooth weight=medium text="GPU  {gpu_temp}   {gpu_power}"
+text x=50 y=17 anchor=c w=50 size=4 color=#ABC2DC font=smooth weight=medium text="PRISM    /    {time_short}"
+text x=50 y=39 anchor=c w=50 size=8 color=#EFF7FF font=smooth weight=medium text="{fps} FPS     RAM {ram}"
+spectrum x=27 y=54 w=46 h=19 shape=row style=area sym=true bars=64 gap=12 color=#53E7FF color2=#E677FF
+text x=50 y=84 anchor=c w=48 size=3 color=#EFF7FF font=smooth weight=medium text="{song}"

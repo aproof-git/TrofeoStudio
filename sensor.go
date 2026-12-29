@@ -208,7 +208,7 @@ func draw(t string, v, m values, limit values, status string) string {
 	return t
 }
 func write(file, text string) error {
-	f, e := os.CreateTemp(filepath.Dir(file), "x3d-*.tmp")
+	f, e := os.CreateTemp(filepath.Dir(file), "studio-*.tmp")
 	if e != nil {
 		return e
 	}

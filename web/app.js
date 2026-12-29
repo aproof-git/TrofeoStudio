@@ -95,7 +95,7 @@ async function init(id, t = 0) {
   D = await api('state')
   choose(
     D.DB.Profiles.find(
-      (x) => x.ID === (id || D.DB.Active?.ID || 'x3d-duel'),
+      (x) => x.ID === (id || D.DB.Active?.ID || 'duel'),
     ) || D.DB.Profiles[0],
     t,
   )
@@ -107,7 +107,7 @@ function render() {
     (D.Driver ? 'Treiber läuft' : 'Treiber inaktiv') +
     '   /   ' +
     (act
-      ? act.Name + (act.Log ? ' · CSV an' : '')
+      ? act.Name + (act.C.orientation === 'landscape' ? ' · Querformat' : ' · Hochformat') + (act.Log ? ' · CSV an' : '')
       : 'Noch kein Studio-Profil aktiv')
   $('#name').value = p.Name
   $('#dirty').textContent = dirty ? '●' : ''
@@ -149,6 +149,35 @@ function view() {
   ;[home, editor, media, sensors, params, checks][tab]()
   paint()
 }
+function oriented(source, to) {
+  const x = structuredClone(source)
+  if (x.C.orientation === to) return x
+  const next = x.Other
+  const C = {orientation: x.C.orientation}
+  for (const key of ['layout', 'tiles', 'background_fit', 'background_position', 'background_offset_x', 'background_offset_y']) {
+    if (key in x.C) C[key] = x.C[key]
+    delete x.C[key]
+    if (key in next.C) x.C[key] = next.C[key]
+  }
+  x.Other = {Layout:x.Layout, C}
+  x.Layout = next.Layout
+  x.C.orientation = to
+  return x
+}
+function switchOrientation(to) {
+  if (rawBad) {
+    $('#orientation').value = p.C.orientation
+    return msg('Konfiguration erst korrigieren.', true)
+  }
+  p = oriented(p, to)
+  sel = -1
+  mark()
+  view()
+}
+$('#orientation').onchange = e => switchOrientation(e.target.value)
+function both() {
+  return D.DB.Profiles.flatMap(x => ['portrait','landscape'].map(to => oriented(x,to)))
+}
 function make(copy) {
   if (!discard()) return
   let name = prompt('Profilname', copy ? p.Name + ' Kopie' : 'Mein Dashboard')
@@ -163,7 +192,8 @@ function make(copy) {
     x.Layout =
       'text x=50 y=8 w=90 size=6 anchor=c color=#70FFDB font=smooth text="{time_short}"\ntext x=50 y=90 w=90 size=4 anchor=c color=#FFFFFF font=smooth text="CPU {cpu_temp}   GPU {gpu_temp}"'
   }
-  choose(x, 1)
+  if (!copy) x.Other.Layout = x.Layout.replace('y=8 ', 'y=28 ').replace('y=90 ', 'y=70 ')
+  choose(oriented(x, p.C.orientation), 1)
   mark()
 }
 $('#new').onclick = () => make(false)
@@ -173,8 +203,8 @@ $('#name').oninput = (e) => {
   mark()
 }
 $('#restore').onclick = () => {
-  if (confirm('Originalvorlage als Entwurf laden?')) {
-    choose(D.Factory.find((x) => x.ID === p.ID))
+  if (confirm('Beide Ausrichtungen auf die Originalvorlage zurücksetzen?')) {
+    choose(oriented(D.Factory.find((x) => x.ID === p.ID), p.C.orientation))
     mark()
   }
 }
@@ -213,7 +243,7 @@ $('#quit').onclick = async () => {
     await api('quit')
     dirty = false
     document.body.textContent =
-      'Studio beendet. Du kannst dieses Fenster schließen.'
+      'Studio beendet. Das Fenster kann geschlossen werden.'
   }
 }
 function showDialog() {
@@ -264,6 +294,8 @@ function field(a, title, v, fn, c = [], type = 'text', ph = '', help = '') {
 }
 const labels = {
   layout: 'Layout',
+  orientation: 'Ausrichtung',
+  flip: 'Um 180° drehen',
   weather_city: 'Ort',
   background: 'Hintergrund',
   background_fit: 'Skalierung',
@@ -295,12 +327,13 @@ function cfg(a, k, raw = false) {
     (raw ? k : labels[k] || k) + (f.r ? ' ↻' : ''),
     v,
     (x) => {
+      if (k === 'orientation') return switchOrientation(x)
       if (x === '') delete p.C[k]
       else p.C[k] = x
       mark()
       if (!raw && ['layout', 'background'].includes(k)) view()
     },
-    choices.length ? ['', ...choices, ...(v ? [v] : [])] : [],
+    k === 'orientation' ? ['portrait','landscape'] : choices.length ? ['', ...choices, ...(v ? [v] : [])] : [],
     f.t === 'Secret'
       ? 'password'
       : ['Float', 'int'].includes(f.t)
@@ -354,7 +387,7 @@ function home() {
   group(d, 'layout orientation weather_city flip')
   note(
     d,
-    'Custom nutzt deine eigenen Ebenen. Die Uhr und der Ort kommen aus Trofeo.',
+    'Das Layout custom verwendet die Ebenen aus dem Editor. Uhrzeit und Ort liefert der Treiber.',
   )
   d = card('Hintergrund')
   cfg(d, 'background')
@@ -463,7 +496,7 @@ function sensors() {
   let mapping = fold(d, 'Sensoren zuordnen · je Profil')
   note(
     mapping,
-    'Wähle passende Messpunkte aus deinem lokalen LHM. Automatisch nutzt die Namen oben und bekannte Sensornamen. Ohne eindeutigen Treffer bleibt der Wert leer.',
+    'Messpunkte aus LibreHardwareMonitor auswählen. Die automatische Zuordnung verwendet die eingetragenen Namen und bekannte Sensorbezeichnungen. Ohne eindeutigen Treffer bleibt der Wert leer.',
   )
   let fields = el('div', mapping)
   btn(mapping, 'Lokale Sensoren laden', async () => {
@@ -629,11 +662,16 @@ function params() {
       c[m[1]] = m[2].trim()
     }
     if (!rawBad) {
-      p.C = c
-      list()
+      if (c.orientation !== p.C.orientation) {
+        if (['landscape','portrait'].includes(c.orientation)) return switchOrientation(c.orientation)
+        rawBad = true
+      } else {
+        p.C = c
+        list()
+      }
     }
     err.textContent = rawBad
-      ? 'Fehlendes = oder doppelter Schlüssel'
+      ? 'Ausrichtung, Gleichheitszeichen und doppelte Schlüssel prüfen'
       : 'Übernommen'
     mark()
   }
@@ -642,14 +680,14 @@ function checks() {
   let d = card('Profilprüfung')
   note(
     d,
-    'Prüft den aktuellen Entwurf oder alle gespeicherten Profile. Der Rendertest ruft trofeo_lcd.exe für jedes Profil ohne LCD-Zugriff auf.',
+    'Prüft den aktuellen Entwurf oder beide Ausrichtungen aller gespeicherten Profile. Der Rendertest ruft trofeo_lcd.exe für jedes Profil ohne LCD-Zugriff auf.',
   )
   let r = row(d),
     out = el('pre', d)
   async function check(batch, real) {
     out.textContent = ''
     for (let x of batch) {
-      out.textContent += x.Name + ' … '
+      out.textContent += x.Name + (x.C.orientation === 'portrait' ? ' · Hochformat' : ' · Querformat') + ' … '
       try {
         await api(real ? 'preview' : 'validate', { P: x })
         out.textContent += 'OK\n'
@@ -659,12 +697,12 @@ function checks() {
     }
   }
   btn(r, 'Entwurf prüfen', () => check([p], false))
-  btn(r, 'Alle prüfen', () => check(D.DB.Profiles, false))
-  btn(r, 'Alle rendern', () => check(D.DB.Profiles, true))
+  btn(r, 'Alle prüfen', () => check(both(), false))
+  btn(r, 'Alle rendern', () => check(both(), true))
   d = card('Anmeldung & Betrieb')
   note(
     d,
-    'Den Treiber-Autostart separat einrichten. Für dynamische Sensoren und CSV kann die zusätzliche Aufgabe TrofeoStudioX3D das Studio ohne Browser starten. Die EXE muss am selben Ort bleiben.',
+    'Den Treiber-Autostart separat einrichten. Für dynamische Sensoren und CSV kann die zusätzliche Studio-Aufgabe das Studio ohne Browser starten. Die EXE muss am selben Ort bleiben.',
   )
   r = row(d)
   for (let mode of ['on', 'off'])
@@ -676,7 +714,7 @@ function checks() {
       async () => {
         if (
           confirm(
-            'Aufgabe TrofeoStudioX3D ' +
+            'Studio-Aufgabe ' +
               (mode === 'on' ? 'einrichten oder ersetzen?' : 'entfernen?'),
           )
         ) {

@@ -8,6 +8,7 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	pngfmt "image/png"
 	"io"
 	"io/fs"
 	"maps"
@@ -77,6 +78,14 @@ func load() error {
 	}
 	if json.Unmarshal(b, &db) != nil || len(db.Profiles) == 0 {
 		return fmt.Errorf("StudioData/profiles.json beschädigt. Bitte Sicherung wiederherstellen.")
+	}
+	if upgrade(&db) {
+		if e := write(data+"Backup/"+time.Now().Format("20060102-150405.000000000")+"-pre-1.2.json", string(b)); e != nil {
+			return e
+		}
+		if e := save(db); e != nil {
+			return e
+		}
 	}
 	if db.Active != nil && (!current() || validate(*db.Active) != nil) {
 		db.Active = nil
@@ -196,8 +205,8 @@ func update() error {
 	peak(live, high)
 	if dynamic(p) {
 		s := draw(p.Layout, live, high, p.Warn, status)
-		if s != contents(p.layoutFile()) {
-			if e := write(p.layoutFile(), s); e != nil {
+		if s != contents(p.activeFile()) {
+			if e := write(p.activeFile(), s); e != nil {
 				return e
 			}
 		}
@@ -282,7 +291,26 @@ func preview(p Profile, mode string) ([]byte, error) {
 	if e != nil || !bytes.HasPrefix(b, []byte("\x89PNG")) {
 		return nil, fmt.Errorf("PNG fehlt · %.800s", out)
 	}
+	if e := checkPNG(p.C, b); e != nil {
+		return nil, e
+	}
 	return b, nil
+}
+func checkPNG(c Config, b []byte) error {
+	info, e := pngfmt.DecodeConfig(bytes.NewReader(b))
+	if e != nil {
+		return fmt.Errorf("PNG ungültig · %w", e)
+	}
+	if c["panel"] == "trofeo-9.16" {
+		w, h := 1920, 462
+		if c["orientation"] == "portrait" {
+			w, h = h, w
+		}
+		if info.Width != w || info.Height != h {
+			return fmt.Errorf("PNG mit %d × %d Pixeln, erwartet %d × %d", info.Width, info.Height, w, h)
+		}
+	}
+	return nil
 }
 func persist(p Profile, op string) error {
 	d := db
@@ -527,6 +555,6 @@ func main() {
 	defer mu.Unlock()
 	if db.Active != nil && current() && dynamic(*db.Active) {
 		p := db.Active
-		write(p.layoutFile(), draw(p.Layout, nil, nil, p.Warn, "STUDIO AUS"))
+		write(p.activeFile(), draw(p.Layout, nil, nil, p.Warn, "STUDIO AUS"))
 	}
 }

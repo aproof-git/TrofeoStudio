@@ -1,6 +1,6 @@
-# Project Neon X3D | portrait
+# Original | portrait
 rect x=0 y=0 w=100 h=16 color=#010711 opacity=58
-text x=6 y=2.4 anchor=l size=4 w=59 font=smooth weight=medium color=#E2F8FF text="NEON X3D"
+text x=6 y=2.4 anchor=l size=4 w=59 font=smooth weight=medium color=#E2F8FF text="ORIGINAL"
 text x=94 y=2.4 anchor=r size=4 w=28 font=smooth color=#86EDFF text="{time_short}"
 rect x=6 y=4.4 w=42 h=0.16 color=#48DAFF
 rect x=52 y=4.4 w=42 h=0.16 color=#FF3248

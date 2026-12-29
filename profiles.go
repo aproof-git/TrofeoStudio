@@ -20,6 +20,7 @@ type Profile struct {
 	Bindings              map[string]string
 	Log                   bool
 	Warn                  values
+	Other                 *Variant
 }
 type DB struct {
 	Profiles []Profile
@@ -50,7 +51,7 @@ func factory() []Profile {
 	var opt options
 	json.Unmarshal([]byte(templateText("Horizon.json")), &opt)
 	var list []Profile
-	for i, id := range strings.Fields("x3d-duel x3d-apex x3d-prism x3d-focus x3d-original x3d-mood-game x3d-mood-focus x3d-thermal x3d-horizon neon-x3d") {
+	for i, id := range strings.Fields("duel apex prism focus original mood-game mood-focus thermal horizon neon") {
 		c := parseConf(`panel=trofeo-9.16
 orientation=portrait
 flip=false
@@ -88,7 +89,7 @@ perf_log=false`)
 			}
 			c["layout"] = "tiles"
 		}
-		list = append(list, Profile{id, []string{"Duel", "Apex", "Prism", "Focus", "Original", "Mood Gaming", "Mood Focus", "Thermal", "Horizon Pro", "Neon X3D"}[i], l, "", c, map[string]string{}, false, opt.WarnC})
+		list = append(list, Profile{id, []string{"Duel", "Apex", "Prism", "Focus", "Original", "Mood Gaming", "Mood Focus", "Thermal", "Horizon Pro", "Neon"}[i], l, "", c, map[string]string{}, false, opt.WarnC, wide(id)})
 	}
 	return list
 }

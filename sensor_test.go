@@ -20,7 +20,7 @@ func TestSensorTypes(t *testing.T) {
 	if e != nil || len(v) != 16 || v["REAR"] != 873 || v["TOP"] != 821 || v["PUMP"] != 3342 || val(v, "GPU1") != "0" || val(v, "GPU_W") != "--" || val(v, "DELTA") != "10" || v["CPU"] != 50.9 || v["SSD2"] != 45 {
 		t.Fatal(v, e)
 	}
-	a, _ := os.ReadFile("templates/x3d-horizon.layout")
+	a, _ := os.ReadFile("templates/horizon.layout")
 	o, _ := os.ReadFile("templates/Horizon.json")
 	var opt options
 	if json.Unmarshal(o, &opt) != nil {

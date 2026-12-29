@@ -1,0 +1,22 @@
+# Trofeo Studio • focus • 1920 × 462
+rect x=1 y=4 w=31 h=92 color=#06101F opacity=78
+rect x=1 y=4 w=31 h=0.7 color=#53E7FF opacity=100
+text x=16.5 y=20 anchor=c w=28 size=4 color=#53E7FF font=smooth weight=medium text="FOCUS   /   {date}"
+text x=16.5 y=48 anchor=c w=28 size=12 color=#EFF7FF font=smooth weight=medium text="{time_short}"
+text x=16.5 y=79 anchor=c w=28 size=4 color=#ABC2DC font=smooth weight=medium text="{weather_city}   {weather_temp}"
+text x=49 y=18 anchor=c w=26 size=4 color=#53E7FF font=smooth weight=medium text="CPU   {cpu}"
+bar x=36 y=27 w=26 h=1.5 value=cpu color=#53E7FF back=#233347
+text x=49 y=46 anchor=c w=26 size=4 color=#E677FF font=smooth weight=medium text="RAM   {ram}"
+bar x=36 y=55 w=26 h=1.5 value=ram color=#E677FF back=#233347
+text x=49 y=74 anchor=c w=26 size=4 color=#72FFDB font=smooth weight=medium text="GPU   {gpu}"
+bar x=36 y=83 w=26 h=1.5 value=gpu color=#72FFDB back=#233347
+rect x=67 y=4 w=32 h=92 color=#06101F opacity=78
+rect x=67 y=4 w=32 h=0.7 color=#72FFDB opacity=100
+text x=69 y=19 anchor=l w=9 size=3 color=#72FFDB font=smooth weight=medium text="DOWN"
+text x=97 y=19 anchor=r w=18 size=4 color=#EFF7FF font=smooth weight=medium text="{net_down}"
+text x=69 y=39 anchor=l w=9 size=3 color=#72FFDB font=smooth weight=medium text="UP"
+text x=97 y=39 anchor=r w=18 size=4 color=#EFF7FF font=smooth weight=medium text="{net_up}"
+text x=69 y=59 anchor=l w=9 size=3 color=#72FFDB font=smooth weight=medium text="READ"
+text x=97 y=59 anchor=r w=18 size=4 color=#EFF7FF font=smooth weight=medium text="{disk_read}"
+text x=69 y=79 anchor=l w=9 size=3 color=#72FFDB font=smooth weight=medium text="WRITE"
+text x=97 y=79 anchor=r w=18 size=4 color=#EFF7FF font=smooth weight=medium text="{disk_write}"

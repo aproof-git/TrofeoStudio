@@ -1,4 +1,4 @@
-# X3D   /   462 x 1920
+# Trofeo Studio   /   462 x 1920
 rect x=0 y=0 w=100 h=24 color=#03060D opacity=66
 rect x=0 y=70 w=100 h=30 color=#03060D opacity=72
 text x=50 y=3 anchor=c size=3 w=89 font=smooth weight=medium color=#49EBFF text="FOCUS   /   {weather_city}"

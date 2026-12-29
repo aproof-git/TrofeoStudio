@@ -45,6 +45,29 @@ with sync_playwright() as pw:
         assert page.evaluate("()=>D.Media.length===0")
         click("Editor")
         shot("editor")
+        for i in range(10):
+            f("#list button").nth(i).click()
+            orig = page.evaluate("p.Layout")
+            f("#orientation").select_option("landscape")
+            assert page.evaluate("p.C.orientation==='landscape' && p.Other.C.orientation==='portrait'")
+            assert f("#size").inner_text() == "1920 × 462"
+            if i == 8:
+                shot("landscape")
+            if "--screenshots" in sys.argv:
+                f("#screen").screenshot(path=str(root / f"wide-{i}.png"))
+                if os.getenv("PREVIEWS"):
+                    shutil.copy(root / f"wide-{i}.png",os.environ["PREVIEWS"])
+            issues = page.evaluate("""() => {
+              const b=document.querySelector('#screen').getBoundingClientRect()
+              const boxes=[...document.querySelectorAll('.layer,.tile')].filter(e=>e.textContent).map(e=>({...e.getBoundingClientRect().toJSON(),t:e.textContent}))
+              return boxes.filter((a,j)=>a.left<b.left-1 || a.right>b.right+1 || a.top<b.top-1 || a.bottom>b.bottom+1 ||
+                boxes.slice(j+1).some(c=>Math.min(a.right,c.right)-Math.max(a.left,c.left)>1 && Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>1)).map(a=>a.t)
+            }""")
+            assert not issues, (i, issues)
+            f("#orientation").select_option("portrait")
+            assert page.evaluate("p.Layout") == orig
+        f("#list button").nth(8).click()
+        click("Editor")
         page.route(
             "**/api/live",
             lambda route: route.fulfill(
@@ -96,7 +119,7 @@ with sync_playwright() as pw:
         click("Prüfung")
         click("Alle prüfen")
         page.wait_for_function(
-            "()=>document.querySelector('pre').textContent.split('OK').length===11"
+            "()=>document.querySelector('pre').textContent.split('OK').length===21"
         )
         shot("checks")
         for i in range(10):
@@ -153,24 +176,32 @@ with sync_playwright() as pw:
         click("Entwurf prüfen")
         page.wait_for_timeout(200)
         print(f("pre").inner_text(), errors)
+        portrait = page.evaluate("p.Layout")
+        f("#orientation").select_option("landscape")
+        page.evaluate("()=>{p.Layout+='\\n# wide edit'; mark()}")
         click("Speichern")
-        page.wait_for_timeout(250)
+        page.wait_for_function("()=>!pending")
         print(f("#toast").inner_text())
         assert f("#list button").count() == 11
+        assert page.evaluate("p.Layout.endsWith('# wide edit') && p.C.orientation==='landscape'")
+        f("#orientation").select_option("portrait")
+        assert page.evaluate("p.Layout") == portrait
+        f("#orientation").select_option("landscape")
         click("Auf LCD anwenden ↗")
-        page.wait_for_timeout(300)
+        page.wait_for_function("()=>!pending")
         assert "Testprofil" in f("#active").inner_text()
         f("#list button").nth(8).click()
         click("Auf LCD anwenden ↗")
-        page.wait_for_timeout(300)
+        page.wait_for_function("()=>!pending")
         click("Prüfung")
         click("Alle prüfen")
         page.wait_for_timeout(400)
+        page.wait_for_function("()=>document.querySelector('pre').textContent.split('OK').length===23")
         print(f("pre").inner_text())
-        assert f("pre").inner_text().count("OK") == 11
+        assert f("pre").inner_text().count("OK") == 22
         f("#list button").last.click()
         click("Löschen")
-        page.wait_for_timeout(200)
+        page.wait_for_function("()=>!pending")
         assert f("#list button").count() == 10
         assert not errors, errors
         print("Browser PASS")

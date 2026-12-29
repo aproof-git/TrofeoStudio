@@ -302,6 +302,7 @@ const demo = {
   song: 'Neon · Horizon',
   date: '29.12.2026',
   cpu_mhz: '5100',
+  disk: '32%', disk_read: '120 MB/s', disk_write: '38 MB/s', net_down: '12 MB/s', net_up: '2 MB/s',
   gpu_hotspot: '71°C',
 }
 const samples = {
@@ -333,6 +334,8 @@ function paint() {
     l = $('#layers'),
     portrait = c.orientation === 'portrait',
     ratio = portrait ? 462 / 1920 : 1920 / 462
+  $('main').classList.toggle('landscape', !portrait)
+  $('#orientation').value = c.orientation
   let w = Math.min(stage.clientWidth - 16, (stage.clientHeight - 20) * ratio),
     h = w / ratio
   s.style.width = w + 'px'
@@ -371,6 +374,12 @@ function paint() {
   let scale = Math.min(w, h) / 462
   if (c.layout === 'tiles') {
     let rows = (c.tiles || '').split('|')
+    if (portrait) {
+      const tiles = rows.flatMap(r => r.split(','))
+      const cols = tiles.length > 6 ? 2 : 1
+      rows = []
+      for (let i=0; i<tiles.length; i+=cols) rows.push(tiles.slice(i,i+cols).join(','))
+    }
     l.style.display = 'grid'
     l.style.gap = '4px'
     l.style.padding = '5px'
@@ -402,7 +411,7 @@ function paint() {
           flex: 1,
           height: '100%',
           whiteSpace: 'pre-line',
-          fontSize: 24 * scale + 'px',
+          fontSize: 21 * scale + 'px',
           backgroundColor:
             'rgba(4,12,24,' + +(c.tiles_opacity ?? 60) / 100 + ')',
         })

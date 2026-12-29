@@ -48,9 +48,15 @@ func startDriver() error {
 }
 func login(enable bool) error {
 	exe, _ := os.Executable()
-	args := []string{"/Delete", "/TN", "TrofeoStudioX3D", "/F"}
+	task := "TrofeoStudio"
+	legacy := exec.Command(filepath.Join(os.Getenv("SystemRoot"), "System32", "schtasks.exe"), "/Query", "/TN", "TrofeoStudioX3D")
+	hide(legacy)
+	if legacy.Run() == nil {
+		task = "TrofeoStudioX3D"
+	}
+	args := []string{"/Delete", "/TN", task, "/F"}
 	if enable {
-		args = []string{"/Create", "/TN", "TrofeoStudioX3D", "/SC", "ONLOGON", "/IT", "/RL", "HIGHEST", "/TR", `"` + exe + `" --silent`, "/F"}
+		args = []string{"/Create", "/TN", task, "/SC", "ONLOGON", "/IT", "/RL", "HIGHEST", "/TR", `"` + exe + `" --silent`, "/F"}
 	}
 	cmd := exec.Command(filepath.Join(os.Getenv("SystemRoot"), "System32", "schtasks.exe"), args...)
 	hide(cmd)

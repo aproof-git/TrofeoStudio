@@ -457,3 +457,17 @@ aside {
     min-width: 100%;
   }
 }
+
+#orientation {margin-top: 8px; width:100%}
+#stage {grid-template: minmax(0,1fr) / minmax(0,1fr)}
+@media (min-width:851px) {
+  main.landscape { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:clamp(245px,42vh,490px) minmax(0,1fr) }
+  .landscape aside {grid-area:1/1/3/2}
+  .landscape #work {grid-area:2/2; border-top:1px solid var(--b)}
+  .landscape #preview {grid-area:1/2;width:100%;padding:10px 24px;display:grid;grid-template-columns:1fr 160px 1fr;grid-template-rows:auto minmax(0,1fr) auto;column-gap:18px}
+  .landscape #orientation {margin:0}
+  .landscape #preview>.row:last-of-type {grid-area:1/3;justify-content:end}
+  .landscape #mode {max-width:155px}
+  .landscape #stage {grid-area:2/1/3/4;min-height:0;margin:6px 0}
+  .landscape #preview p {grid-column:1/-1;margin:0}
+}
