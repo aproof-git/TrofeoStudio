@@ -1,4 +1,4 @@
-# Trofeo Studio X3D
+# Trofeo Studio
 
 **Dashboard-Editor für das Thermalright Trofeo Vision 9.16**
 
