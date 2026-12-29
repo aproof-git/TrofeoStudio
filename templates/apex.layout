@@ -1,4 +1,4 @@
-# X3D   /   462 x 1920
+# Trofeo Studio   /   462 x 1920
 rect x=0 y=0 w=100 h=21 color=#03060D opacity=66
 rect x=0 y=70 w=100 h=30 color=#03060D opacity=72
 text x=6 y=2.7 anchor=l size=4 w=43 font=smooth weight=medium color=#49EBFF text="APEX  /  RGB"

@@ -1,0 +1,19 @@
+# Trofeo Studio • original • 1920 × 462
+rect x=2 y=4 w=20 h=92 color=#06101F opacity=78
+rect x=2 y=4 w=20 h=0.7 color=#72FFDB opacity=100
+text x=12 y=17 anchor=c w=17 size=4 color=#72FFDB font=smooth weight=medium text="CPU"
+text x=12 y=39 anchor=c w=17 size=8 color=#EFF7FF font=smooth weight=medium text="{cpu_temp}"
+text x=12 y=59 anchor=c w=17 size=4 color=#ABC2DC font=smooth weight=medium text="{cpu_freq}"
+bar x=4 y=71 w=16 h=1.5 value=cpu color=#72FFDB back=#233347
+text x=12 y=83 anchor=c w=17 size=4 color=#EFF7FF font=smooth weight=medium text="{cpu}"
+rect x=78 y=4 w=20 h=92 color=#06101F opacity=78
+rect x=78 y=4 w=20 h=0.7 color=#E677FF opacity=100
+text x=88 y=17 anchor=c w=17 size=4 color=#E677FF font=smooth weight=medium text="GPU"
+text x=88 y=39 anchor=c w=17 size=8 color=#EFF7FF font=smooth weight=medium text="{gpu_temp}"
+text x=88 y=59 anchor=c w=17 size=4 color=#ABC2DC font=smooth weight=medium text="{gpu_power}"
+bar x=80 y=71 w=16 h=1.5 value=gpu color=#E677FF back=#233347
+text x=88 y=83 anchor=c w=17 size=4 color=#EFF7FF font=smooth weight=medium text="{gpu}"
+text x=50 y=13 anchor=c w=48 size=4 color=#72FFDB font=smooth weight=medium text="ORIGINAL    /    {time_short}"
+text x=50 y=32 anchor=c w=49 size=4 color=#EFF7FF font=smooth weight=medium text="{weather_city}    {weather_temp}     RAM {ram}"
+spectrum x=26 y=45 w=48 h=29 shape=row style=area sym=true bars=64 gap=12 color=#72FFDB color2=#E677FF
+text x=50 y=87 anchor=c w=46 size=4 color=#EFF7FF font=smooth weight=medium text="{song}"

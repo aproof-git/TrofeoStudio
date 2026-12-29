@@ -2,23 +2,23 @@
 
 **Dashboard-Editor für das Thermalright Trofeo Vision 9.16**
 
-Version 1.1.0 · Windows x64 · Deutsch · [GPL-3.0-or-later](LICENSE)
+Version 1.2.0 · Windows x64 · Deutsch · [GPL-3.0-or-later](LICENSE)
 
 Das **Thermalright Trofeo Vision 9.16** ist ein 9,16-Zoll-LCD, das per USB mit dem PC verbunden wird. Im PC-Gehäuse montiert, zeigt es beispielsweise die Bildrate eines Spiels, die Temperaturen von CPU und GPU oder die Drehzahl einer Kühlmittelpumpe an. So bleiben die Messwerte auch bei Vollbildanwendungen sichtbar.
 
-Mit **Trofeo Studio X3D** lassen sich diese Anzeigen im lokalen Webbrowser gestalten, als Profile speichern und auf das LCD übertragen. Ein Profil kombiniert Layout, Datenquellen und Hintergrund. Für Benchmarks kann Studio zusätzlich Spitzenwerte erfassen und Messreihen als CSV aufzeichnen.
+Mit **Trofeo Studio** lassen sich diese Anzeigen im lokalen Webbrowser gestalten, als Profile speichern und auf das LCD übertragen. Ein Profil kombiniert Layout, Datenquellen und Hintergrund. Für Benchmarks kann Studio zusätzlich Spitzenwerte erfassen und Messreihen als CSV aufzeichnen.
 
 ![Trofeo Studio mit der Profilauswahl links, den Einstellungen in der Mitte und der Hochformatvorschau von Horizon Pro rechts](docs/screenshots/overview.png)
 
 *Horizon Pro in der Entwurfsansicht. Die Screenshots zeigen die Bedienoberfläche mit simulierten Messwerten.*
 
-[Schnellstart](#schnellstart) · [Kompatibilität](#kompatibilität) · [Profile](#profile) · [Editor](#editor) · [Medien](#medien) · [Sensoren](#sensoren) · [Parameter](#parameter) · [Messprotokolle](#messprotokolle) · [Autostart](#autostart) · [Fehlersuche](#fehlersuche) · [Entwicklung](#entwicklung)
+[Schnellstart](#schnellstart) · [Kompatibilität](#kompatibilität) · [Profile](#profile) · [Ausrichtung](#hochformat-und-querformat) · [Editor](#editor) · [Medien](#medien) · [Sensoren](#sensoren) · [Parameter](#parameter) · [Messprotokolle](#messprotokolle) · [Autostart](#autostart) · [Fehlersuche](#fehlersuche) · [Entwicklung](#entwicklung)
 
 ## Schnellstart
 
 Für den ersten Funktionstest reichen das Windows-Paket und ein aktueller Browser. Die PNG-Vorschau funktioniert auch ohne angeschlossenes Display. Zusätzliche Sensoren und eigene Hintergrunddateien lassen sich später einrichten.
 
-1. Im Bereich **Releases** das Windows-Paket `TrofeoStudio-1.1.0-Windows-x64.zip` herunterladen. Die von GitHub erzeugten Archive **Source code** sind für den [Eigenbau](#entwicklung) vorgesehen.
+1. Im Bereich **Releases** das Windows-Paket `TrofeoStudio-1.2.0-Windows-x64.zip` herunterladen. Die von GitHub erzeugten Archive **Source code** sind für den [Eigenbau](#entwicklung) vorgesehen.
 2. Das vollständige Archiv in einen neuen, beschreibbaren Ordner entpacken. `TrofeoStudio.exe` und `trofeo_lcd.exe` müssen im selben Verzeichnis liegen.
 3. `TrofeoStudio.exe` starten. Die Anwendung fordert Administratorrechte an und öffnet die Oberfläche im Standardbrowser des PCs.
 4. **01 Duel** auswählen und **Trofeo-PNG** anklicken. Die gerenderte Vorschau sollte unter anderem das FPS-Feld und die beiden Temperaturanzeigen enthalten.
@@ -33,15 +33,15 @@ Für den ersten Funktionstest reichen das Windows-Paket und ein aktueller Browse
 
 ## Kompatibilität
 
-| Merkmal | Stand der Version 1.1.0 |
+| Merkmal | Stand der Version 1.2.0 |
 |---|---|
 | Zielplattform | Windows 11 x64 mit lokalem Webbrowser |
 | Zielgerät | Thermalright Trofeo Vision 9.16, USB-ID `0416:5408` |
 | Auflösung | 1920 × 462 Pixel im Querformat, 462 × 1920 Pixel im Hochformat |
-| Mitgelieferte Profile | Zehn Ansichten für die vertikale Montage des 9.16 |
+| Mitgelieferte Profile | 10 Profile mit je einem Layout für Hoch- und Querformat |
 | Treiber | [haven80/trofeo-lcd-rs](https://github.com/haven80/trofeo-lcd-rs), mitgelieferter Build 3.20.0 |
 
-Der Treiber unterstützt auch die Modelle Trofeo Vision 11.3 und 6.86. Ihre Auflösungen und Seitenverhältnisse unterscheiden sich vom 9.16. Für diese Modelle und für die horizontale Montage müssen Positionen, Schriftgrößen und Medien gegebenenfalls angepasst werden. Die zehn Studio-Profile sind dafür nicht auf Hardware validiert.
+Der Treiber unterstützt auch die Modelle Trofeo Vision 11.3 und 6.86. Ihre Auflösungen und Seitenverhältnisse unterscheiden sich vom 9.16. Die mitgelieferten Layouts und die Entwurfsvorschau sind auf das 9.16 abgestimmt. Bei anderen Panelgrößen können Anpassungen erforderlich sein.
 
 ### Aufgaben der Komponenten
 
@@ -69,9 +69,25 @@ Wetter und andere Onlinefunktionen des Treibers können auf externe Dienste zugr
 | **07 Mood Focus** | Uhrzeit, Datum, Netzwerk und Ressourcen über einem eigenen Hintergrund |
 | **08 Thermal** | 16 Kacheln für Temperaturen, Lüfter, Pumpe, Leistung und Bildrate |
 | **09 Horizon Pro** | Aktuelle Werte und Maxima für CPU, GPU, Kühlung, RAM und Laufwerke |
-| **10 Neon X3D** | Temperaturvergleich mit CPU- und GPU-Takt |
+| **10 Neon** | Temperaturvergleich mit CPU- und GPU-Takt (GPU-Takt über LHM) |
 
-**Profil duplizieren** übernimmt Layout und Sensorzuordnung in einen neuen Entwurf. Die Protokollierung bleibt dabei ausgeschaltet. **Zurücksetzen** lädt bei einem mitgelieferten Profil die ursprüngliche Vorlage als Entwurf. Eigene Profile lassen sich löschen, sobald ein anderes Profil aktiv ist.
+**Profil duplizieren** übernimmt Layout und Sensorzuordnung in einen neuen Entwurf. Die Protokollierung bleibt dabei ausgeschaltet. **Zurücksetzen** stellt bei einem mitgelieferten Profil beide Ausrichtungen im Entwurf wieder her. Eigene Profile lassen sich löschen, sobald ein anderes Profil aktiv ist.
+
+## Hochformat und Querformat
+
+![Horizon Pro mit vier Messbereichen im Querformat](docs/screenshots/landscape.png)
+
+Die Auswahl über der Vorschau wechselt zwischen **Hochformat** (462 × 1920) und **Querformat** (1920 × 462). Für jede Ausrichtung speichert Studio das Layout, die Ebenen, die Kachelanordnung sowie Skalierung, Position und Versatz des Hintergrunds separat. Beide Ansichten verwenden dieselbe Mediendatei, Sensorzuordnung und Protokollierung.
+
+Bei **Thermal** verteilen sich die 16 Kacheln im Querformat auf zwei Reihen. **Horizon Pro** zeigt CPU, GPU, Kühlung und Speichertemperaturen nebeneinander. Über **Trofeo-PNG** lässt sich die gewählte Ansicht vor der Übertragung mit dem Treiber prüfen. **Auf LCD anwenden** aktiviert die ausgewählte Ausrichtung. Bei umgekehrter Montage dreht `flip` die Ausgabe um 180°.
+
+### Aktualisierung von Version 1.1.0
+
+1. Studio über **Studio beenden** schließen und den Installationsordner sichern.
+2. Bei unverändertem Renderer 3.20.0 genügt es, `TrofeoStudio.exe` im bisherigen Ordner zu ersetzen. Die Prüfsumme des Renderers steht unter [Entwicklung](#entwicklung).
+3. Beim ersten Start legt Studio vor der Umstellung eine Kopie der bisherigen Profilbibliothek unter `StudioData/Backup/` an. Die mitgelieferten Profile erhalten die zweite Ansicht. Unveränderte Hochformatvorlagen, die bereits auf Querformat eingestellt waren, erhalten das neue Querformatlayout.
+4. Bei eigenen Profilen dient das vorhandene Layout als Ausgangspunkt für die zweite Ansicht. Individuell bearbeitete Querformate bleiben erhalten. Positionen und Größen bei Bedarf im Editor anpassen.
+5. Die gewünschte Ansicht prüfen und erneut auf das LCD anwenden. Bis dahin bleibt die bisherige Treiberkonfiguration aktiv.
 
 ## Editor
 
@@ -255,7 +271,7 @@ Für die automatische Wiederaufnahme eines Dashboards müssen die benötigten Ko
 | Komponente | Einrichtung |
 |---|---|
 | LCD-Treiber | Die [Autostart-Anleitung des Originalprojekts](https://github.com/haven80/trofeo-lcd-rs/blob/main/docs/AUTOSTART.md) verwenden. Eine vorhandene Aufgabe `TrofeoLCD` muss auf die richtige `trofeo_lcd.exe` zeigen. |
-| Studio | **Prüfung → Studio-Autostart einrichten** erstellt oder ersetzt nach Bestätigung die Aufgabe `TrofeoStudioX3D`. Sie startet `TrofeoStudio.exe --silent` mit erhöhten Rechten und ohne Browserfenster. |
+| Studio | **Prüfung → Studio-Autostart einrichten** erstellt oder ersetzt nach Bestätigung die Aufgabe `TrofeoStudio`. Bei einem Upgrade wird eine bestehende Studio-Aufgabe unter ihrem bisherigen Namen weiterverwendet. Sie startet `TrofeoStudio.exe --silent` mit erhöhten Rechten und ohne Browserfenster. |
 | LibreHardwareMonitor | Für LHM-Profile den Start separat einrichten und nach der Anmeldung den lokalen Webserver prüfen. |
 
 Die Studio-Aufgabe allein startet den LCD-Treiber nicht. **Studio-Autostart entfernen** löscht ausschließlich die Studio-Aufgabe.
@@ -266,7 +282,7 @@ Das Schließen des Browsers lässt Studio weiterlaufen. Ein erneuter Start der E
 
 ![Profilprüfung mit Ergebnissen für die zehn Vorlagen und Optionen zum Autostart](docs/screenshots/checks.png)
 
-**Prüfung → Alle prüfen** kontrolliert die gespeicherten Profile mit den Validierungsregeln von Studio. **Alle rendern** fordert zusätzlich für jedes Profil ein PNG vom Windows-Renderer an. Beide Prüfungen sind ohne USB-Verbindung möglich.
+**Prüfung → Alle prüfen** kontrolliert beide Ausrichtungen der gespeicherten Profile. **Alle rendern** erzeugt für jede Variante ein PNG mit dem Windows-Renderer und prüft beim 9.16 die Bildabmessungen. Beide Prüfungen sind ohne USB-Verbindung möglich.
 
 | Symptom | Prüfung |
 |---|---|
@@ -331,7 +347,7 @@ go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o .\dist\Trof
 
 Anschließend `trofeo_lcd.exe` aus dem Windows-Release nach `dist` kopieren. Das Quellarchiv enthält keine vorkompilierten Programme.
 
-Die Windows-Ausgabe prüft den SHA-256-Wert des Renderers. Auch bei gleicher Versionsnummer können andere Builds einen abweichenden Hash haben. Der für Version 1.1.0 hinterlegte Wert für **`trofeo_lcd.exe`** lautet
+Die Windows-Ausgabe prüft den SHA-256-Wert des Renderers. Auch bei gleicher Versionsnummer können andere Builds einen abweichenden Hash haben. Der für Version 1.2.0 hinterlegte Wert für **`trofeo_lcd.exe`** lautet
 
 ```text
 8b9a3e93bd74926b9ff2e3f2ecb22e51be4930b39a295f4ff35414b8125cdf35
@@ -377,6 +393,6 @@ Ohne `--screenshots` bleiben die Bilder der Dokumentation unverändert. Für ein
 
 ## Herkunft und Lizenz
 
-Trofeo Studio X3D ist ein unabhängiges Projekt auf Basis von [haven80/trofeo-lcd-rs](https://github.com/haven80/trofeo-lcd-rs). Der USB-Treiber, das Layoutformat, die freien Layoutvorlagen und das zugrunde liegende Einstellungsschema stammen aus diesem Projekt.
+Trofeo Studio ist ein unabhängiges Projekt auf Basis von [haven80/trofeo-lcd-rs](https://github.com/haven80/trofeo-lcd-rs). Der USB-Treiber, das Layoutformat, die freien Layoutvorlagen und das zugrunde liegende Einstellungsschema stammen aus diesem Projekt.
 
-Studio steht unter [GPL-3.0-or-later](LICENSE). Angaben zu den übernommenen Komponenten und ihren Lizenzen enthält [THIRD_PARTY.md](THIRD_PARTY.md). Für die Veröffentlichung neuer Versionen steht eine [Release-Checkliste](docs/RELEASE.md) zur Verfügung.
+Studio steht unter [GPL-3.0-or-later](LICENSE). Angaben zu den übernommenen Komponenten und ihren Lizenzen enthält [THIRD_PARTY.md](THIRD_PARTY.md). Weitere Informationen enthalten die [Paketbeschreibung](docs/RELEASE.md) und der [Änderungsverlauf](CHANGELOG.md).

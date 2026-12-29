@@ -1,20 +1,30 @@
-# Release-Checkliste
+# Trofeo Studio 1.2.0 für Windows
 
-## Quellcode veröffentlichen
+## System und Komponenten
 
-1. Nur das entpackte GitHub-Paket verwenden. Die README gehört ins Stammverzeichnis des Repos. Versteckte Dateien einschließlich `.gitignore`, `.gitattributes` und `.github/workflows/ci.yml` mitnehmen.
-2. Falls das Repo schon besteht, zuerst einen frischen Checkout verwenden. Das Quellpaket dort integrieren und bestehende Dateien vor dem Ersetzen vergleichen.
-3. Mit `git status --short --untracked-files=all` prüfen, welche Dateien neu sind. Danach die gewünschten Dateien vormerken und mit `git diff --cached --name-only` und `git diff --cached --check` kontrollieren.
-4. Eine .gitignore wirkt nicht rückwirkend auf bereits versionierte Dateien. Bei bereits veröffentlichten Geheimnissen müssen betroffene Zugangsdaten unabhängig von der Dateibereinigung ersetzt werden.
-5. Tests aus der [README](../README.md#entwicklung) ausführen. Nach dem Push die Screenshots und die Actions-Ausgabe kontrollieren.
+Die x64-Ausgabe kombiniert den Dashboard-Editor mit dem USB-Treiber für das Thermalright Trofeo Vision 9.16. Der [Build von Trofeo Studio](../README.md#entwicklung) verwendet Go 1.25.4. Die Oberfläche und die Profilvorlagen sind in der Anwendung eingebettet.
 
-## Windows-Release
+| Bestandteil | Funktion |
+|---|---|
+| `TrofeoStudio.exe` | Profilverwaltung, Editor, Sensorabfrage und Protokollierung |
+| `trofeo_lcd.exe` | Rendering und USB-Ausgabe mit trofeo-lcd-rs 3.20.0 |
+| `SHA256SUMS.txt` | SHA-256-Prüfsummen beider Programme |
+| `source/` | Quellarchive bzw. Quellverzeichnisse und Go-Lizenz |
+| `LICENSE` und `THIRD_PARTY.md` | Lizenzbedingungen und Herkunft der Komponenten |
 
-- Ein separates GitHub-Release für den passenden Tag anlegen, beispielsweise `v1.1.0`. Das fertige Windows-ZIP als Release-Datei hochladen. Nicht in das Quellverzeichnis entpacken.
-- Für neue Versionen in einem leeren Ausgabeordner starten. Nur die frisch gebaute Studio-EXE, den geprüften Renderer, Dokumentation, Lizenzen und die zugehörigen Quellen aufnehmen. Nie einen benutzten Programmordner rekursiv archivieren.
-- Die EXE-Prüfsummen mit `Get-FileHash -Algorithm SHA256` ermitteln und zusammen mit dem Release bereitstellen. Bei einem neuen Renderer Herkunft, Lizenzhinweise, Abhängigkeiten, zugehörigen Quellstand und Hash erneut prüfen.
-- Vor der Freigabe [Hardwaretests](TESTING.md) durchführen. Offene Punkte und Signaturstatus in den Release Notes nennen.
+## Integritätsprüfung
 
-## Ausschlussliste
+Im entpackten Programmverzeichnis zeigt PowerShell die Prüfsummen beider Programme an.
 
-Keine privaten Hintergründe, alten Screenshots, LHM-Dumps, Sensorprotokolle, Profile, Sicherungen, Sitzungsadressen oder personenbezogenen Daten hochladen. Die fünf neutralen Screenshots unter `docs/screenshots` sind die einzigen für die Dokumentation vorgesehenen Bilder. Die Schriftdateien des Renderer-Quellstands liegen ausschließlich im Windows-Release.
+```powershell
+Get-FileHash -Algorithm SHA256 -Path .\TrofeoStudio.exe, .\trofeo_lcd.exe
+Get-Content .\SHA256SUMS.txt
+```
+
+Die Werte müssen mit den Einträgen für die jeweiligen Dateinamen übereinstimmen. Die Studio-EXE ist nicht digital signiert. Eine Prüfsumme im selben Archiv ermöglicht die Erkennung von Übertragungs- oder Dateifehlern und ersetzt keine Signatur.
+
+## Funktionsprüfung
+
+**Prüfung → Alle prüfen** validiert die gespeicherten Varianten. **Alle rendern** benötigt den Windows-Renderer und funktioniert ohne USB-Verbindung. Für die visuelle Kontrolle eines einzelnen Profils steht **Trofeo-PNG** bereit.
+
+[Änderungen in 1.2.0](../CHANGELOG.md) · [Prüfumfang](TESTING.md) · [Installation](../README.md#schnellstart)

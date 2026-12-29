@@ -1,0 +1,47 @@
+# Trofeo Studio • horizon • 1920 × 462
+rect x=0 y=0 w=100 h=100 color=#030D18 opacity=68
+text x=2 y=8 anchor=l w=13 size=4 color=#72FFDB font=smooth weight=medium text="HORIZON  PRO"
+text x=24 y=8 anchor=c w=16 size=3 color=#ABC2DC font=smooth weight=medium text="{fps} FPS     {time_short}"
+spectrum x=36 y=3 w=33 h=10 shape=row style=mirror sym=true bars=64 gap=12 color=#53E7FF color2=#FF5366
+text x=98 y=8 anchor=r w=27 size=4 color=#72FFDB font=smooth weight=medium text="Sensoren @STATUS@"
+rect x=2 y=16 w=20 h=0.75 color=#53E7FF opacity=100
+text x=12 y=24 anchor=c w=18 size=3 color=#53E7FF font=smooth weight=medium text="CPU   {cpu}"
+text x=12 y=39 anchor=c w=18 size=7 color=@COLORCPU@ font=smooth weight=medium text="@CPU@ °C"
+text x=12 y=53 anchor=c w=18 size=3 color=#ABC2DC font=smooth weight=medium text="MAX @MAXCPU@ °C"
+bar x=2 y=60 w=20 h=1.5 value=cpu color=#53E7FF back=#233347
+text x=12 y=69 anchor=c w=19 size=3 color=@COLORCCD@ font=smooth weight=medium text="CCD @CCD@ °C"
+text x=12 y=80 anchor=c w=19 size=3 color=#EFF7FF font=smooth weight=medium text="{cpu_freq}   {cpu_power}"
+text x=12 y=91 anchor=c w=19 size=3 color=#ABC2DC font=smooth weight=medium text="RAM  {ram}"
+rect x=24 y=16 w=20 h=0.75 color=#FF5366 opacity=100
+text x=34 y=24 anchor=c w=18 size=3 color=#FF5366 font=smooth weight=medium text="GPU   {gpu}"
+text x=34 y=39 anchor=c w=18 size=7 color=@COLORGPU@ font=smooth weight=medium text="@GPU@ °C"
+text x=34 y=53 anchor=c w=18 size=3 color=#ABC2DC font=smooth weight=medium text="MAX @MAXGPU@ °C"
+bar x=24 y=60 w=20 h=1.5 value=gpu color=#FF5366 back=#233347
+text x=34 y=69 anchor=c w=19 size=3 color=@COLORHOT@ font=smooth weight=medium text="HOT @HOT@ °C"
+text x=34 y=80 anchor=c w=19 size=3 color=@COLORVRAM@ font=smooth weight=medium text="VRAM @VRAM@ °C"
+text x=34 y=91 anchor=c w=19 size=3 color=#ABC2DC font=smooth weight=medium text="D @DELTA@ K   {gpu_power}"
+rect x=46 y=16 w=24 h=0.75 color=#72FFDB opacity=100
+text x=58 y=24 anchor=c w=23 size=3 color=#72FFDB font=smooth weight=medium text="COOLING   /   RPM"
+text x=47 y=39 anchor=l w=5 size=3 color=#ABC2DC font=smooth weight=medium text="PUMP"
+text x=57 y=39 anchor=r w=5 size=3 color=#EFF7FF font=smooth weight=medium text="@PUMP@"
+text x=59 y=39 anchor=l w=5 size=3 color=#ABC2DC font=smooth weight=medium text="RAD"
+text x=69 y=39 anchor=r w=5 size=3 color=#EFF7FF font=smooth weight=medium text="@RAD@"
+text x=47 y=57 anchor=l w=5 size=3 color=#ABC2DC font=smooth weight=medium text="HECK"
+text x=57 y=57 anchor=r w=5 size=3 color=#EFF7FF font=smooth weight=medium text="@REAR@"
+text x=59 y=57 anchor=l w=5 size=3 color=#ABC2DC font=smooth weight=medium text="OBEN"
+text x=69 y=57 anchor=r w=5 size=3 color=#EFF7FF font=smooth weight=medium text="@TOP@"
+text x=47 y=75 anchor=l w=5 size=3 color=#ABC2DC font=smooth weight=medium text="GPU 1"
+text x=57 y=75 anchor=r w=5 size=3 color=#EFF7FF font=smooth weight=medium text="@GPU1@"
+text x=59 y=75 anchor=l w=5 size=3 color=#ABC2DC font=smooth weight=medium text="GPU 2"
+text x=69 y=75 anchor=r w=5 size=3 color=#EFF7FF font=smooth weight=medium text="@GPU2@"
+text x=58 y=91 anchor=c w=22 size=3 color=#72FFDB font=smooth weight=medium text="PUMP MAX  @MAXPUMP@"
+rect x=72 y=16 w=26 h=0.75 color=#53E7FF opacity=100
+text x=85 y=24 anchor=c w=24 size=3 color=#53E7FF font=smooth weight=medium text="TEMPERATUR   /   °C     MAX"
+text x=73 y=39 anchor=l w=10 size=3 color=#ABC2DC font=smooth weight=medium text="DIMM1"
+text x=96 y=39 anchor=r w=12 size=4 color=@COLORDIMM1@ font=smooth weight=medium text="@DIMM1@   /   @MAXDIMM1@"
+text x=73 y=56 anchor=l w=10 size=3 color=#ABC2DC font=smooth weight=medium text="DIMM2"
+text x=96 y=56 anchor=r w=12 size=4 color=@COLORDIMM2@ font=smooth weight=medium text="@DIMM2@   /   @MAXDIMM2@"
+text x=73 y=73 anchor=l w=10 size=3 color=#ABC2DC font=smooth weight=medium text="SSD1"
+text x=96 y=73 anchor=r w=12 size=4 color=@COLORSSD1@ font=smooth weight=medium text="@SSD1@   /   @MAXSSD1@"
+text x=73 y=90 anchor=l w=10 size=3 color=#ABC2DC font=smooth weight=medium text="SSD2"
+text x=96 y=90 anchor=r w=12 size=4 color=@COLORSSD2@ font=smooth weight=medium text="@SSD2@   /   @MAXSSD2@"

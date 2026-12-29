@@ -1,0 +1,15 @@
+# Trofeo Studio • mood-game • 1920 × 462
+rect x=1 y=4 w=19 h=92 color=#06101F opacity=78
+rect x=1 y=4 w=19 h=0.7 color=#E677FF opacity=100
+rect x=80 y=4 w=19 h=92 color=#06101F opacity=78
+rect x=80 y=4 w=19 h=0.7 color=#53E7FF opacity=100
+text x=10.5 y=18 anchor=c w=17 size=3 color=#E677FF font=smooth weight=medium text="GAME    /    FPS"
+text x=10.5 y=40 anchor=c w=17 size=8 color=#EFF7FF font=smooth weight=medium text="{fps}"
+text x=10.5 y=65 anchor=c w=17 size=3 color=#EFF7FF font=smooth weight=medium text="{time_short}"
+text x=10.5 y=82 anchor=c w=17 size=3 color=#ABC2DC font=smooth weight=medium text="RAM  {ram}"
+text x=89.5 y=18 anchor=c w=17 size=3 color=#53E7FF font=smooth weight=medium text="CPU  {cpu_temp}"
+text x=89.5 y=39 anchor=c w=17 size=3 color=#53E7FF font=smooth weight=medium text="GPU  {gpu_temp}"
+text x=89.5 y=60 anchor=c w=17 size=3 color=#EFF7FF font=smooth weight=medium text="{cpu_freq}"
+text x=89.5 y=81 anchor=c w=17 size=3 color=#EFF7FF font=smooth weight=medium text="{gpu_power}"
+spectrum x=23 y=76 w=54 h=10 shape=row style=area sym=true bars=64 gap=12 color=#E677FF color2=#53E7FF
+text x=50 y=93 anchor=c w=54 size=3 color=#EFF7FF font=smooth weight=medium text="{song}"
