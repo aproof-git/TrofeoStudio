@@ -1,0 +1,21 @@
+# Project Neon X3D | portrait
+rect x=0 y=0 w=100 h=16 color=#010711 opacity=58
+text x=6 y=2.4 anchor=l size=4 w=59 font=smooth weight=medium color=#E2F8FF text="NEON X3D"
+text x=94 y=2.4 anchor=r size=4 w=28 font=smooth color=#86EDFF text="{time_short}"
+rect x=6 y=4.4 w=42 h=0.16 color=#48DAFF
+rect x=52 y=4.4 w=42 h=0.16 color=#FF3248
+text x=6 y=6.5 anchor=l size=3 w=42 font=smooth color=#58E2FF text="CPU"
+text x=94 y=6.5 anchor=r size=3 w=42 font=smooth color=#FF5967 text="GPU"
+text x=6 y=9.6 anchor=l size=6 w=42 font=smooth weight=medium color=#F1FBFF text="{cpu_temp}"
+text x=94 y=9.6 anchor=r size=6 w=42 font=smooth weight=medium color=#F1FBFF text="{gpu_temp}"
+text x=6 y=12.4 anchor=l size=4 w=42 font=smooth color=#58E2FF text="{cpu_freq}"
+text x=94 y=12.4 anchor=r size=4 w=42 font=smooth color=#FF5967 text="@GPU_MHZ@ MHz"
+bar x=6 y=14.5 w=42 h=0.34 value=cpu color=#40DCFF back=#163544
+bar x=52 y=14.5 w=42 h=0.34 value=gpu color=#FF3048 back=#421726
+text x=6 y=17.4 anchor=l size=3 w=40 font=smooth color=#BDEFFF text="RAM {ram}"
+text x=94 y=17.4 anchor=r size=3 w=59 font=smooth color=#D9F6FF text="{weather_city} {weather_temp}"
+# Audio | freie Bildmitte
+spectrum x=5 y=85 w=90 h=8 shape=row channel=mix style=area sym=true bars=64 gap=0 color=#54DCFF color2=#FF243E
+rect x=5 y=93.2 w=45 h=0.12 color=#54DCFF
+rect x=50 y=93.2 w=45 h=0.12 color=#FF243E
+text x=50 y=96.3 anchor=c w=90 size=3 font=smooth weight=medium color=#E1F7FF text="{song}"

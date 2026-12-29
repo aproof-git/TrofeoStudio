@@ -1,0 +1,32 @@
+# X3D   /   462 x 1920
+rect x=0 y=0 w=100 h=26 color=#03060D opacity=66
+rect x=0 y=73 w=100 h=27 color=#03060D opacity=72
+text x=50 y=2.7 anchor=c size=4 w=89 font=smooth weight=medium color=#F4F8FF text="PRISM   /   RGB"
+rect x=5 y=4.7 w=15 h=0.16 color=#49EBFF opacity=100
+rect x=20 y=4.7 w=15 h=0.16 color=#5373FF opacity=100
+rect x=35 y=4.7 w=15 h=0.16 color=#FA50DA opacity=100
+rect x=50 y=4.7 w=15 h=0.16 color=#FF494F opacity=100
+rect x=65 y=4.7 w=15 h=0.16 color=#FFCE57 opacity=100
+rect x=80 y=4.7 w=15 h=0.16 color=#A6F52F opacity=100
+text x=26 y=7 anchor=c size=3 w=38 font=smooth weight=medium color=#49EBFF text="CPU"
+ring x=26 y=13.2 anchor=c w=37 h=9 value=cpu color=#49EBFF color2=#6563FF back=#1A2335 thick=12 text="{cpu}"
+text x=26 y=20 anchor=c size=5 w=41 font=smooth weight=medium color=#F4F8FF text="{cpu_temp}"
+text x=74 y=7 anchor=c size=3 w=38 font=smooth weight=medium color=#FA50DA text="GPU"
+ring x=74 y=13.2 anchor=c w=37 h=9 value=gpu color=#FA50DA color2=#FFCE57 back=#1A2335 thick=12 text="{gpu}"
+text x=74 y=20 anchor=c size=5 w=41 font=smooth weight=medium color=#F4F8FF text="{gpu_temp}"
+text x=6 y=23.6 anchor=l size=3 w=43 font=smooth weight=medium color=#49EBFF text="{cpu_freq}"
+text x=94 y=23.6 anchor=r size=3 w=43 font=smooth weight=medium color=#FA50DA text="{gpu_power}"
+text x=6 y=76 anchor=l size=3 w=43 font=smooth weight=medium color=#A6F52F text="FPS"
+text x=94 y=76 anchor=r size=3 w=43 font=smooth weight=medium color=#FFCE57 text="RAM"
+text x=6 y=80 anchor=l size=6 w=43 font=smooth weight=medium color=#F4F8FF text="{fps}"
+text x=94 y=80 anchor=r size=6 w=43 font=smooth weight=medium color=#F4F8FF text="{ram}"
+rect x=5 y=83 w=15 h=0.16 color=#49EBFF opacity=100
+rect x=20 y=83 w=15 h=0.16 color=#5373FF opacity=100
+rect x=35 y=83 w=15 h=0.16 color=#FA50DA opacity=100
+rect x=50 y=83 w=15 h=0.16 color=#FF494F opacity=100
+rect x=65 y=83 w=15 h=0.16 color=#FFCE57 opacity=100
+rect x=80 y=83 w=15 h=0.16 color=#A6F52F opacity=100
+text x=6 y=86 anchor=l size=4 w=43 font=smooth weight=medium color=#49EBFF text="{time_short}"
+text x=94 y=86 anchor=r size=4 w=43 font=smooth weight=medium color=#B6C7E0 text="{ram_used}"
+spectrum x=5 y=88 w=90 h=7 shape=row style=area sym=true bars=48 gap=20 color=#FA50DA color2=#A6F52F
+text x=50 y=97.2 anchor=c size=3 w=89 font=smooth weight=medium color=#B6C7E0 text="{song}"

@@ -1,0 +1,18 @@
+# Mood / Gaming
+rect x=0 y=0 w=100 h=18 color=#040913 opacity=79
+text x=5 y=2.7 anchor=l size=3 w=28 font=smooth color=#52E8FF text="FPS"
+text x=95 y=2.7 anchor=r size=3 w=50 font=smooth color=#DBE7FF text="{time_short}"
+text x=5 y=7 anchor=l size=10 w=49 font=smooth weight=medium color=#FFFFFF text="{fps}"
+text x=95 y=6.2 anchor=r size=3 w=40 font=smooth color=#D9CCFF text="RAM {ram}"
+text x=95 y=9.2 anchor=r size=3 w=40 font=smooth color=#D9CCFF text="{ram_used}"
+text x=5 y=13.3 anchor=l size=4 w=43 font=smooth color=#56E6FF text="CPU {cpu_temp}"
+text x=95 y=13.3 anchor=r size=4 w=43 font=smooth color=#FF87B5 text="GPU {gpu_temp}"
+bar x=5 y=16 w=42 h=0.46 value=cpu color=#56E6FF back=#223349
+bar x=53 y=16 w=42 h=0.46 value=gpu color=#FF87B5 back=#392437
+rect x=0 y=82 w=100 h=18 color=#040913 opacity=79
+text x=5 y=84.7 anchor=l size=4 w=43 font=smooth color=#56E6FF text="CPU {cpu}"
+text x=95 y=84.7 anchor=r size=4 w=43 font=smooth color=#FF87B5 text="GPU {gpu}"
+text x=5 y=88 anchor=l size=3 w=43 font=smooth color=#FFFFFF text="{cpu_freq}"
+text x=95 y=88 anchor=r size=3 w=43 font=smooth color=#FFFFFF text="{gpu_power}"
+spectrum x=5 y=90 w=90 h=5 shape=row style=area sym=true bars=56 gap=0 color=#56E6FF color2=#FF87B5
+text x=50 y=97.3 anchor=c size=3 w=90 font=smooth color=#ECF4FF text="{song}"

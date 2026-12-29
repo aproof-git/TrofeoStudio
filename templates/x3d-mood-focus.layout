@@ -1,0 +1,14 @@
+# Mood / Focus
+rect x=0 y=0 w=100 h=15 color=#040913 opacity=77
+text x=50 y=4.5 anchor=c size=10 w=89 font=smooth weight=medium color=#FFFFFF text="{time_short}"
+text x=50 y=9.1 anchor=c size=4 w=90 font=smooth color=#E2F0FF text="{date}"
+text x=50 y=12.8 anchor=c size=3 w=90 font=smooth color=#8FEBDD text="{weather_city}  {weather_temp}"
+rect x=0 y=82 w=100 h=18 color=#040913 opacity=77
+text x=5 y=84.4 anchor=l size=3 w=41 font=smooth color=#A8F4DE text="CPU {cpu}"
+text x=95 y=84.4 anchor=r size=3 w=45 font=smooth color=#C4D8FF text="RAM {ram}"
+bar x=5 y=86.4 w=42 h=0.3 value=cpu color=#A8F4DE back=#15353D
+bar x=53 y=86.4 w=42 h=0.3 value=ram color=#C4D8FF back=#223349
+text x=5 y=89 anchor=l size=3 w=43 font=smooth color=#FFFFFF text="Down {net_down}"
+text x=95 y=89 anchor=r size=3 w=43 font=smooth color=#FFFFFF text="Up {net_up}"
+spectrum x=5 y=91 w=90 h=4 shape=row style=area sym=true bars=48 gap=0 color=#A8F4DE color2=#C4D8FF
+text x=50 y=97.2 anchor=c size=3 w=90 font=smooth color=#EDF7FF text="{song}"

@@ -1,0 +1,27 @@
+# X3D   /   462 x 1920
+rect x=0 y=0 w=100 h=23 color=#03060D opacity=66
+rect x=0 y=71 w=100 h=29 color=#03060D opacity=72
+text x=6 y=2.6 anchor=l size=3 w=43 font=smooth weight=medium color=#FF494F text="CPU  /  GPU"
+text x=94 y=2.6 anchor=r size=3 w=43 font=smooth weight=medium color=#A6F52F text="{time_short}"
+rect x=6 y=4.4 w=44 h=0.18 color=#FF494F opacity=100
+rect x=50 y=4.4 w=44 h=0.18 color=#A6F52F opacity=100
+text x=50 y=9.3 anchor=c size=11 w=89 font=smooth weight=medium color=#F4F8FF text="{fps}"
+text x=50 y=13.1 anchor=c size=3 w=89 font=smooth weight=medium color=#B6C7E0 text="FPS"
+text x=6 y=16.2 anchor=l size=4 w=43 font=smooth weight=medium color=#F4F8FF text="RAM  {ram}"
+text x=94 y=16.2 anchor=r size=4 w=43 font=smooth weight=medium color=#F4F8FF text="{ram_used}"
+bar x=6 y=18.3 w=88 h=0.46 value=ram color=#FF494F color2=#A6F52F back=#1A2335
+text x=50 y=21 anchor=c size=3 w=89 font=smooth weight=medium color=#B6C7E0 text="{weather_city}  {weather_temp}"
+text x=6 y=73.5 anchor=l size=4 w=43 font=smooth weight=medium color=#FF494F text="PROCESSOR"
+text x=94 y=73.5 anchor=r size=4 w=43 font=smooth weight=medium color=#A6F52F text="GRAPHICS"
+text x=6 y=77 anchor=l size=3 w=43 font=smooth weight=medium color=#B6C7E0 text="CPU"
+text x=94 y=77 anchor=r size=3 w=43 font=smooth weight=medium color=#B6C7E0 text="GPU"
+text x=6 y=80.7 anchor=l size=6 w=43 font=smooth weight=medium color=#F4F8FF text="{cpu_temp}"
+text x=94 y=80.7 anchor=r size=6 w=43 font=smooth weight=medium color=#F4F8FF text="{gpu_temp}"
+text x=6 y=84.1 anchor=l size=4 w=43 font=smooth weight=medium color=#FF494F text="{cpu}"
+text x=94 y=84.1 anchor=r size=4 w=43 font=smooth weight=medium color=#A6F52F text="{gpu}"
+bar x=6 y=86 w=41 h=0.46 value=cpu color=#B81230 color2=#FF494F back=#1A2335
+bar x=53 y=86 w=41 h=0.46 value=gpu color=#49A940 color2=#A6F52F back=#1A2335
+text x=6 y=88.4 anchor=l size=4 w=43 font=smooth weight=medium color=#F4F8FF text="{cpu_freq}"
+text x=94 y=88.4 anchor=r size=4 w=43 font=smooth weight=medium color=#F4F8FF text="{gpu_power}"
+spectrum x=5 y=90.5 w=90 h=4.7 shape=row style=area sym=true bars=48 gap=20 color=#FF494F color2=#A6F52F
+text x=50 y=97.2 anchor=c size=3 w=89 font=smooth weight=medium color=#B6C7E0 text="{song}"

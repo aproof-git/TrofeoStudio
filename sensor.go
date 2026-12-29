@@ -1,0 +1,237 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+
+	"math"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+)
+
+type node struct {
+	Text, Type, SensorId string
+	Value                any
+	Children             []node
+}
+type values map[string]float64
+
+var columns = strings.Fields("CPU CCD GPU HOT VRAM DELTA DIMM1 DIMM2 SSD1 SSD2 RAD REAR TOP PUMP GPU1 GPU2 CPU_W GPU_W GPU_MHZ CPU_LOAD GPU_LOAD")
+var number = regexp.MustCompile("^[+-]?[0-9]+([.,][0-9]+)?")
+
+type reading struct {
+	ID, Label, Unit, Name string
+	Value                 float64
+}
+
+func unitFor(k string) string {
+	switch k {
+	case "RAD", "REAR", "TOP", "PUMP", "GPU1", "GPU2":
+		return "RPM"
+	case "GPU_MHZ":
+		return "MHz"
+	case "CPU_LOAD", "GPU_LOAD":
+		return "%"
+	case "CPU_W", "GPU_W":
+		return "W"
+	default:
+		return "°C"
+	}
+}
+func extract(data []byte, p Profile) (values, []reading, error) {
+	var root node
+	v := values{}
+	list := []reading{}
+	if e := json.Unmarshal(data, &root); e != nil {
+		return v, list, e
+	}
+	counts := map[string]int{}
+	pins := p.pins()
+	var walk func(node, string)
+	walk = func(n node, path string) {
+		name := strings.TrimSpace(n.Text)
+		if len(n.Children) > 0 {
+			for _, child := range n.Children {
+				walk(child, strings.TrimLeft(path+" / "+name, " /"))
+			}
+			return
+		}
+		raw := strings.TrimSpace(fmt.Sprint(n.Value))
+		val, e := strconv.ParseFloat(strings.ReplaceAll(number.FindString(raw), ",", "."), 64)
+		if e != nil {
+			return
+		}
+		typ := strings.ToLower(n.Type + " " + n.SensorId)
+		unit := ""
+		switch {
+		case strings.HasSuffix(raw, "%") || strings.Contains(typ, "load"):
+			unit = "%"
+		case strings.HasSuffix(strings.ToUpper(raw), "RPM") || strings.Contains(typ, "fan"):
+			unit = "RPM"
+		case strings.Contains(raw, "°") || strings.Contains(typ, "temperature"):
+			unit = "°C"
+			if strings.Contains(raw, "°F") {
+				val = (val - 32) / 1.8
+			}
+		case strings.HasSuffix(raw, " W") || strings.Contains(typ, "power"):
+			unit = "W"
+		case strings.Contains(raw, "MHz") || strings.Contains(typ, "clock"):
+			unit = "MHz"
+		default:
+			return
+		}
+		label := strings.TrimLeft(path+" / "+name, " /")
+		id := n.SensorId
+		if id == "" {
+			id = "path-" + digest(label + "|" + unit)[:24]
+		}
+		list = append(list, reading{id, label, unit, name, val})
+		for _, k := range columns {
+			if k == "DELTA" || unitFor(k) != unit {
+				continue
+			}
+			bind := p.Bindings[k]
+			match := false
+			if bind != "" {
+				match = bind != "off" && bind == id
+			} else if pin := pins[k]; pin != "" {
+				match = strings.EqualFold(name, pin)
+			} else {
+				switch strings.ToLower(name) {
+				case "core (tctl/tdie)", "cpu package":
+					match = k == "CPU" || k == "CPU_W"
+				case "ccd1 (tdie)":
+					match = k == "CCD"
+				case "gpu core":
+					match = k == "GPU" || k == "GPU_LOAD" || k == "GPU_MHZ"
+				case "gpu hot spot", "gpu hotspot":
+					match = k == "HOT"
+				case "gpu memory junction":
+					match = k == "VRAM"
+				case "dimm #1":
+					match = k == "DIMM1"
+				case "dimm #2":
+					match = k == "DIMM2"
+				case "gpu fan 1":
+					match = k == "GPU1"
+				case "gpu fan 2":
+					match = k == "GPU2"
+				case "cpu total":
+					match = k == "CPU_LOAD"
+				case "gpu package":
+					match = k == "GPU_W"
+				}
+			}
+			if match {
+				counts[k]++
+				v[k] = val
+			}
+		}
+	}
+	walk(root, "")
+	for k, count := range counts {
+		if count > 1 {
+			delete(v, k)
+		}
+	}
+	if hot, ok := v["HOT"]; ok {
+		if gpu, yes := v["GPU"]; yes {
+			v["DELTA"] = hot - gpu
+		}
+	}
+	return v, list, nil
+}
+func read(p Profile) (values, error) {
+	b, e := fetchSensors(p)
+	if e != nil {
+		return values{}, e
+	}
+	v, _, e := extract(b, p)
+	return v, e
+}
+
+var client = http.Client{Timeout: 1800 * time.Millisecond, Transport: &http.Transport{}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+
+func fetchSensors(p Profile) ([]byte, error) {
+	r, e := client.Get(strings.TrimRight(p.C["lhm_url"], "/") + "/data.json")
+	if e != nil {
+		return nil, e
+	}
+	defer r.Body.Close()
+	if r.StatusCode != 200 {
+		return nil, fmt.Errorf("HTTP %d", r.StatusCode)
+	}
+	b, e := io.ReadAll(io.LimitReader(r.Body, 8<<20))
+	if e != nil {
+		return nil, e
+	}
+	return b, nil
+}
+
+type options struct {
+	Logging  bool
+	WarnC    values
+	Interval int
+}
+
+func peak(v, m values) {
+	for k, a := range v {
+		if old, ok := m[k]; !ok || old < a {
+			m[k] = a
+		}
+	}
+}
+func val(v values, key string) string {
+	a, ok := v[key]
+	if !ok {
+		return "--"
+	}
+	return strconv.Itoa(int(math.Round(a)))
+}
+func draw(t string, v, m values, limit values, status string) string {
+	t = strings.ReplaceAll(t, "@STATUS@", status)
+	for _, k := range columns {
+		c := "#F1F7FF"
+		if z, ok := limit[k]; ok && z > 0 && v[k] >= z {
+			c = "#FF632D"
+		}
+		t = strings.ReplaceAll(t, "@"+k+"@", val(v, k))
+		t = strings.ReplaceAll(t, "@MAX"+k+"@", val(m, k))
+		t = strings.ReplaceAll(t, "@COLOR"+k+"@", c)
+	}
+	return t
+}
+func write(file, text string) error {
+	f, e := os.CreateTemp(filepath.Dir(file), "x3d-*.tmp")
+	if e != nil {
+		return e
+	}
+	defer os.Remove(f.Name())
+	_, e = f.WriteString(text)
+	ce := f.Close()
+	if e != nil {
+		return e
+	}
+	if ce != nil {
+		return ce
+	}
+	return os.Rename(f.Name(), file)
+}
+
+func row(f *os.File, v values, now time.Time, status string) error {
+	s := now.Format(time.RFC3339) + ";" + status
+	for _, k := range columns {
+		s += ";"
+		if n, ok := v[k]; ok {
+			s += strings.ReplaceAll(fmt.Sprintf("%.1f", n), ".", ",")
+		}
+	}
+	_, err := io.WriteString(f, s+"\r\n")
+	return err
+}

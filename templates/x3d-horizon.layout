@@ -1,0 +1,49 @@
+text x=5 y=2.1 anchor=l w=28 size=3 font=smooth weight=medium color=#74FFDD text="HORIZON"
+text x=95 y=2.1 anchor=r w=60 size=3 font=smooth weight=medium color=#AAC0DB text="Sensoren @STATUS@"
+rect x=5 y=3.9 w=44 h=0.13 color=#58E1FF
+rect x=51 y=3.9 w=44 h=0.13 color=#FF5366
+text x=5 y=6 anchor=l w=44 size=3 font=smooth weight=medium color=#58E1FF text="CPU"
+text x=95 y=6 anchor=r w=44 size=3 font=smooth weight=medium color=#FF5366 text="GPU"
+text x=5 y=9.8 anchor=l w=44 size=7 font=smooth weight=medium color=@COLORCPU@ text="@CPU@ C"
+text x=95 y=9.8 anchor=r w=44 size=7 font=smooth weight=medium color=@COLORGPU@ text="@GPU@ C"
+text x=5 y=13.2 anchor=l w=44 size=3 font=smooth weight=medium color=#AAC0DB text="MAX @MAXCPU@ C"
+text x=95 y=13.2 anchor=r w=44 size=3 font=smooth weight=medium color=#AAC0DB text="MAX @MAXGPU@ C"
+text x=5 y=16 anchor=l w=44 size=3 font=smooth weight=medium color=#F0F6FF text="{cpu}  {cpu_power}"
+text x=95 y=16 anchor=r w=44 size=3 font=smooth weight=medium color=#F0F6FF text="{gpu}  {gpu_power}"
+bar x=5 y=18 w=43 h=0.45 value=cpu color=#58E1FF back=#273142
+bar x=52 y=18 w=43 h=0.45 value=gpu color=#FF5366 back=#273142
+text x=5 y=20.8 anchor=l w=44 size=3 font=smooth weight=medium color=@COLORCCD@ text="CCD @CCD@ C"
+text x=95 y=20.8 anchor=r w=44 size=3 font=smooth weight=medium color=@COLORHOT@ text="HOT @HOT@ C"
+text x=5 y=23.8 anchor=l w=44 size=3 font=smooth weight=medium color=#F0F6FF text="{cpu_freq}"
+text x=95 y=23.8 anchor=r w=44 size=3 font=smooth weight=medium color=@COLORVRAM@ text="VRAM @VRAM@ C"
+text x=5 y=26.8 anchor=l w=44 size=3 font=smooth weight=medium color=#AAC0DB text="RAM {ram}"
+text x=95 y=26.8 anchor=r w=44 size=3 font=smooth weight=medium color=#AAC0DB text="DELTA @DELTA@ K"
+rect x=5 y=29 w=44 h=0.13 color=#58E1FF
+rect x=51 y=29 w=44 h=0.13 color=#FF5366
+text x=5 y=31.3 anchor=l w=44 size=4 font=smooth weight=medium color=#F0F6FF text="{fps} FPS"
+text x=95 y=31.3 anchor=r w=44 size=4 font=smooth weight=medium color=#F0F6FF text="{time_short}"
+spectrum x=5 y=43 w=90 h=12 shape=row style=mirror sym=true bars=48 gap=20 color=#58E1FF color2=#FF5366
+rect x=5 y=68 w=44 h=0.13 color=#58E1FF
+rect x=51 y=68 w=44 h=0.13 color=#FF5366
+text x=5 y=70.2 anchor=l w=44 size=3 font=smooth weight=medium color=#74FFDD text="COOLING"
+text x=95 y=70.2 anchor=r w=44 size=3 font=smooth weight=medium color=#74FFDD text="RPM"
+text x=5 y=73.1 anchor=l w=44 size=3 font=smooth weight=medium color=#F0F6FF text="PUMP @PUMP@"
+text x=95 y=73.1 anchor=r w=44 size=3 font=smooth weight=medium color=#F0F6FF text="RAD @RAD@"
+text x=5 y=76 anchor=l w=44 size=3 font=smooth weight=medium color=#F0F6FF text="HECK @REAR@"
+text x=95 y=76 anchor=r w=44 size=3 font=smooth weight=medium color=#F0F6FF text="OBEN @TOP@"
+text x=5 y=78.8 anchor=l w=44 size=3 font=smooth weight=medium color=#F0F6FF text="GPU1  @GPU1@"
+text x=95 y=78.8 anchor=r w=44 size=3 font=smooth weight=medium color=#F0F6FF text="GPU2  @GPU2@"
+text x=5 y=81.6 anchor=l w=44 size=3 font=smooth weight=medium color=#AAC0DB text="MAX @MAXPUMP@"
+text x=95 y=81.6 anchor=r w=44 size=3 font=smooth weight=medium color=#AAC0DB text="PUMP RPM"
+rect x=5 y=83.4 w=44 h=0.13 color=#58E1FF
+rect x=51 y=83.4 w=44 h=0.13 color=#FF5366
+text x=5 y=85.7 anchor=l w=44 size=3 font=smooth weight=medium color=#74FFDD text="SENSOR"
+text x=95 y=85.7 anchor=r w=44 size=3 font=smooth weight=medium color=#74FFDD text="C  /  MAX"
+text x=5 y=88.6 anchor=l w=44 size=3 font=smooth weight=medium color=#AAC0DB text="RAM  /  1"
+text x=95 y=88.6 anchor=r w=44 size=3 font=smooth weight=medium color=@COLORDIMM1@ text="@DIMM1@   /   @MAXDIMM1@"
+text x=5 y=91.5 anchor=l w=44 size=3 font=smooth weight=medium color=#AAC0DB text="RAM  /  2"
+text x=95 y=91.5 anchor=r w=44 size=3 font=smooth weight=medium color=@COLORDIMM2@ text="@DIMM2@   /   @MAXDIMM2@"
+text x=5 y=94.39999999999999 anchor=l w=44 size=3 font=smooth weight=medium color=#AAC0DB text="DRIVE 1"
+text x=95 y=94.39999999999999 anchor=r w=44 size=3 font=smooth weight=medium color=@COLORSSD1@ text="@SSD1@   /   @MAXSSD1@"
+text x=5 y=97.3 anchor=l w=44 size=3 font=smooth weight=medium color=#AAC0DB text="DRIVE 2"
+text x=95 y=97.3 anchor=r w=44 size=3 font=smooth weight=medium color=@COLORSSD2@ text="@SSD2@   /   @MAXSSD2@"

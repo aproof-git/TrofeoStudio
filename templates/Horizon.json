@@ -1,0 +1,8 @@
+{
+  "Interval": 2,
+  "Logging": false,
+  "WarnC": {
+    "CPU": 85, "CCD": 85, "GPU": 80, "HOT": 95, "VRAM": 90,
+    "DIMM1": 60, "DIMM2": 60, "SSD1": 70, "SSD2": 70
+  }
+}

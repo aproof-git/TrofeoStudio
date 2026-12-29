@@ -1,0 +1,692 @@
+'use strict'
+const $ = (s) => document.querySelector(s),
+  el = (tag, parent, txt, cls) => {
+    let n = document.createElement(tag)
+    if (parent) parent.append(n)
+    if (txt != null) n.textContent = txt
+    if (cls) n.className = cls
+    return n
+  }
+const btn = (a, t, f, cls) => {
+    let b = el('button', a, t, cls)
+    b.onclick = f
+    return b
+  },
+  row = (a) => el('div', a, null, 'row wrap'),
+  grid = (a) => el('div', a, null, 'grid'),
+  note = (a, t) => el('p', a, t)
+function card(title, a = body) {
+  let d = el('div', a, null, 'card')
+  el('h3', d, title)
+  return d
+}
+function fold(a, t) {
+  let d = el('details', a)
+  el('summary', d, t)
+  return d
+}
+const body = $('#body'),
+  tabs = ['Profil', 'Editor', 'Medien', 'Sensoren', 'Parameter', 'Prüfung'],
+  kinds = [
+    'text',
+    'rect',
+    'bar',
+    'ring',
+    'spectrum',
+    'image',
+    'calendar',
+    'weather',
+    'forecast',
+    'cozy',
+    'procs',
+  ]
+let S,
+  D,
+  p,
+  tab = 0,
+  dirty = false,
+  sel = -1,
+  lastBG = '',
+  toastTimer,
+  poll,
+  seq = 0,
+  rawBad = false,
+  live = {},
+  pending = false
+function msg(t, err = false) {
+  let n = $('#toast')
+  clearTimeout(toastTimer)
+  n.textContent = t
+  n.className = err ? 'err' : ''
+  n.style.display = 'block'
+  toastTimer = setTimeout(() => (n.style.display = 'none'), err ? 8500 : 3600)
+}
+window.onunhandledrejection = (e) =>
+  msg(e.reason.message || String(e.reason), true)
+async function api(k, q = {}, file) {
+  let r = await fetch('api/' + k, {
+    method: 'POST',
+    headers: { 'X-Studio': '1' },
+    body: file || JSON.stringify(q),
+  })
+  if (!r.ok) throw Error(await r.text())
+  return k === 'preview' ? r.blob() : r.json()
+}
+function mark() {
+  dirty = true
+  $('#dirty').textContent = '●'
+  paint()
+}
+function discard() {
+  return !dirty || confirm('Ungespeicherte Änderungen verwerfen?')
+}
+window.onbeforeunload = (e) => {
+  if (dirty) e.returnValue = true
+}
+function choose(x, t = 0) {
+  p = structuredClone(x)
+  dirty = rawBad = false
+  sel = -1
+  live = {}
+  tab = t
+  render()
+}
+async function init(id, t = 0) {
+  D = await api('state')
+  choose(
+    D.DB.Profiles.find(
+      (x) => x.ID === (id || D.DB.Active?.ID || 'x3d-duel'),
+    ) || D.DB.Profiles[0],
+    t,
+  )
+  if (D.Issue) msg(D.Issue, true)
+}
+function render() {
+  let act = D.DB.Active
+  $('#active').textContent =
+    (D.Driver ? 'Treiber läuft' : 'Treiber inaktiv') +
+    '   /   ' +
+    (act
+      ? act.Name + (act.Log ? ' · CSV an' : '')
+      : 'Noch kein Studio-Profil aktiv')
+  $('#name').value = p.Name
+  $('#dirty').textContent = dirty ? '●' : ''
+  $('#del').hidden = D.Factory.some((x) => x.ID === p.ID) || p.ID === act?.ID
+  $('#restore').hidden = !D.Factory.some((x) => x.ID === p.ID)
+  $('#list').replaceChildren()
+  D.DB.Profiles.forEach((v, i) => {
+    let b = btn(
+      $('#list'),
+      '',
+      () => {
+        if (discard()) choose(v)
+      },
+      v.ID === p.ID ? 'on' : '',
+    )
+    el('span', b, (i + 1 + '').padStart(2, '0'))
+    b.append(v.Name)
+    if (v.ID === act?.ID) el('i', b, '●')
+  })
+  view()
+}
+function view() {
+  clearTimeout(poll)
+  seq++
+  $('#tabs').replaceChildren()
+  tabs.forEach((v, i) =>
+    btn(
+      $('#tabs'),
+      v,
+      () => {
+        if (rawBad) return msg('Konfiguration erst korrigieren.', true)
+        tab = i
+        view()
+      },
+      tab === i ? 'on' : '',
+    ),
+  )
+  body.replaceChildren()
+  ;[home, editor, media, sensors, params, checks][tab]()
+  paint()
+}
+function make(copy) {
+  if (!discard()) return
+  let name = prompt('Profilname', copy ? p.Name + ' Kopie' : 'Mein Dashboard')
+  if (!name?.trim()) return
+  let x = structuredClone(copy ? p : D.Factory[0])
+  x.Name = name
+  x.ID = 'user-' + crypto.randomUUID().slice(0, 12)
+  x.Log = false
+  x.C.perf_log = 'false'
+  if (!copy) {
+    x.C.background = ''
+    x.Layout =
+      'text x=50 y=8 w=90 size=6 anchor=c color=#70FFDB font=smooth text="{time_short}"\ntext x=50 y=90 w=90 size=4 anchor=c color=#FFFFFF font=smooth text="CPU {cpu_temp}   GPU {gpu_temp}"'
+  }
+  choose(x, 1)
+  mark()
+}
+$('#new').onclick = () => make(false)
+$('#dup').onclick = () => make(true)
+$('#name').oninput = (e) => {
+  p.Name = e.target.value
+  mark()
+}
+$('#restore').onclick = () => {
+  if (confirm('Originalvorlage als Entwurf laden?')) {
+    choose(D.Factory.find((x) => x.ID === p.ID))
+    mark()
+  }
+}
+async function commit(k) {
+  if (pending || rawBad)
+    return msg('Eingaben prüfen oder Vorgang abwarten.', true)
+  if (k === 'delete' && !confirm('Profil löschen?')) return
+  pending = true
+  document.querySelector('main').inert = true
+  msg(k === 'apply' ? 'Renderer prüft das Profil …' : 'Bitte warten …')
+  try {
+    await api(k, { P: p, Version: D.DB.Version })
+    await init(k === 'delete' ? '' : p.ID, tab)
+    msg(
+      k === 'apply'
+        ? 'Profil angewendet · Startparameter ggf. nach Treiberneustart aktiv.'
+        : k === 'save'
+          ? 'Entwurf gespeichert.'
+          : 'Profil gelöscht.',
+    )
+  } finally {
+    pending = false
+    document.querySelector('main').inert = false
+  }
+}
+$('#save').onclick = () => commit('save')
+$('#apply').onclick = () => commit('apply')
+$('#del').onclick = () => commit('delete')
+$('#quit').onclick = async () => {
+  if (
+    discard() &&
+    confirm(
+      'Studio beenden? CSV und Live-Platzhalter stoppen. Trofeo läuft weiter.',
+    )
+  ) {
+    await api('quit')
+    dirty = false
+    document.body.textContent =
+      'Studio beendet. Du kannst dieses Fenster schließen.'
+  }
+}
+function showDialog() {
+  let m = $('#modal')
+  m.replaceChildren()
+  $('#dialog').showModal()
+  return m
+}
+$('#close').onclick = () => $('#dialog').close()
+$('#render').onclick = async () => {
+  let b = await api('preview', { P: p, Mode: $('#mode').value })
+  let img = el('img', showDialog())
+  img.src = URL.createObjectURL(b)
+  img.onload = () => URL.revokeObjectURL(img.src)
+}
+function select(a, choices, v, fn) {
+  let n = el('select', a)
+  ;[...new Set(choices)].forEach((k) => {
+    let o = el('option', n, k || '— Standard —')
+    o.value = k
+  })
+  n.value = v
+  n.onchange = () => fn(n.value)
+  return n
+}
+function field(a, title, v, fn, c = [], type = 'text', ph = '', help = '') {
+  let d = el('div', a, null, 'cell')
+  d.title = help
+  el('label', d, title)
+  let line = row(d)
+  line.className = 'row'
+  if (c.length) return select(line, c, v, fn)
+  let n = el('input', line)
+  n.type = type
+  n.value = v ?? ''
+  n.placeholder = ph
+  n.oninput = () => fn(n.value)
+  if (/^#[\da-f]{6}$/i.test(v) || (type === 'text' && title === 'color')) {
+    let col = el('input', line)
+    col.type = 'color'
+    col.value = v || '#ffffff'
+    col.oninput = () => {
+      n.value = col.value
+      fn(n.value)
+    }
+  }
+  return n
+}
+const labels = {
+  layout: 'Layout',
+  weather_city: 'Ort',
+  background: 'Hintergrund',
+  background_fit: 'Skalierung',
+  background_dim: 'Abdunklung (%)',
+  background_position: 'Position',
+  performance_max_fps: 'Bildrate · FPS',
+  performance_spectrum_fps: 'Spektrum · FPS',
+  performance_sensor_interval_ms: 'Messintervall (ms)',
+  music_screen: 'Separater Musikscreen',
+  gaming_screen: 'Separater Gamingscreen',
+  lhm_cpu_fan: 'CPU / Radiator · Name',
+  lhm_pump: 'Pumpe · Name',
+  lhm_case_fan: 'Gehäuse · Name',
+  lhm_interval: 'Intervall (Sekunden)',
+  lhm_url: 'LHM-Adresse',
+  lhm: 'LHM aktiv',
+  perf_log: 'Performance-Log',
+}
+function cfg(a, k, raw = false) {
+  let f = S.fields[k] || {},
+    v = p.C[k] ?? '',
+    choices = f.c || []
+  if (f.t === 'Multi' || (raw && ['layout', 'theme'].includes(k))) choices = []
+  if (!raw && k === 'layout') choices = ['custom', ...S.layouts]
+  if (k === 'background') choices = D.Media
+  let h = f.h || k
+  let n = field(
+    a,
+    (raw ? k : labels[k] || k) + (f.r ? ' ↻' : ''),
+    v,
+    (x) => {
+      if (x === '') delete p.C[k]
+      else p.C[k] = x
+      mark()
+      if (!raw && ['layout', 'background'].includes(k)) view()
+    },
+    choices.length ? ['', ...choices, ...(v ? [v] : [])] : [],
+    f.t === 'Secret'
+      ? 'password'
+      : ['Float', 'int'].includes(f.t)
+        ? 'number'
+        : 'text',
+    f.d || f.t || '',
+    h,
+  )
+  if (f.t === 'Color' && !n.parentElement.querySelector('[type=color]')) {
+    let m = el('input', n.parentElement)
+    m.type = 'color'
+    m.oninput = () => {
+      n.value = m.value
+      n.oninput()
+    }
+  }
+  if (f.n?.length) {
+    n.min = f.n[0]
+    n.max = f.n[1]
+    n.step = f.t === 'Float' ? 'any' : 1
+    n.title = h + ' · ' + f.n.join(' – ')
+  }
+  return n
+}
+function group(a, keys) {
+  let d = grid(a)
+  keys.split(' ').forEach((k) => cfg(d, k))
+  return d
+}
+function logging(a) {
+  let d = card('Logging pro Profil', a),
+    g = grid(d)
+  field(
+    g,
+    'Sensor-CSV',
+    String(p.Log),
+    (x) => {
+      p.Log = x === 'true'
+      mark()
+    },
+    ['false', 'true'],
+  )
+  cfg(g, 'perf_log')
+  note(
+    d,
+    'CSV ab Anwendung in StudioData/Logs · Performance-Log über Trofeo. Neue Profile starten mit beiden Schaltern aus.',
+  )
+}
+function home() {
+  let d = card('Display & Layout')
+  group(d, 'layout orientation weather_city flip')
+  note(
+    d,
+    'Custom nutzt deine eigenen Ebenen. Die Uhr und der Ort kommen aus Trofeo.',
+  )
+  d = card('Hintergrund')
+  cfg(d, 'background')
+  group(d, 'background_fit background_dim')
+  btn(row(d), 'Medien durchsuchen →', () => {
+    tab = 2
+    view()
+  })
+  d = card('Leistung & Audio')
+  group(
+    d,
+    'performance_max_fps performance_spectrum_fps performance_sensor_interval_ms fps_monitor music_screen gaming_screen',
+  )
+  note(
+    d,
+    'Das Spektrum im freien Layout bleibt bei music_screen = false im Dashboard integriert. ↻ erfordert einen Treiberneustart.',
+  )
+  logging(body)
+}
+function media() {
+  let d = card('Medienbibliothek')
+  cfg(d, 'background')
+  group(
+    d,
+    'background_fit background_position background_dim background_effect background_offset_x background_offset_y background_color',
+  )
+  let r = row(d),
+    file = el('input', d)
+  file.type = 'file'
+  file.accept = '.gif,.png,.jpg,.jpeg,.mp4,.webp,.bmp'
+  file.hidden = true
+  btn(r, '＋ Importieren', () => file.click(), 'primary')
+  file.onchange = async () => {
+    let f = file.files[0]
+    if (!f) return
+    let n = await api('upload?name=' + encodeURIComponent(f.name), {}, f)
+    D.Media.push(n)
+    p.C.background = n
+    p.C.background_fit = 'contain'
+    mark()
+    view()
+  }
+  btn(r, 'Zufälliges Mood-GIF', () => {
+    let l = D.Media.filter(
+      (x) => /^BG\/Mood\/.*\.gif$/i.test(x) && x !== p.C.background,
+    )
+    if (!l.length) return msg('Keine weiteren Mood-GIFs')
+    p.C.background = l[Math.floor(Math.random() * l.length)]
+    p.C.background_fit = 'contain'
+    mark()
+    view()
+  })
+  btn(r, 'Aktualisieren', async () => {
+    D.Media = (await api('state')).Media
+    view()
+  })
+  note(
+    d,
+    'Import kopiert nach BG/Studio. Für die Zufallsauswahl GIFs in BG/Mood ablegen. MP4 benötigt FFmpeg. GIFs in der Galerie per Klick auswählen.',
+  )
+  if (!D.Media.length)
+    note(
+      d,
+      'Noch keine Medien. Importiere ein Bild oder GIF, um die Galerie zu füllen.',
+    )
+  let search = el('input', body, null, 'wide')
+  search.placeholder = 'Dateien filtern …'
+  let g = el('div', body, null, 'gallery')
+  function list() {
+    g.replaceChildren()
+    D.Media.filter((n) =>
+      n.toLowerCase().includes(search.value.toLowerCase()),
+    ).forEach((n) => {
+      let b = btn(
+        g,
+        '',
+        () => {
+          p.C.background = n
+          mark()
+          view()
+        },
+        p.C.background === n ? 'on' : '',
+      )
+      if (!/\.mp4$/i.test(n)) {
+        let img = el('img', b)
+        img.loading = 'lazy'
+        img.src = (/\.(png|jpe?g|gif)$/i.test(n) ? 'thumb/' : '') + url(n)
+      } else el('p', b, '▶ MP4')
+      el('div', b, n.split('/').pop())
+    })
+  }
+  search.oninput = list
+  list()
+}
+function sensors() {
+  let d = card('Libre Hardware Monitor')
+  let g = group(d, 'lhm lhm_url lhm_interval lhm_cpu_fan lhm_case_fan lhm_pump')
+  field(g, 'Oberer Lüfter · Name', p.Top, (x) => {
+    p.Top = x
+    mark()
+  })
+  note(
+    d,
+    'LHM als Administrator starten und Remote Web Server lokal aktivieren. Zuordnung im BIOS prüfen. Namen exakt eingeben, z. B. Fan #1. Die Zuordnung unten gilt für Studio und CSV. Für die Treiber-Kacheln gelten die Namen oben.',
+  )
+  let mapping = fold(d, 'Sensoren zuordnen · je Profil')
+  note(
+    mapping,
+    'Wähle passende Messpunkte aus deinem lokalen LHM. Automatisch nutzt die Namen oben und bekannte Sensornamen. Ohne eindeutigen Treffer bleibt der Wert leer.',
+  )
+  let fields = el('div', mapping)
+  btn(mapping, 'Lokale Sensoren laden', async () => {
+    let list = await api('scan', { P: p })
+    if (!list.length) return msg('Keine passenden Sensoren gefunden.', true)
+    fields.replaceChildren()
+    p.Bindings ??= {}
+    let g = grid(fields)
+    for (let k of D.Columns) {
+      if (k === 'DELTA') continue
+      let unit = ['RAD', 'REAR', 'TOP', 'PUMP', 'GPU1', 'GPU2'].includes(k)
+        ? 'RPM'
+        : k.endsWith('_W')
+          ? 'W'
+          : k.endsWith('LOAD')
+            ? '%'
+            : k.endsWith('MHZ')
+              ? 'MHz'
+              : '°C'
+      let f = el('div', g, null, 'cell')
+      el('label', f, k + ' · ' + unit)
+      let n = el('select', f)
+      n.add(new Option('Automatisch', ''))
+      n.add(new Option('Nicht verbaut', 'off'))
+      for (let item of list.filter((i) => i.Unit === unit))
+        n.add(new Option(item.Label + ' · ' + item.Value + ' ' + unit, item.ID))
+      let bind = p.Bindings[k] || ''
+      if (!Array.from(n.options).some((o) => o.value === bind))
+        n.add(new Option('Nicht erreichbar · ' + bind, bind))
+      n.value = bind
+      n.title = n.selectedOptions[0].text
+      n.onchange = () => {
+        p.Bindings[k] = n.value
+        n.title = n.selectedOptions[0].text
+        mark()
+      }
+    }
+  })
+  let title = el('h3', d, 'Verbindung wird geprüft …'),
+    table = el('div', d),
+    info = note(d, '')
+  btn(d, 'Aktive Maxima zurücksetzen', async () => {
+    await api('reset')
+    msg('Neue Messreihe gestartet')
+  })
+  let id = seq
+  async function run() {
+    try {
+      let x = await api('live', { P: p })
+      if (id !== seq) return
+      live = x.V
+      title.textContent = 'Sensoren ' + x.Status
+      title.className = x.Status === 'OK' ? 'ok' : 'warn'
+      table.replaceChildren()
+      D.Columns.forEach((k) => {
+        let r = el('div', table, null, 'sensor'),
+          v = x.V[k],
+          unit = ['RAD', 'REAR', 'TOP', 'PUMP', 'GPU1', 'GPU2'].includes(k)
+            ? ' RPM'
+            : k.endsWith('_W')
+              ? ' W'
+              : k.endsWith('LOAD')
+                ? ' %'
+                : k.endsWith('MHZ')
+                  ? ' MHz'
+                  : k === 'DELTA'
+                    ? ' K'
+                    : ' °C'
+        el(
+          'span',
+          r,
+          {
+            RAD: 'Radiator',
+            REAR: 'Heck',
+            TOP: 'Oben hinten',
+            PUMP: 'Pumpe',
+            HOT: 'GPU Hotspot',
+          }[k] || k,
+        )
+        el(
+          'b',
+          r,
+          (v ?? '--') + unit,
+          v >= p.Warn[k] && p.Warn[k] > 0 ? 'warn' : '',
+        )
+        if (p.ID === D.DB.Active?.ID) el('span', r, 'Max ' + (x.Max[k] ?? '–'))
+      })
+      info.textContent =
+        x.Issue || x.Log || 'Maxima laufen bei aktivem CSV oder Live-Layout.'
+      paint()
+    } catch (e) {
+      title.textContent = e.message
+    }
+    if (id === seq)
+      poll = setTimeout(run, Math.max(1, +p.C.lhm_interval || 2) * 1000)
+  }
+  run()
+  let w = grid(fold(body, 'Warnwerte für @COLOR…@ · 0 deaktiviert'))
+  D.Columns.forEach((k) =>
+    field(
+      w,
+      k,
+      p.Warn[k],
+      (v) => {
+        p.Warn[k] = +v
+        mark()
+      },
+      [],
+      'number',
+    ),
+  )
+  logging(body)
+}
+function params() {
+  let d = card('Trofeo 3.20 · ' + Object.keys(S.fields).length + ' Felder')
+  note(
+    d,
+    'Layout-Rotation z. B. default:30, weather:5. Leere Felder verwenden den Treiberstandard. Hinweise per Mauszeiger · ↻ Neustart · Mehrfachwerte mit Komma. Zugangsdaten stehen lokal im Klartext.',
+  )
+  let input = el('input', d, null, 'wide')
+  input.placeholder = 'Parameter oder Beschreibung suchen …'
+  let a = el('div', body)
+  function list() {
+    a.replaceChildren()
+    let gs = {}
+    for (let [k, f] of Object.entries(S.fields)) {
+      if (
+        !(k + ' ' + f.g + ' ' + f.h + ' ' + labels[k])
+          .toLowerCase()
+          .includes(input.value.toLowerCase())
+      )
+        continue
+      if (!gs[f.g]) {
+        let box = fold(a, f.g.toUpperCase())
+        box.open = !!input.value
+        gs[f.g] = grid(box)
+      }
+      cfg(gs[f.g], k, true)
+    }
+  }
+  input.oninput = list
+  list()
+  let b = fold(body, 'Expertenmodus · alle Schlüssel als Text')
+  let text = el('textarea', b)
+  text.rows = 16
+  b.ontoggle = () => {
+    if (b.open && !rawBad)
+      text.value = Object.entries(p.C)
+        .map(([k, v]) => k + ' = ' + v)
+        .join('\n')
+  }
+  let err = note(b, '')
+  text.oninput = () => {
+    let c = Object.create(null)
+    rawBad = false
+    for (let line of text.value.split('\n')) {
+      if (!line.trim() || line.trim().startsWith('#')) continue
+      let m = line.match(/^\s*(\w+)\s*=\s*(.*)$/)
+      if (!m || m[1] in c || m[1] === '__proto__') {
+        rawBad = true
+        break
+      }
+      c[m[1]] = m[2].trim()
+    }
+    if (!rawBad) {
+      p.C = c
+      list()
+    }
+    err.textContent = rawBad
+      ? 'Fehlendes = oder doppelter Schlüssel'
+      : 'Übernommen'
+    mark()
+  }
+}
+function checks() {
+  let d = card('Profilprüfung')
+  note(
+    d,
+    'Prüft den aktuellen Entwurf oder alle gespeicherten Profile. Der Rendertest ruft trofeo_lcd.exe für jedes Profil ohne LCD-Zugriff auf.',
+  )
+  let r = row(d),
+    out = el('pre', d)
+  async function check(batch, real) {
+    out.textContent = ''
+    for (let x of batch) {
+      out.textContent += x.Name + ' … '
+      try {
+        await api(real ? 'preview' : 'validate', { P: x })
+        out.textContent += 'OK\n'
+      } catch (e) {
+        out.textContent += e.message + '\n'
+      }
+    }
+  }
+  btn(r, 'Entwurf prüfen', () => check([p], false))
+  btn(r, 'Alle prüfen', () => check(D.DB.Profiles, false))
+  btn(r, 'Alle rendern', () => check(D.DB.Profiles, true))
+  d = card('Anmeldung & Betrieb')
+  note(
+    d,
+    'Den Treiber-Autostart separat einrichten. Für dynamische Sensoren und CSV kann die zusätzliche Aufgabe TrofeoStudioX3D das Studio ohne Browser starten. Die EXE muss am selben Ort bleiben.',
+  )
+  r = row(d)
+  for (let mode of ['on', 'off'])
+    btn(
+      r,
+      mode === 'on'
+        ? 'Studio-Autostart einrichten'
+        : 'Studio-Autostart entfernen',
+      async () => {
+        if (
+          confirm(
+            'Aufgabe TrofeoStudioX3D ' +
+              (mode === 'on' ? 'einrichten oder ersetzen?' : 'entfernen?'),
+          )
+        ) {
+          await api('login', { Mode: mode })
+          msg('Autostart geändert')
+        }
+      },
+    )
+  note(
+    d,
+    'Fenster schließen lässt Studio weiterlaufen. Erneuter EXE-Start öffnet die Oberfläche. „Studio beenden“ stoppt den Hintergrunddienst.',
+  )
+}

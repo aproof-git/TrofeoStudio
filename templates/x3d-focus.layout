@@ -1,0 +1,33 @@
+# X3D   /   462 x 1920
+rect x=0 y=0 w=100 h=24 color=#03060D opacity=66
+rect x=0 y=70 w=100 h=30 color=#03060D opacity=72
+text x=50 y=3 anchor=c size=3 w=89 font=smooth weight=medium color=#49EBFF text="FOCUS   /   {weather_city}"
+text x=50 y=9.2 anchor=c size=11 w=89 font=smooth weight=medium color=#F4F8FF text="{time_short}"
+text x=50 y=14.1 anchor=c size=4 w=89 font=smooth weight=medium color=#B6C7E0 text="{date}"
+rect x=5 y=16.8 w=15 h=0.16 color=#49EBFF opacity=100
+rect x=20 y=16.8 w=15 h=0.16 color=#5373FF opacity=100
+rect x=35 y=16.8 w=15 h=0.16 color=#FA50DA opacity=100
+rect x=50 y=16.8 w=15 h=0.16 color=#FF494F opacity=100
+rect x=65 y=16.8 w=15 h=0.16 color=#FFCE57 opacity=100
+rect x=80 y=16.8 w=15 h=0.16 color=#A6F52F opacity=100
+text x=6 y=20.3 anchor=l size=4 w=43 font=smooth weight=medium color=#49EBFF text="{weather_temp}"
+text x=94 y=20.3 anchor=r size=4 w=43 font=smooth weight=medium color=#FA50DA text="RAM  {ram}"
+bar x=6 y=22.4 w=88 h=0.46 value=ram color=#49EBFF color2=#FA50DA back=#1A2335
+text x=6 y=73 anchor=l size=4 w=43 font=smooth weight=medium color=#49EBFF text="CPU  {cpu}"
+text x=94 y=73 anchor=r size=4 w=43 font=smooth weight=medium color=#FA50DA text="GPU  {gpu}"
+text x=6 y=77.4 anchor=l size=3 w=43 font=smooth weight=medium color=#A6F52F text="Down"
+text x=94 y=77.4 anchor=r size=3 w=43 font=smooth weight=medium color=#FFCE57 text="Up"
+text x=6 y=80.5 anchor=l size=4 w=43 font=smooth weight=medium color=#F4F8FF text="{net_down}"
+text x=94 y=80.5 anchor=r size=4 w=43 font=smooth weight=medium color=#F4F8FF text="{net_up}"
+text x=6 y=84.6 anchor=l size=3 w=43 font=smooth weight=medium color=#49EBFF text="Lesen"
+text x=94 y=84.6 anchor=r size=3 w=43 font=smooth weight=medium color=#FA50DA text="Schreiben"
+text x=6 y=87.7 anchor=l size=4 w=43 font=smooth weight=medium color=#F4F8FF text="{disk_read}"
+text x=94 y=87.7 anchor=r size=4 w=43 font=smooth weight=medium color=#F4F8FF text="{disk_write}"
+rect x=5 y=90 w=15 h=0.16 color=#49EBFF opacity=100
+rect x=20 y=90 w=15 h=0.16 color=#5373FF opacity=100
+rect x=35 y=90 w=15 h=0.16 color=#FA50DA opacity=100
+rect x=50 y=90 w=15 h=0.16 color=#FF494F opacity=100
+rect x=65 y=90 w=15 h=0.16 color=#FFCE57 opacity=100
+rect x=80 y=90 w=15 h=0.16 color=#A6F52F opacity=100
+spectrum x=5 y=91 w=90 h=4 shape=row style=area sym=true bars=48 gap=20 color=#49EBFF color2=#FA50DA
+text x=50 y=97.2 anchor=c size=3 w=89 font=smooth weight=medium color=#B6C7E0 text="{song}"

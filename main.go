@@ -1,0 +1,532 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"embed"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"maps"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+//go:embed web/* templates
+var web embed.FS
+
+const data = "StudioData/"
+const dbfile = data + "profiles.json"
+const driver = "trofeo_lcd.exe"
+
+var db DB
+var mu sync.Mutex
+var live, high = values{}, values{}
+var status, issue, logfile = "START", "", ""
+var next time.Time
+var stop = make(chan bool, 1)
+
+func init() {
+	b, _ := web.ReadFile("web/schema.json")
+	if err := json.Unmarshal(b, &schema); err != nil {
+		panic(err)
+	}
+}
+func digest(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s))) }
+func save(d DB) error {
+	d.Version++
+	b, e := json.MarshalIndent(d, "", "  ")
+	if e != nil {
+		return e
+	}
+	if e = write(dbfile, string(b)); e == nil {
+		db = d
+	}
+	return e
+}
+func load() error {
+	for _, x := range []string{"BG/Mood", "BG/Studio", "layouts", data + "Backup", data + "Logs"} {
+		if e := os.MkdirAll(x, 0755); e != nil {
+			return e
+		}
+	}
+	if _, e := os.Stat("trofeo.conf"); os.IsNotExist(e) {
+		if e := write("trofeo.conf", "panel = trofeo-9.16\r\norientation = portrait\r\nlayout = default\r\nperf_log = false\r\n"); e != nil {
+			return e
+		}
+	}
+	b, e := os.ReadFile(dbfile)
+	if os.IsNotExist(e) {
+		return save(DB{Profiles: factory()})
+	}
+	if e != nil {
+		return e
+	}
+	if json.Unmarshal(b, &db) != nil || len(db.Profiles) == 0 {
+		return fmt.Errorf("StudioData/profiles.json beschädigt. Bitte Sicherung wiederherstellen.")
+	}
+	if db.Active != nil && (!current() || validate(*db.Active) != nil) {
+		db.Active = nil
+		issue = "Extern geänderte Konfiguration oder fehlendes Medium. Profil erneut anwenden."
+	}
+	return nil
+}
+func current() bool { return digest(contents("trofeo.conf")) == db.Hash }
+
+var mediaRE = regexp.MustCompile(`(?i)\.(png|jpe?g|gif|bmp|webp|mp4)$`)
+
+func mediaOK(n string) bool {
+	if !strings.HasPrefix(n, "BG/") || !fs.ValidPath(n) || strings.ContainsAny(n, "\\:\r\n\x00") || !mediaRE.MatchString(n) {
+		return false
+	}
+	f, e := os.OpenInRoot("BG", n[3:])
+	if e != nil {
+		return false
+	}
+	defer f.Close()
+	i, e := f.Stat()
+	return e == nil && i.Mode().IsRegular()
+}
+
+var builtinLayouts map[string]string
+
+func init() {
+	if err := json.Unmarshal([]byte(templateText("builtin.json")), &builtinLayouts); err != nil {
+		panic(err)
+	}
+}
+func builtins() map[string]string { return builtinLayouts }
+func library() []string {
+	files := []string{}
+	filepath.WalkDir("BG", func(path string, d fs.DirEntry, e error) error {
+		n := filepath.ToSlash(path)
+		if e == nil && !d.IsDir() && mediaOK(n) {
+			files = append(files, n)
+		}
+		return nil
+	})
+	return files
+}
+func upload(w http.ResponseWriter, r *http.Request) (string, error) {
+	if e := os.MkdirAll("BG/Studio", 0755); e != nil {
+		return "", e
+	}
+	file := r.URL.Query().Get("name")
+	if !mediaRE.MatchString(file) {
+		return "", fmt.Errorf("Format ungültig")
+	}
+	name := "BG/Studio/" + rand.Text()[:7] + "-" + regexp.MustCompile(`[^\p{L}0-9._ -]`).ReplaceAllString(filepath.Base(file), "_")
+	f, e := os.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if e != nil {
+		return "", e
+	}
+	n, e := io.Copy(f, http.MaxBytesReader(w, r.Body, 256<<20))
+	f.Close()
+	if e != nil || n < 12 {
+		os.Remove(name)
+		return "", fmt.Errorf("Datei leer oder größer als 256 MiB")
+	}
+	f, e = os.Open(name)
+	if e != nil {
+		return "", e
+	}
+	defer f.Close()
+	b := make([]byte, 512)
+	f.Read(b)
+	if !strings.HasPrefix(http.DetectContentType(b), "image/") && string(b[4:8]) != "ftyp" {
+		f.Close()
+		os.Remove(name)
+		return "", fmt.Errorf("Keine Bild- oder Videodatei")
+	}
+	return name, nil
+}
+func reset() {
+	live = values{}
+	high = values{}
+	next = time.Time{}
+	logfile = ""
+	issue = ""
+	status = "START"
+}
+func dynamic(p Profile) bool { return p.C["layout"] == "custom" && strings.Contains(p.Layout, "@") }
+func measure(p Profile) (values, string) {
+	if p.C["lhm"] != "true" {
+		return values{}, "AUS"
+	}
+	v, e := read(p)
+	if e != nil {
+		return v, "LHM OFF"
+	}
+	for _, k := range columns[:16] {
+		if p.Bindings[k] == "off" || (k == "DELTA" && (p.Bindings["HOT"] == "off" || p.Bindings["GPU"] == "off")) {
+			continue
+		}
+		if _, ok := v[k]; !ok {
+			return v, "TEILWEISE"
+		}
+	}
+	return v, "OK"
+}
+func update() error {
+	if db.Active == nil {
+		return nil
+	}
+	p := *db.Active
+	if !current() {
+		db.Active = nil
+		return fmt.Errorf("trofeo.conf extern geändert · Studio pausiert")
+	}
+	if !dynamic(p) && !p.Log {
+		return nil
+	}
+	live, status = measure(p)
+	peak(live, high)
+	if dynamic(p) {
+		s := draw(p.Layout, live, high, p.Warn, status)
+		if s != contents(p.layoutFile()) {
+			if e := write(p.layoutFile(), s); e != nil {
+				return e
+			}
+		}
+	}
+	if p.Log {
+		if logfile == "" {
+			logfile = data + "Logs/" + p.ID + "-" + time.Now().Format("20060102-150405.000000000") + ".csv"
+		}
+		f, e := os.OpenFile(logfile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+		if e != nil {
+			return e
+		}
+		defer f.Close()
+		i, e := f.Stat()
+		if e != nil {
+			return e
+		}
+		if i.Size() == 0 {
+			if _, e = fmt.Fprint(f, "Zeit;Status;"+strings.Join(columns, ";")+"\r\n"); e != nil {
+				return e
+			}
+		}
+		return row(f, live, time.Now(), status)
+	}
+	return nil
+}
+func tick() {
+	for range time.Tick(500 * time.Millisecond) {
+		mu.Lock()
+		if db.Active != nil && time.Now().After(next) {
+			n, _ := strconv.Atoi(db.Active.C["lhm_interval"])
+			next = time.Now().Add(time.Duration(n) * time.Second)
+			if e := update(); e != nil {
+				issue = e.Error()
+			}
+		}
+		mu.Unlock()
+	}
+}
+func verifyDriver() error {
+	if digest(contents(driver)) != "8b9a3e93bd74926b9ff2e3f2ecb22e51be4930b39a295f4ff35414b8125cdf35" {
+		return fmt.Errorf("trofeo_lcd.exe fehlt oder andere Version (3.20.0 aus dem ZIP erforderlich)")
+	}
+	return nil
+}
+func preview(p Profile, mode string) ([]byte, error) {
+	if e := verifyDriver(); e != nil {
+		return nil, e
+	}
+	d, e := os.MkdirTemp("", "Trofeo-")
+	if e != nil {
+		return nil, e
+	}
+	defer os.RemoveAll(d)
+	if e = os.Mkdir(filepath.Join(d, "layouts"), 0700); e != nil {
+		return nil, e
+	}
+	conf, png := filepath.Join(d, "draft.conf"), filepath.Join(d, "image.png")
+	if e = write(conf, p.conf()); e != nil {
+		return nil, e
+	}
+	layout := draw(p.Layout, live, high, p.Warn, status)
+	root, _ := os.Getwd()
+	layout = strings.ReplaceAll(layout, `file="BG/`, `file="`+filepath.ToSlash(root)+"/BG/")
+	if e = write(filepath.Join(d, p.layoutFile()), layout); e != nil {
+		return nil, e
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	exe, _ := filepath.Abs(driver)
+	if !slices.Contains([]string{"idle", "playing", "gaming", "music"}, mode) {
+		mode = "idle"
+	}
+	cmd := exec.CommandContext(ctx, exe, "--config", conf, "--preview-png", png, "--preview-state", mode)
+	cmd.Env = append(os.Environ(), "TROFEO_LAYOUTS_DIR="+filepath.Join(d, "layouts"))
+	hide(cmd)
+	out, e := cmd.CombinedOutput()
+	if e != nil {
+		return nil, fmt.Errorf("Renderer · %v · %.800s", e, out)
+	}
+	b, e := os.ReadFile(png)
+	if e != nil || !bytes.HasPrefix(b, []byte("\x89PNG")) {
+		return nil, fmt.Errorf("PNG fehlt · %.800s", out)
+	}
+	return b, nil
+}
+func persist(p Profile, op string) error {
+	d := db
+	d.Profiles = slices.Clone(db.Profiles)
+	i := slices.IndexFunc(d.Profiles, func(x Profile) bool { return x.ID == p.ID })
+	if op == "delete" {
+		if i < 10 || db.Active != nil && db.Active.ID == p.ID {
+			return fmt.Errorf("Standardprofil oder gerade aktiv")
+		}
+		d.Profiles = slices.Delete(d.Profiles, i, i+1)
+		return save(d)
+	}
+	if e := validate(p); e != nil {
+		return e
+	}
+	if i < 0 {
+		d.Profiles = append(d.Profiles, p)
+	} else {
+		d.Profiles[i] = p
+	}
+	if op == "save" {
+		return save(d)
+	}
+	if runtime.GOOS == "windows" {
+		if _, e := preview(p, "idle"); e != nil {
+			return e
+		}
+	}
+	old, e := os.ReadFile("trofeo.conf")
+	if e != nil {
+		return e
+	}
+	stem := data + "Backup/" + time.Now().Format("20060102-150405.000000000")
+	if e = write(stem+".conf", string(old)); e != nil {
+		return e
+	}
+	if e = write(stem+".json", contents(dbfile)); e != nil {
+		return e
+	}
+	file := p.layoutFile()
+	before, ex := os.ReadFile(file)
+	rollback := func() {
+		if ex == nil {
+			write(file, string(before))
+		} else if os.IsNotExist(ex) {
+			os.Remove(file)
+		}
+		write("trofeo.conf", string(old))
+	}
+	if p.C["layout"] == "custom" {
+		if e = write(file, draw(p.Layout, nil, nil, p.Warn, "START")); e != nil {
+			return e
+		}
+	}
+	if e = write("trofeo.conf", p.conf()); e != nil {
+		rollback()
+		return e
+	}
+	d.Active = &p
+	d.Hash = digest(p.conf())
+	if e = save(d); e != nil {
+		rollback()
+		return e
+	}
+	reset()
+	return startDriver()
+}
+
+type Request struct {
+	P       Profile
+	Version int
+	Mode    string
+}
+
+func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
+	if op == "upload" {
+		return upload(w, r)
+	}
+	var q Request
+	if e := json.NewDecoder(http.MaxBytesReader(w, r.Body, 5<<20)).Decode(&q); e != nil {
+		return nil, e
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	p := q.P
+	switch op {
+	case "state":
+		return map[string]any{"Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Factory": factory(), "Log": logfile}, nil
+	case "save", "apply", "delete":
+		if q.Version != db.Version {
+			return nil, fmt.Errorf("In anderem Fenster geändert · neu laden")
+		}
+		return nil, persist(p, op)
+	case "validate":
+		return nil, validate(p)
+	case "preview":
+		if e := validate(p); e != nil {
+			return nil, e
+		}
+		return preview(p, q.Mode)
+	case "reset":
+		high = values{}
+		next = time.Time{}
+		logfile = ""
+		return nil, nil
+	case "scan":
+		if e := validateEndpoint(p); e != nil {
+			return nil, e
+		}
+		raw, e := fetchSensors(p)
+		if e != nil {
+			return nil, e
+		}
+		_, list, err := extract(raw, p)
+		return list, err
+	case "live":
+		if e := validateEndpoint(p); e != nil {
+			return nil, e
+		}
+		v, s := live, status
+		if db.Active == nil || (!db.Active.Log && !dynamic(*db.Active)) || db.Active.C["lhm"] != p.C["lhm"] || db.Active.C["lhm_url"] != p.C["lhm_url"] || !maps.Equal(db.Active.Bindings, p.Bindings) || !maps.Equal(db.Active.pins(), p.pins()) {
+			v, s = measure(p)
+		}
+		return map[string]any{"V": v, "Status": s, "Max": high, "Issue": issue, "Log": logfile}, nil
+	case "quit":
+		select {
+		case stop <- true:
+		default:
+		}
+		return nil, nil
+	case "login":
+		return nil, login(q.Mode == "on")
+	}
+	return nil, fmt.Errorf("Unbekannte Aktion")
+}
+func validateEndpoint(p Profile) error {
+	if !addrRE.MatchString(p.C["lhm_url"]) {
+		return fmt.Errorf("Nur lokaler LHM-Port")
+	}
+	return nil
+}
+func handler(host, prefix string) http.Handler {
+	sub, _ := fs.Sub(web, "web")
+	static := http.StripPrefix(prefix, http.FileServerFS(sub))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("Cache-Control", "no-store")
+		if r.Host != host || !strings.HasPrefix(r.URL.Path, prefix) {
+			http.NotFound(w, r)
+			return
+		}
+		path := strings.TrimPrefix(r.URL.Path, prefix)
+		if strings.HasPrefix(path, "api/") {
+			if r.Method != "POST" || r.Header.Get("Origin") != "http://"+host || r.Header.Get("X-Studio") != "1" {
+				http.Error(w, "Lokal", 403)
+				return
+			}
+			v, e := action(w, r, path[4:])
+			if e != nil {
+				http.Error(w, e.Error(), 400)
+				return
+			}
+			if b, ok := v.([]byte); ok {
+				w.Header().Set("Content-Type", "image/png")
+				w.Write(b)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(v)
+			return
+		}
+		if strings.HasPrefix(path, "thumb/") {
+			thumb(w, r, path[6:])
+			return
+		}
+		if strings.HasPrefix(path, "BG/") {
+			if !mediaOK(path) {
+				http.NotFound(w, r)
+				return
+			}
+			f, e := os.OpenInRoot("BG", path[3:])
+			if e != nil {
+				http.NotFound(w, r)
+				return
+			}
+			defer f.Close()
+			http.ServeContent(w, r, path, time.Time{}, f)
+			return
+		}
+		if strings.HasSuffix(path, ".js") {
+			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		}
+		static.ServeHTTP(w, r)
+	})
+}
+func main() {
+	exe, _ := os.Executable()
+	os.Chdir(filepath.Dir(exe))
+	if !admin(exe) {
+		return
+	}
+	lock, ok := once()
+	if !ok {
+		u := contents(data + "session")
+		if regexp.MustCompile(`^http://127\.0\.0\.1:\d+/[A-Z2-7]+/$`).MatchString(u) {
+			show(u)
+		}
+		return
+	}
+	defer lock()
+	if e := verifyDriver(); runtime.GOOS == "windows" && e != nil {
+		alert("TrofeoStudio.exe direkt neben trofeo_lcd.exe in deinen entpackten Trofeo-Ordner legen.\n" + e.Error())
+		return
+	}
+	if e := load(); e != nil {
+		alert(e.Error())
+		return
+	}
+	l, e := net.Listen("tcp4", "127.0.0.1:0")
+	if e != nil {
+		alert(e.Error())
+		return
+	}
+	host := l.Addr().String()
+	prefix := "/" + rand.Text() + "/"
+	u := "http://" + host + prefix
+	write(data+"session", u)
+	defer os.Remove(data + "session")
+	server := http.Server{Handler: handler(host, prefix), ReadHeaderTimeout: 5 * time.Second}
+	go server.Serve(l)
+	go tick()
+	if !slices.Contains(os.Args, "--silent") {
+		show(u)
+	}
+	<-stop
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+	defer cancel()
+	server.Shutdown(ctx)
+	mu.Lock()
+	defer mu.Unlock()
+	if db.Active != nil && current() && dynamic(*db.Active) {
+		p := db.Active
+		write(p.layoutFile(), draw(p.Layout, nil, nil, p.Warn, "STUDIO AUS"))
+	}
+}

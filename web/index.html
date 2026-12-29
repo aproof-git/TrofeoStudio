@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Trofeo Studio · X3D</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+    <script defer src="editor.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 36 36">
+          <path
+            fill="#63f5d1"
+            d="M1 4h34l-4 7H16L5 31H0l9-20H1zM20 15h9L18 33h-8z"
+          /></svg
+        >Trofeo <b>Studio</b>
+      </div>
+      <div id="active"></div>
+      <span class="space"></span><button id="save">Speichern</button
+      ><button class="primary" id="apply">Auf LCD anwenden ↗</button>
+    </header>
+    <main>
+      <aside>
+        <div class="row">
+          <small>PROFILE</small><span class="space"></span
+          ><button id="new">＋ Neu</button>
+        </div>
+        <nav id="list"></nav>
+        <button id="dup">Profil duplizieren</button
+        ><button id="quit">Studio beenden</button>
+      </aside>
+      <section id="work">
+        <div class="row">
+          <input id="name" aria-label="Profilname" /><span id="dirty"></span
+          ><span class="space"></span><button id="restore">Zurücksetzen</button
+          ><button id="del">Löschen</button>
+        </div>
+        <nav id="tabs"></nav>
+        <article id="body"></article>
+      </section>
+      <section id="preview">
+        <div class="row">
+          <small>VORSCHAU</small><span class="space"></span
+          ><span id="size"></span>
+        </div>
+        <div id="stage">
+          <div id="screen">
+            <div id="bg"></div>
+            <div id="layers"></div>
+          </div>
+        </div>
+        <div class="row">
+          <select id="mode">
+            <option value="idle">Standard</option>
+            <option value="playing">Wiedergabe</option>
+            <option value="music">Musik</option>
+            <option value="gaming">Gaming</option></select
+          ><button id="render">Trofeo-PNG</button>
+        </div>
+        <p>Entwurf mit Beispieldaten · PNG über den Originalrenderer</p>
+      </section>
+    </main>
+    <dialog id="dialog">
+      <button id="close">Schließen ×</button>
+      <div id="modal"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>
