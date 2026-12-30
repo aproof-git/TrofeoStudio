@@ -2,7 +2,7 @@
 
 # Builds and releases
 
-**1.5.0-dev** · Check new text, instructions and screenshots in both languages. Complete [acceptance testing](TESTING.en.md) on Windows and Linux before release. Only link published downloads.
+**1.5.0** · Check new text, instructions and screenshots in both languages. Complete [acceptance testing](TESTING.en.md) on Windows and Linux before release. Only link published downloads.
 
 ## Test builds
 

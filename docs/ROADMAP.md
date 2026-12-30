@@ -15,7 +15,7 @@
 
 Berichte mit Betriebssystem, Treiberversion, Hardware und reproduzierbaren Schritten helfen bei der Prüfung. [Fehler melden](https://github.com/aproof-git/TrofeoStudio/issues/new/choose) · [Mitmachen](../CONTRIBUTING.md)
 
-## 1.5 · In Entwicklung
+## 1.5 · Regressionstests
 
 [Einrichtung und System](SYSTEM.md) auf beiden Plattformen abnehmen. Autostart nach erneuter Anmeldung, Wiederherstellung mit eigenen Profilen und getrennten Renderer-Stopp testen. FX01 und FX02 bleiben bis zum Bildvergleich offen.
 

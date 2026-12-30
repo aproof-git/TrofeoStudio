@@ -2,9 +2,9 @@
 
 # Trofeo Studio on Linux · 1.5
 
-For 1.5 use the Linux build from [Studio checks](RELEASE.en.md). Substitute its archive name below. Startup controls moved from **Checks** in 1.3.0 to [System](SYSTEM.en.md) in 1.5.
+Manage autostart under [System](SYSTEM.en.md).
 
-The 1.3.0 binaries target x86_64 with glibc 2.39 or later. Check with `ldd --version`. Build locally for older libraries. Use a graphical session with logind. For audio use PulseAudio or the PulseAudio interface of PipeWire. FFmpeg handles video and playerctl supplies optional media information.
+The 1.5.0 binaries target x86_64 with glibc 2.39 or later. Check with `ldd --version`. Build locally for older libraries. Use a graphical session with logind. For audio use PulseAudio or the PulseAudio interface of PipeWire. FFmpeg handles video and playerctl supplies optional media information.
 
 ## Start
 
@@ -13,7 +13,7 @@ On Debian-based systems install the runtime libraries and extract the package. V
 ```bash
 sudo apt install libudev1 libpulse0 xdg-utils
 mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.3.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.5.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
 cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ./trofeo-studio

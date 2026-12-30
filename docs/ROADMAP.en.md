@@ -11,7 +11,7 @@
 - FX01 — Compare moving effects in the live preview with both LCD orientations.
 - FX02 — Keep effects visible over a background image across profile changes and restarts.
 
-## 1.5 · In development
+## 1.5 · Regression tests
 
 Validate [Setup and System](SYSTEM.en.md) on both platforms. Test autostart after signing in again, recovery with custom profiles and independent renderer shutdown. FX01 and FX02 remain open pending visual comparison.
 

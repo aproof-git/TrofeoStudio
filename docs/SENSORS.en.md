@@ -46,7 +46,7 @@ For support, record the source, profile, OS and Studio version. Load sensors and
 
 ## Intel and Radeon
 
-The 1.5 development build extends Studio, custom layouts and CSV. Built-in renderer tiles have independent sources.
+Version 1.5 extends Studio, custom layouts and CSV. Built-in renderer tiles have independent sources.
 
 - **Windows** — Check Intel CPU Package, P/E cores, GPU Core, Hot Spot, memory and fans in LHM. Mark CCD as **Not installed** for Intel.
 - **Linux** — Use hwmon with coretemp and cpufreq for Intel. Radeon uses amdgpu and available DRM values. CPU package power requires a readable counter or the optional service.

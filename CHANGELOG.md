@@ -1,6 +1,6 @@
 **Deutsch** · [English](CHANGELOG.en.md)
 
-# Trofeo Studio 1.5.0-dev · Unveröffentlicht
+# Trofeo Studio 1.5.0
 
 - [Einrichtung und System](docs/SYSTEM.md) führen zum ersten Profil und prüfen USB, Renderer, Medien, Sensoren und Autostart. Der LCD-Renderer lässt sich separat stoppen.
 - Versionierte Sicherungen mit einstellbarem Limit und Rücksicherung. Medien separat sichern.

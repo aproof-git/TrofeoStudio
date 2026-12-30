@@ -2,7 +2,7 @@
 
 # Trofeo Studio für Linux · 1.5
 
-Nutze für 1.5 den Linux-Build aus [Studio checks](RELEASE.md). Im Beispiel unten den Archivnamen anpassen. In 1.3.0 liegen die Autostart-Optionen unter **Prüfung**, in 1.5 unter [System](SYSTEM.md).
+Den Autostart verwaltest du unter [System](SYSTEM.md).
 
 Trofeo Studio kombiniert einen lokalen Dashboard-Editor mit dem nativen USB-Renderer für das Thermalright Trofeo Vision 9.16. Zielplattform ist Linux x86_64 mit glibc ab 2.39. Die Version lässt sich mit `ldd --version` prüfen. Bei älteren Systembibliotheken empfiehlt sich ein lokaler Build. Ein Browser und die beiden Programme im Paket reichen für die Layoutvorschau. Für die LCD-Ausgabe benötigt der angemeldete Benutzer Zugriff auf das USB-Gerät.
 
@@ -13,7 +13,7 @@ Unter Debian mit grafischem Desktop und systemd-logind die Laufzeitbibliotheken 
 ```bash
 sudo apt install libudev1 libpulse0 xdg-utils
 mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.3.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.5.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
 cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ./trofeo-studio

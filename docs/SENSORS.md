@@ -52,7 +52,7 @@ Bei Lüftern die Verkabelung prüfen. Auf dem Testgerät waren Fan #1 der Radiat
 
 ## Intel und Radeon in 1.5
 
-Entwicklungsstand für Studio, freie Layouts und CSV. Die integrierten Renderer-Kacheln verwenden eigene Datenquellen.
+Verfügbar in Studio, freie Layouts und CSV. Die integrierten Renderer-Kacheln verwenden eigene Datenquellen.
 
 - **Windows** · In LibreHardwareMonitor die Messpunkte der Intel-CPU und Radeon prüfen. Studio erkennt CPU Package, P- und E-Kerne, GPU Core, Hot Spot, Speicher und Lüfter, soweit die Quelle diese Werte bereitstellt. Bei Intel die AMD-Rolle CCD auf **Nicht verbaut** setzen.
 - **Linux** · Unter **Sensoren** die Quelle hwmon auswählen. Für Intel die Werte von coretemp prüfen. CPU-Takte stammen aus cpufreq. Radeon nutzt amdgpu und die vom Treiber bereitgestellten DRM-Werte. Die Paketleistung der CPU benötigt weiterhin einen lesbaren Energiezähler oder den optionalen Dienst.

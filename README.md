@@ -1,18 +1,18 @@
 **Deutsch** · [English](README.en.md)
 
-# Trofeo Studio 1.5.0-dev
+# Trofeo Studio 1.5.0
 
 [![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
 [![CI](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml)
 [![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue)](LICENSE)
-![Plattformen](https://img.shields.io/badge/Windows_x64_%C2%B7_Linux_x86__64-1.5.0--dev-16766b)
+![Plattformen](https://img.shields.io/badge/Windows_x64_%C2%B7_Linux_x86__64-1.5.0-16766b)
 
 **Gestalte dein Dashboard für das Thermalright Trofeo Vision 9.16 im lokalen Browser.** Platziere Temperaturen, Drehzahlen und Spiel-FPS im Hoch- oder Querformat. Speichere eigene Profile und übertrage das gewünschte Layout per USB auf das Display.
 
 ## Neu in 1.5
 
-**Entwicklungsstand für Windows und Linux.** Nutze für die neuen Funktionen das Paket aus [Studio checks](docs/RELEASE.md). Die stabilen Downloads weiter unten enthalten die Version 1.3.0. CI-Pakete zeigen den Build-Commit in der Kopfzeile.
+**Windows x64 und Linux x86_64** · [Pakete und Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.5.0)
 
 [Einrichtung und System](docs/SYSTEM.md) · [Sensoren](docs/SENSORS.md) · [Linux](docs/Linux.md) · [Tests](docs/TESTING.md) · [Änderungen](CHANGELOG.md)
 
@@ -26,18 +26,18 @@
 
 ### Sprache und Hardware
 
-Wähle in der Kopfzeile **Deutsch** oder **English**. Studio merkt sich die Auswahl pro Datenordner nach der Einrichtung in `StudioData/profiles.json` und liest ältere Einstellungen aus `StudioData/language.txt`. Deine Entwürfe, die LCD-Sprache, Profilnamen, Sensor-IDs und Konfigurationsschlüssel bleiben erhalten. Die unten verlinkte stabile Version 1.3.0 hat diese Auswahl noch nicht.
+Wähle in der Kopfzeile **Deutsch** oder **English**. Studio merkt sich die Auswahl pro Datenordner nach der Einrichtung in `StudioData/profiles.json` und liest ältere Einstellungen aus `StudioData/language.txt`. Deine Entwürfe, die LCD-Sprache, Profilnamen, Sensor-IDs und Konfigurationsschlüssel bleiben erhalten.
 
-Der Entwicklungszweig erweitert die Sensorverwaltung für Intel-CPUs und AMD Radeon. Die [Testanleitung](docs/SENSORS.md#intel-und-radeon-in-15) beschreibt die neuen Rollen und die GPU-Auswahl. Hardwaretests sind noch offen. Die folgenden Downloads enthalten die stabile Version 1.3.0.
+Studio erweitert die Sensorverwaltung für Intel-CPUs und AMD Radeon. Die [Testanleitung](docs/SENSORS.md#intel-und-radeon-in-15) beschreibt die neuen Rollen und die GPU-Auswahl. Hardwaretests sind noch offen.
 
-## Stabile Downloads · 1.3.0
+## Stabile Downloads · 1.5.0
 
 | System | Paket | Einstieg |
 |---|---|---|
-| Windows x64 | [ZIP herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/TrofeoStudio-1.3.0-Windows-x64.zip) | [Windows starten](#windows-starten) |
-| Linux x86_64 | [TAR.GZ herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/TrofeoStudio-1.3.0-Linux-x86_64.tar.gz) | [Linux starten](#linux-starten) |
+| Windows x64 | [ZIP herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/TrofeoStudio-1.5.0-Windows-x64.zip) | [Windows starten](#windows-starten) |
+| Linux x86_64 | [TAR.GZ herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/TrofeoStudio-1.5.0-Linux-x86_64.tar.gz) | [Linux starten](#linux-starten) |
 
-[SHA-256-Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/SHA256SUMS.txt) für 1.3.0. [Alle Releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Änderungen](CHANGELOG.md) · [Sensoren einrichten](docs/SENSORS.md) · [Roadmap](docs/ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [Builds und Releases](docs/RELEASE.md)
+[SHA-256-Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/SHA256SUMS.txt) für 1.5.0. [Alle Releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Änderungen](CHANGELOG.md) · [Sensoren einrichten](docs/SENSORS.md) · [Roadmap](docs/ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [Builds und Releases](docs/RELEASE.md)
 
 ![Trofeo Studio mit der Profilauswahl links, den Einstellungen in der Mitte und der Hochformatvorschau von Horizon Pro rechts](docs/screenshots/overview.png)
 
@@ -47,7 +47,7 @@ Der Entwicklungszweig erweitert die Sensorverwaltung für Intel-CPUs und AMD Rad
 
 ## Schnellstart
 
-Wähle das Testpaket für 1.5 oder die stabile Version aus der Tabelle. Entpacke das vollständige Archiv an einem dauerhaften Ort. Studio und der zugehörige Renderer müssen im selben Ordner bleiben. Für die erste Vorschau brauchst du einen Browser. Das LCD und zusätzliche Sensorquellen kannst du später einrichten.
+Wähle das Paket für dein Betriebssystem aus der Tabelle. Entpacke das vollständige Archiv an einem dauerhaften Ort. Studio und der zugehörige Renderer müssen im selben Ordner bleiben. Für die erste Vorschau brauchst du einen Browser. Das LCD und zusätzliche Sensorquellen kannst du später einrichten.
 
 ### Windows starten
 
@@ -61,7 +61,7 @@ Das x86_64-Paket benötigt glibc ab 2.39, libudev und libpulse. Öffne ein Termi
 
 ```bash
 mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.3.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.5.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
 cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ```

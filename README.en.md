@@ -1,18 +1,18 @@
 [Deutsch](README.md) · **English**
 
-# Trofeo Studio 1.5.0-dev
+# Trofeo Studio 1.5.0
 
 [![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
 [![CI](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-GPL--3.0--or--later-blue)](LICENSE)
-![Platforms](https://img.shields.io/badge/Windows_x64_%C2%B7_Linux_x86__64-1.5.0--dev-16766b)
+![Platforms](https://img.shields.io/badge/Windows_x64_%C2%B7_Linux_x86__64-1.5.0-16766b)
 
 Design dashboards for the Thermalright Trofeo Vision 9.16 in a local browser. Arrange temperatures, fan speeds and game FPS in portrait or landscape, save profiles and send a dashboard to the display over USB.
 
 ## New in 1.5
 
-**Development build for Windows and Linux.** Use the [Studio checks packages](docs/RELEASE.en.md) to try these features. The stable downloads below contain version 1.3.0. CI packages display the build commit in the header.
+**Windows x64 and Linux x86_64** · [Packages and checksums](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.5.0)
 
 [Setup and System](docs/SYSTEM.en.md) · [Sensors](docs/SENSORS.en.md) · [Linux](docs/Linux.en.md) · [Tests](docs/TESTING.en.md) · [Changes](CHANGELOG.en.md)
 
@@ -26,16 +26,16 @@ Design dashboards for the Thermalright Trofeo Vision 9.16 in a local browser. Ar
 
 ### Language and hardware
 
-Choose **Deutsch** or **English** in the header. After setup Studio stores the language in `StudioData/profiles.json`. Earlier installations use `StudioData/language.txt`. Changing the interface language leaves your draft, LCD language, profile names, sensor IDs and configuration keys intact. See [Intel and Radeon testing](docs/SENSORS.en.md#intel-and-radeon) for hardware checks still pending. The downloads below are for 1.3.0. Screenshots use sample data.
+Choose **Deutsch** or **English** in the header. After setup Studio stores the language in `StudioData/profiles.json`. Earlier installations use `StudioData/language.txt`. Changing the interface language leaves your draft, LCD language, profile names, sensor IDs and configuration keys intact. See [Intel and Radeon testing](docs/SENSORS.en.md#intel-and-radeon) for hardware checks still pending. Screenshots use sample data.
 
-## Stable downloads · 1.3.0
+## Stable downloads · 1.5.0
 
 | System | Package | Setup |
 |---|---|---|
-| Windows x64 | [ZIP](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/TrofeoStudio-1.3.0-Windows-x64.zip) | [Windows](#windows) |
-| Linux x86_64 | [TAR.GZ](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/TrofeoStudio-1.3.0-Linux-x86_64.tar.gz) | [Linux](#linux) |
+| Windows x64 | [ZIP](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/TrofeoStudio-1.5.0-Windows-x64.zip) | [Windows](#windows) |
+| Linux x86_64 | [TAR.GZ](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/TrofeoStudio-1.5.0-Linux-x86_64.tar.gz) | [Linux](#linux) |
 
-[SHA-256 checksums](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/SHA256SUMS.txt) · [All releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Changes](CHANGELOG.en.md) · [Roadmap](docs/ROADMAP.en.md)
+[SHA-256 checksums](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/SHA256SUMS.txt) · [All releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Changes](CHANGELOG.en.md) · [Roadmap](docs/ROADMAP.en.md)
 
 ![Horizon Pro in portrait mode](docs/screenshots/overview-en.png)
 
@@ -55,7 +55,7 @@ Use a graphical session with glibc 2.39 or newer. See the [Linux guide](docs/Lin
 
 ```bash
 mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.3.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.5.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
 cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ```

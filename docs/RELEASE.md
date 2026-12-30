@@ -2,7 +2,7 @@
 
 # Builds und Releases ab 1.3
 
-**1.5.0-dev** · Neue Texte, Anleitungen und Screenshots in beiden Sprachen prüfen. Vor der Veröffentlichung die [Abnahme](TESTING.md) auf Windows und Linux durchführen. Downloadlinks auf veröffentlichte Pakete beschränken.
+**1.5.0** · Neue Texte, Anleitungen und Screenshots in beiden Sprachen prüfen. Vor der Veröffentlichung die [Abnahme](TESTING.md) auf Windows und Linux durchführen. Downloadlinks auf veröffentlichte Pakete beschränken.
 
 ## Testpakete
 
