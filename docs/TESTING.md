@@ -1,19 +1,21 @@
 **Deutsch** · [English](TESTING.en.md)
 
-# Abnahme für 1.5 · Windows und Linux
+# Tests und Abnahme
+
+## Abnahme für 1.5 · Windows und Linux
 
 1. [Einrichtung](SYSTEM.md) in einem leeren Testordner überspringen, erneut öffnen und ein Profil anlegen. Beim Neustart müssen Sprache und Entwurf erhalten bleiben.
 2. Unter **System** ohne und mit Display prüfen. Sensorquelle deaktivieren und erneut prüfen. LCD-FPS und Spiel-FPS getrennt vergleichen.
 3. Sichern, eine Zuordnung ändern, speichern, Renderer stoppen und wiederherstellen. Beide Ausrichtungen und die Rücksicherung prüfen.
 4. Autostart einrichten, erneut anmelden und Startpfad prüfen. Autostart entfernen und die nächste Anmeldung testen.
 
-## Sprachtest
+### Sprachtest
 
 Unter Windows und Linux auf Englisch wechseln, alle Reiter aufrufen, neu laden und die Sprache prüfen. Profil bearbeiten und zurück auf Deutsch wechseln. Entwurf, LCD-Sprache, Sensor-IDs und Konfigurationsschlüssel vergleichen.
 
-# Prüfprotokoll · 1.3.0
+## Prüfprotokoll · 1.3.0
 
-## Automatisierte Tests
+### Automatisierte Tests
 
 | Stand | Umfang | Ergebnis |
 |---|---|---|
@@ -24,11 +26,11 @@ Unter Windows und Linux auf Englisch wechseln, alle Reiter aufrufen, neu laden u
 
 Die Ergebnisse beziehen sich auf den geprüften Funktionsstand vor dem Dokumentationsnachtrag. Den aktuellen CI-Status zeigt der Pull Request. Die PNG-Prüfung deckt weder Animationen noch die USB-Ausgabe ab.
 
-## Praxistests während der Entwicklung
+### Praxistests während der Entwicklung
 
 Auf dem Ryzen-System mit GeForce RTX 4080 SUPER wurden unter Windows mit LHM und unter CachyOS mit hwmon und NVIDIA-Treiber die Messwerte überprüft. Die GPU-Lüfter lieferten unter Last Drehzahlen. CPU-Leistung und Spiel-FPS wurden nach den Korrekturen unter Linux bestätigt. Unter Windows funktionierte die FPS-Anzeige beim erneuten Test. Die globale Aktivierung wurde im Windows-Testbuild geprüft.
 
-## Wiederholbare Abnahme
+### Wiederholbare Abnahme
 
 1. Datenordner sichern. Testprofil mit globalem Standard speichern und ein zweites Profil aufrufen.
 2. Eine lokale Ausnahme setzen, speichern, Studio neu starten und beide Profile vergleichen.
@@ -36,22 +38,22 @@ Auf dem Ryzen-System mit GeForce RTX 4080 SUPER wurden unter Windows mit LHM und
 4. Spiel im Vordergrund testen. Unter Linux die [FPS-Quelle](Linux.md) prüfen. Die Live-Vorschau separat beurteilen.
 5. Offene Punkte bei Hintergrundeffekten gemäß [Roadmap](ROADMAP.md) dokumentieren.
 
-# Prüfprotokoll · 1.3.0-beta.1
+## Prüfprotokoll · 1.3.0-beta.1
 
 Linux x86_64 mit Go 1.25.4, Rust 1.91.1 und Chromium. Die lokalen Go-Tests mit Race Detector, der Editorlauf im Browser und die JavaScript-Syntaxprüfung waren erfolgreich. Die Tests für Lüfter und NVIDIA verwenden simulierte Eingaben. Der Prozesslebenszyklus wurde mit einem Ersatzprozess getestet.
 
 `tools/linux_smoke.py` hat mit den Linux-Binärdateien alle zehn Profile in 462 × 1920 und 1920 × 462 als PNG ausgegeben. Der Test prüft außerdem den zweiten Programmstart, die Sensorabfrage, einen GIF-Pfad, unveränderte Konfiguration nach der Vorschau und das Beenden. Er prüft keine laufende Animation.
 
-## Abnahme auf dem Zielgerät
+### Abnahme auf dem Zielgerät
 
 - USB-Zugriff als normaler Desktop-Benutzer und Profilwechsel zwischen beiden Ausrichtungen prüfen.
 - Temperatur, Pumpen- und Lüfterwerte mit Referenzmessungen vergleichen. CSV-Aufzeichnung prüfen.
 - GIF-Schleife und Audioanalyse unter realer Last beobachten.
 - Nach erneuter Anmeldung das letzte angewendete Profil und die aktualisierten Sensorwerte prüfen.
 
-# Prüfprotokoll · 1.2.0
+## Prüfprotokoll · 1.2.0
 
-## Durchgeführte Prüfungen
+### Durchgeführte Prüfungen
 
 | Prüfung | Umfang | Ergebnis |
 |---|---|---|
@@ -68,7 +70,7 @@ Linux x86_64 mit Go 1.25.4, Rust 1.91.1 und Chromium. Die lokalen Go-Tests mit R
 
 Der Browserlauf verwendet eine isolierte Kopie des Testservers. Die Screenshots entstehen mit der Option `--screenshots`. Die Schritte für den Eigenbau stehen in der [README](../README.md#entwicklung).
 
-## Noch auf der Zielhardware zu prüfen
+### Noch auf der Zielhardware zu prüfen
 
 - [ ] Frisches Windows-Verzeichnis verwenden und UAC, Browserstart sowie erneutes Öffnen der Oberfläche testen.
 - [ ] Unter **Prüfung → Alle rendern** beide Ausrichtungen der zehn Profile mit dem Windows-Renderer rendern. Textbreiten, Kacheln und Spektrum visuell kontrollieren.

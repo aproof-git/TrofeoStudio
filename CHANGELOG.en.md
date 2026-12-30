@@ -1,30 +1,28 @@
 [Deutsch](CHANGELOG.md) · **English**
 
-# 1.6.0-dev · Unreleased
+# Changelog
 
-- Draft template schema and a bilingual sample for design review. No automatic migration.
-
-# Trofeo Studio 1.5.0
+## Trofeo Studio 1.5.0
 
 - [Setup and System](docs/SYSTEM.en.md) guide you through your first profile and check USB, renderer, media, sensors and autostart. Stop the LCD renderer independently.
 - Versioned snapshots with configurable retention and rollback. Back up media separately.
 - German and English Studio and manuals. Additional Intel and Radeon readings where supported, automatic DIMM and NVMe mapping and rounded GPU delta in previews.
 
-# Trofeo Studio 1.3.0
+## Trofeo Studio 1.3.0
 
 - Native Linux support alongside Windows. Shared sensor defaults per source with profile overrides, live mappings, duplicate warnings and up to two decimal places for current and peak readings.
 - Back up your data before upgrading. Existing mappings remain available. Apply your chosen profile again.
 - Known issues include missing preview effects and backgrounds hiding effects. Some hardware needs manual mapping.
 
-# Trofeo Studio 1.3.0-beta.2
+## Trofeo Studio 1.3.0-beta.2
 
 Live sensor selection, technical details, duplicate detection and JSON diagnostics. Optional Linux NVML dual fan readings, CPU load and package power with an optional [power service](docs/Linux.en.md). Added VRAM_USED, VRAM_TOTAL, BOARD and CHIPSET to CSV and layouts. Manual assignments remain intact.
 
-# Trofeo Studio 1.3.0-beta.1
+## Trofeo Studio 1.3.0-beta.1
 
 Linux x86_64 renderer, udev access, XDG startup, per-user storage, hwmon and optional nvidia-smi, external FPS file and preview tests for all ten profiles in both orientations. Windows 1.2.0 remained unchanged.
 
-# Trofeo Studio 1.2.0
+## Trofeo Studio 1.2.0
 
 All ten profiles now have individual 1920 × 462 and 462 × 1920 layouts ([issue 1](https://github.com/aproof-git/TrofeoStudio/issues/1)). Landscape preview appears above the editor. Layers, tile arrangement and background positions follow orientation. Media, sensor bindings and logs remain shared.
 
