@@ -1,6 +1,6 @@
 [Deutsch](SYSTEM.md) · **English**
 
-# System and setup in Trofeo Studio 1.5
+# System and setup in Trofeo Studio 1.6
 
 [Home](../README.en.md) · [Sensors](SENSORS.en.md) · [Linux](Linux.en.md) · [Testing](TESTING.en.md)
 
@@ -47,3 +47,7 @@ Removal affects future logins. Use **Stop trofeo_lcd.exe** or **Stop LCD service
 **Retention** covers 3 to 50 points in `StudioData/Backup/`, with a default of 15. Reducing the limit can delete older points immediately. Legacy backup files are preserved. New JSON snapshots use a versioned wrapper. Never copy them directly over `profiles.json`.
 
 **Before upgrading**, quit Studio and the renderer and copy the entire data directory separately. Recovery leaves media, logs, startup settings and the retention limit unchanged. The matching `.conf` file is a separate reference copy. Protect backups because they may contain credentials.
+
+## Atlas
+
+[Atlas and upgrades](ATLAS.en.md) · Extract the entire `BG/Atlas` folder. Before upgrading, back up your complete data directory including media.

@@ -82,6 +82,28 @@ def finish(platform, go_license):
     if f"<small>{version()}</small>" not in INDEX.read_text(encoding="utf-8"):
         raise ValueError("Run stamp before building")
     shutil.copytree("docs", OUT / "docs", dirs_exist_ok=True)
+    # Package only catalog art explicitly tracked in the repository.
+    for entry in json.loads(Path("templates/atlas/catalog.json").read_text(encoding="utf-8")):
+        stem = entry["file"]
+        if not re.fullmatch(r"[a-zA-Z0-9_-]+", stem):
+            raise ValueError("Invalid Atlas file name")
+        design = entry["name"]
+        if not re.fullmatch(r"[a-zA-Z0-9_-]+", design):
+            raise ValueError("Invalid Atlas name")
+        for orientation in ("portrait", "landscape"):
+            asset = Path("artwork", "Atlas", design, orientation + ".gif")
+            if asset.is_file() and subprocess.run(["git","ls-files","--error-unmatch","--",asset.as_posix()],
+                    capture_output=True).returncode == 0:
+                target = OUT / "BG" / "Atlas" / design
+                target.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(asset, target / asset.name)
+            elif version() == "1.6.0":
+                raise ValueError(f"Missing release artwork: {asset}")
+        asset = Path("artwork", "Atlas", stem + ".gif")
+        if asset.is_file() and subprocess.run(["git","ls-files","--error-unmatch","--",asset.as_posix()],
+                capture_output=True).returncode == 0:
+            (OUT / "BG" / "Atlas").mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(asset, OUT / "BG" / "Atlas" / asset.name)
     for f in ("Linux.en.md", "Linux.md") if platform == "linux" else ("RELEASE.en.md", "RELEASE.md"):
         text = Path("docs", f).read_text(encoding="utf-8")
         text = re.sub(r"\]\((?!https?://|#|\.\./)([^)]+)\)", r"](docs/\1)", text)
@@ -118,6 +140,10 @@ def main(action):
     if action == "channel":
         print(channel(os.environ["GITHUB_REF_NAME"]))
     elif action == "test":
+        for page in [*Path(".").glob("*.md"), *Path("docs").rglob("*.md"), *Path(".github").rglob("*.md")]:
+            body = page.read_text(encoding="utf-8")
+            if re.search(r"(?im)\b(?:TODO|FIXME|TBD)\b|^\s*[-*+]\s+\[ \]", body):
+                raise ValueError(f"Internal task marker in {page}")
         for folder in (Path("."), Path("docs")):
             for page in folder.glob("*.md"):
                 base = page.name.removesuffix(".md").removesuffix(".en")
@@ -128,7 +154,7 @@ def main(action):
                 english = page.name.endswith(".en.md")
                 for link in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
                     path = link.split("#", 1)[0]
-                    if "://" in path or not path.endswith((".md", ".png")):
+                    if "://" in path or not path.endswith((".md", ".png", ".svg")):
                         continue
                     target = page.parent / path
                     if not target.is_file():

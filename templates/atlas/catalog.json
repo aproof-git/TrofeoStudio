@@ -1,0 +1,119 @@
+[
+  {
+    "name": "Duel",
+    "file": "x3d-duel",
+    "id": "duel",
+    "accent": "#FF4749",
+    "secondary": "#B0FA45",
+    "tag": "DUAL CORE",
+    "offset": 55
+  },
+  {
+    "name": "Apex",
+    "file": "x3d-apex",
+    "id": "apex",
+    "accent": "#38F5FF",
+    "secondary": "#FC48CE",
+    "tag": "NIGHT RUN",
+    "offset": 120
+  },
+  {
+    "name": "Prism",
+    "file": "x3d-prism",
+    "id": "prism",
+    "accent": "#42DFFF",
+    "secondary": "#FF569E",
+    "tag": "SPECTRAL",
+    "offset": 0
+  },
+  {
+    "name": "Horizon",
+    "file": "x3d-horizon",
+    "id": "horizon",
+    "accent": "#73CBFF",
+    "secondary": "#FF6763",
+    "tag": "ORBITAL",
+    "offset": 0
+  },
+  {
+    "name": "Glacier",
+    "file": "x3d-original",
+    "id": "glacier",
+    "accent": "#81E9FF",
+    "secondary": "#418CFF",
+    "tag": "BLUE HOUR",
+    "offset": 226
+  },
+  {
+    "name": "Canopy",
+    "file": "Trofeo_Jungle",
+    "id": "canopy",
+    "accent": "#B8F585",
+    "secondary": "#FFE096",
+    "tag": "FOREST",
+    "offset": 550
+  },
+  {
+    "name": "Ember",
+    "file": "Trofeo_Ryzen_Red",
+    "id": "ember",
+    "accent": "#FF533C",
+    "secondary": "#FFB05D",
+    "tag": "THERMAL",
+    "offset": 78
+  },
+  {
+    "name": "Ion",
+    "file": "Trofeo_Ryzen_Blue",
+    "id": "ion",
+    "accent": "#52B8FF",
+    "secondary": "#85F4FF",
+    "tag": "TELEMETRY",
+    "offset": 78
+  },
+  {
+    "name": "Meadow",
+    "file": "Hanni_Trofeo",
+    "id": "meadow",
+    "accent": "#FFD48B",
+    "secondary": "#C6E594",
+    "tag": "DAYLIGHT",
+    "offset": 115
+  },
+  {
+    "name": "Allstars",
+    "file": "Trofeo_Allstars",
+    "id": "allstars",
+    "accent": "#FE4449",
+    "secondary": "#FCF8EB",
+    "tag": "MONO",
+    "offset": 32
+  },
+  {
+    "name": "Aura",
+    "file": "goku",
+    "id": "aura",
+    "accent": "#D89AFF",
+    "secondary": "#FFA1BB",
+    "tag": "POWER",
+    "offset": 0
+  },
+  {
+    "name": "Raptor",
+    "file": "Trofeo_AORUS",
+    "id": "raptor",
+    "accent": "#FF802A",
+    "secondary": "#FFDD98",
+    "tag": "BOOST",
+    "offset": 164
+  },
+  {
+    "name": "Rooms",
+    "file": "rooms",
+    "id": "rooms",
+    "accent": "#FFBE55",
+    "secondary": "#EBD496",
+    "tag": "MIDNIGHT",
+    "offset": 0
+  }
+]

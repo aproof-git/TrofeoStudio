@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Trofeo Studio 1.5.0</title>
+    <title>Trofeo Studio 1.6.0</title>
     <link rel="stylesheet" href="style.css" />
     <script defer src="i18n.js"></script>
     <script defer src="app.js"></script>
@@ -14,12 +14,7 @@
   <body>
     <header>
       <div class="brand">
-        <svg width="36" height="36" viewBox="0 0 36 36">
-          <path
-            fill="#63f5d1"
-            d="M1 4h34l-4 7H16L5 31H0l9-20H1zM20 15h9L18 33h-8z"
-          /></svg
-        >Trofeo <b>Studio</b> <small>1.5.0</small>
+        <svg width="36" height="36" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="24" fill="#0b1019"/><rect x="40" y="12" width="48" height="104" rx="8" fill="#111c29" stroke="#36d9ef" stroke-width="3"/><path d="M47 48L54 39L61 45L70 27L78 39L82 33" fill="none" stroke="#36d9ef" stroke-width="3" stroke-linejoin="round"/><g fill="#25354a"><rect x="47" y="59" width="34" height="12" rx="3"/><rect x="47" y="77" width="34" height="12" rx="3"/><rect x="47" y="95" width="34" height="12" rx="3"/></g><path d="M52 65H73M52 83H68M52 101H76" stroke="#7863ef" stroke-width="3" stroke-linecap="round"/></svg>Trofeo <b>Studio</b> <small>1.6.0</small>
       </div>
       <div id="active"></div>
       <span class="space"></span>
@@ -36,6 +31,7 @@
           <small>PROFILE</small><span class="space"></span
           ><button id="new">＋ Neu</button>
         </div>
+        <button id="atlas-open" disabled>Vorlagen</button>
         <nav id="list"></nav>
         <button id="stop-driver" disabled>LCD stoppen</button>
         <button id="setup" disabled>Einrichtung</button>
@@ -74,6 +70,7 @@
         <p>Entwurf mit Beispieldaten · PNG über den Originalrenderer</p>
       </section>
     </main>
+    <dialog id="atlas" aria-labelledby="atlas-title"></dialog>
     <dialog id="wizard" aria-labelledby="setup-title"></dialog>
     <dialog id="dialog">
       <button id="close">Schließen ×</button>

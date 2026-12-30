@@ -2,8 +2,6 @@
 
 # Contributing to Trofeo Studio
 
-**1.5.0** · Check new text, instructions and screenshots in both languages. Complete [acceptance testing](docs/TESTING.en.md) on Windows and Linux before release. Only link published downloads.
-
 Branch from develop and open your PR against develop. Describe changes, tested platforms and remaining hardware checks. Include sample-data screenshots for UI changes. Maintain German and English controls and documentation together. Preserve configuration keys, identifiers and units.
 
 ## Local checks
@@ -26,3 +24,7 @@ With a C compiler on Linux run `go test -race ./...` and `bash linux/build.sh`. 
 ## Before merging
 
 Repeat the relevant [checks](docs/TESTING.en.md). Distinguish simulations from physical hardware results. Test units, missing values, 0 RPM, global and local mappings. Check test, windows and linux jobs. Stable releases use main and prereleases use develop. A tag can [publish immediately](docs/RELEASE.en.md).
+
+## Atlas
+
+Check new templates in both orientations using both German and English. Document the source of new media and permission to redistribute it. [Atlas and upgrades](docs/ATLAS.en.md)

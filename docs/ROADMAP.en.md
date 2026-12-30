@@ -2,21 +2,13 @@
 
 # Roadmap
 
-## Windows and Linux · ongoing validation
+[Atlas and upgrades](ATLAS.en.md) · 13 animated profiles for Windows and Linux. Each orientation loads its own artwork automatically. Future milestones may change.
 
-- Check Intel temperatures and load against a reference. Report package power only with a source.
-- Validate Radeon temperature, clocks, load, VRAM and fan RPM. Keep missing readings visible.
-- Detect CPU package power, non-consecutive DIMMs and multiple NVMe drives. Preserve manual choices.
-- Switch between German and English without changing profiles. Keep both manuals current.
-- FX01 — Compare moving effects in the live preview with both LCD orientations.
-- FX02 — Keep effects visible over a background image across profile changes and restarts.
-
-## 1.5 · Regression tests
-
-Validate [Setup and System](SYSTEM.en.md) on both platforms. Test autostart after signing in again, recovery with custom profiles and independent renderer shutdown. FX01 and FX02 remain open pending visual comparison.
-
-## Future plans
-
-1.6 focuses on templates and media. From 1.7 we plan to evaluate direct USB communication using HID or WinUSB on Windows and a suitable Linux interface. 1.8 targets rendering and sensors, followed by standalone operation and hardening in 1.9. The goal for 2.0 is independent operation after hardware testing.
+| Version | Focus |
+|---|---|
+| 1.7 · Desktop | A dedicated window with a system webview and a browser fallback. Profiles and backups remain shared. |
+| 1.8 · Display | Direct USB communication with the Trofeo Vision 9.16 on both platforms. |
+| 1.9 · Rendering | Combine the new display interface with rendering and sensor updates. |
+| 2.0 · Independence | Run without a separate renderer after validation on physical displays. |
 
 [Report an issue](https://github.com/aproof-git/TrofeoStudio/issues/new/choose) · [Contribute](../CONTRIBUTING.en.md)

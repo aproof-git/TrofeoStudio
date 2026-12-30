@@ -6,7 +6,7 @@
 
 ## Set defaults once
 
-1. Open Horizon Pro and choose **Sensors**. On Windows run LibreHardwareMonitor as administrator and enable its local Remote Web Server. Enter `http://127.0.0.1:8085`. On Linux select **Use Linux sensors**.
+1. Open Horizon Pro · Classic and choose **Sensors**. On Windows run LibreHardwareMonitor as administrator and enable its local Remote Web Server. Enter `http://127.0.0.1:8085`. On Linux select **Use Linux sensors**.
 2. Open **Map sensors · per profile → Load local sensors**. Compare the device, unit and live reading at idle and under load.
 3. Fill any gaps. For Thermal tiles enter exact fan names above the mappings. Duplicate warnings indicate roles sharing a reading.
 4. Choose **Save as global defaults**. This saves the draft too. Profiles with the same source inherit activation, mappings and fan names. Existing overrides take precedence.
@@ -46,7 +46,7 @@ For support, record the source, profile, OS and Studio version. Load sensors and
 
 ## Intel and Radeon
 
-Version 1.5 extends Studio, custom layouts and CSV. Built-in renderer tiles have independent sources.
+Version 1.6 extends Studio, custom layouts and CSV. Built-in renderer tiles have independent sources.
 
 - **Windows** — Check Intel CPU Package, P/E cores, GPU Core, Hot Spot, memory and fans in LHM. Mark CCD as **Not installed** for Intel.
 - **Linux** — Use hwmon with coretemp and cpufreq for Intel. Radeon uses amdgpu and available DRM values. CPU package power requires a readable counter or the optional service.
@@ -55,3 +55,7 @@ Version 1.5 extends Studio, custom layouts and CSV. Built-in renderer tiles have
 Compare temperatures, clocks, memory, RPM and power under load against a reference. CPU_MAX tracks the hottest current core. GPU_PPT_W requires an explicit PPT reading. Missing data stays blank. Four new CSV columns follow the existing columns.
 
 Automatic mapping orders detected DIMM temperatures by slot, including gaps such as #1 and #3. Studio uses Composite Temperature under LHM and the first NVMe temperature channel under Linux. Fixed mappings take precedence. Check device IDs when using several drives. Identify motherboard fan channels by their wiring.
+
+## Atlas
+
+Check global assignments and profile overrides when using a new template. Rotating the layout preserves sensor assignments. [Atlas and upgrades](ATLAS.en.md)

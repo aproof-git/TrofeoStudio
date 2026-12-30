@@ -1,18 +1,57 @@
 **Deutsch** · [English](README.en.md)
 
-# Trofeo Studio 1.5.0
+# Trofeo Studio 1.6.0
+
+![Trofeo Studio — designed for Thermalright Trofeo Vision 9.16](docs/branding/banner.svg)
 
 [![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
 [![CI](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml)
 [![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue)](LICENSE)
-![Plattformen](https://img.shields.io/badge/Windows_x64_%C2%B7_Linux_x86__64-1.5.0-16766b)
+![Plattformen](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux%20x86__64-16766b)
+![Vendor: Thermalright](https://img.shields.io/badge/vendor-Thermalright-7863ef)
 
 **Gestalte dein Dashboard für das Thermalright Trofeo Vision 9.16 im lokalen Browser.** Platziere Temperaturen, Drehzahlen und Spiel-FPS im Hoch- oder Querformat. Speichere eigene Profile und übertrage das gewünschte Layout per USB auf das Display.
 
-## Neu in 1.5
+**Atlas Edition** · [Atlas und Update](docs/ATLAS.md)
 
-**Windows x64 und Linux x86_64** · [Pakete und Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.5.0)
+Bei eigenen Layouts mit Spektrum-Ebene findest du **Profil → Leistung & Audio → Audiospektrum anzeigen**. Die Anzeige ist auch bei älteren Entwürfen zunächst aus. Die Einstellung gilt für beide Ausrichtungen des Profils. Wenn du im Editor eine Spektrum-Ebene hinzufügst, schaltet sich die Anzeige ein. Beim Ausblenden bleiben deine Ebenen erhalten. Erst beim Anwenden ändert sich das LCD. Der Musikbildschirm hat einen eigenen Schalter.
+
+**Atlas · 13 Profile** – Mit dem vollständigen Grafikpaket lädt Studio die Profile und ihre animierten Hintergründe automatisch. Wähle links ein Profil und wechsle über der Vorschau die Ausrichtung. Das passende GIF wechselt mit. **Vorlagen** öffnet eine bearbeitbare Kopie. **Auf LCD anwenden** aktiviert sie.
+
+Entpacke das gesamte Paket. Jeder Ordner unter `BG/Atlas` enthält `portrait.gif` (462 × 1920) und `landscape.gif` (1920 × 462). Beim ersten Start mit diesem Paket sichert Studio eine vorhandene Bibliothek und stellt Atlas vor die bisherigen Profile. Bestehende Dateien und das aktive LCD-Profil bleiben erhalten. Ohne vollständiges Paket starten neue Bibliotheken mit den klassischen Vorlagen.
+
+<details>
+<summary><strong>Inhaltsverzeichnis</strong></summary>
+
+- [Neu in 1.6](#neu-in-16)
+- [Stabile Downloads · 1.6.0](#stabile-downloads--160)
+- [Schnellstart](#schnellstart)
+- [Kompatibilität](#kompatibilität)
+- [Profile](#profile)
+- [Hochformat und Querformat](#hochformat-und-querformat)
+- [Updates und Datensicherung](#updates-und-datensicherung)
+- [Editor](#editor)
+- [Medien](#medien)
+- [Sensoren](#sensoren)
+- [Parameter](#parameter)
+- [Messprotokolle](#messprotokolle)
+- [Autostart](#autostart)
+- [Fehlersuche](#fehlersuche)
+- [Entwicklung](#entwicklung)
+- [Herkunft und Lizenz](#herkunft-und-lizenz)
+
+</details>
+
+## Neu in 1.6
+
+13 animierte Profile für Windows und Linux. Das passende Motiv lädt automatisch im Hoch- und Querformat.
+
+![Atlas · Hochformat](docs/screenshots/atlas-de.png)
+
+### Einrichtung und System
+
+**Windows x64 und Linux x86_64** · [Pakete und Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.6.0)
 
 [Einrichtung und System](docs/SYSTEM.md) · [Sensoren](docs/SENSORS.md) · [Linux](docs/Linux.md) · [Tests](docs/TESTING.md) · [Änderungen](CHANGELOG.md)
 
@@ -28,16 +67,16 @@
 
 Wähle in der Kopfzeile **Deutsch** oder **English**. Studio merkt sich die Auswahl pro Datenordner nach der Einrichtung in `StudioData/profiles.json` und liest ältere Einstellungen aus `StudioData/language.txt`. Deine Entwürfe, die LCD-Sprache, Profilnamen, Sensor-IDs und Konfigurationsschlüssel bleiben erhalten.
 
-Studio erweitert die Sensorverwaltung für Intel-CPUs und AMD Radeon. Die [Testanleitung](docs/SENSORS.md#intel-und-radeon-in-15) beschreibt die neuen Rollen und die GPU-Auswahl. Hardwaretests sind noch offen.
+Studio erweitert die Sensorverwaltung für Intel-CPUs und AMD Radeon. Die [Testanleitung](docs/SENSORS.md#intel-und-radeon-in-16) beschreibt die neuen Rollen und die GPU-Auswahl. Die verfügbaren Messwerte hängen von Hardware und Treiber ab.
 
-## Stabile Downloads · 1.5.0
+## Stabile Downloads · 1.6.0
 
 | System | Paket | Einstieg |
 |---|---|---|
-| Windows x64 | [ZIP herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/TrofeoStudio-1.5.0-Windows-x64.zip) | [Windows starten](#windows-starten) |
-| Linux x86_64 | [TAR.GZ herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/TrofeoStudio-1.5.0-Linux-x86_64.tar.gz) | [Linux starten](#linux-starten) |
+| Windows x64 | [ZIP herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.6.0/TrofeoStudio-1.6.0-Windows-x64.zip) | [Windows starten](#windows-starten) |
+| Linux x86_64 | [TAR.GZ herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.6.0/TrofeoStudio-1.6.0-Linux-x86_64.tar.gz) | [Linux starten](#linux-starten) |
 
-[SHA-256-Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/SHA256SUMS.txt) für 1.5.0. [Alle Releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Änderungen](CHANGELOG.md) · [Sensoren einrichten](docs/SENSORS.md) · [Roadmap](docs/ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [Builds und Releases](docs/RELEASE.md)
+[SHA-256-Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.6.0/SHA256SUMS.txt) für 1.6.0. [Alle Releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Änderungen](CHANGELOG.md) · [Sensoren einrichten](docs/SENSORS.md) · [Roadmap](docs/ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [Builds und Releases](docs/RELEASE.md)
 
 ![Trofeo Studio mit der Profilauswahl links, den Einstellungen in der Mitte und der Hochformatvorschau von Horizon Pro rechts](docs/screenshots/overview.png)
 
@@ -61,7 +100,7 @@ Das x86_64-Paket benötigt glibc ab 2.39, libudev und libpulse. Öffne ein Termi
 
 ```bash
 mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.5.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.6.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
 cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ```
@@ -92,7 +131,7 @@ Der Treiber unterstützt auch die Modelle Trofeo Vision 11.3 und 6.86. Ihre Aufl
 
 | Funktion | Windows x64 | Linux x86_64 |
 |---|---|---|
-| Editor, zehn Profile, Hoch- und Querformat | Ja | Ja |
+| Editor, 13 Atlas- und zehn klassische Profile, Hoch- und Querformat | Ja | Ja |
 | Sensorquelle für Studio | LibreHardwareMonitor (LHM) | hwmon oder lokales LHM |
 | NVIDIA GeForce RTX 4080 SUPER | LHM | NVML, eingeschränkter Ersatz über nvidia-smi |
 | CPU-Leistung im Ryzen-Testsystem | LHM, Messpunkt Package | RAPL, optionaler Watt-Dienst |
@@ -105,9 +144,10 @@ Die Praxistests erfolgten mit AMD Ryzen und NVIDIA GeForce. Verfügbare Messpunk
 
 **Trofeo Studio** verwaltet Profile, stellt den Editor bereit und verarbeitet zusätzliche Sensorwerte. Die Oberfläche läuft auf `127.0.0.1` mit einem wechselnden lokalen Port. **trofeo-lcd-rs** erzeugt die Displaybilder, liest native Systemwerte aus und überträgt die Bilder per USB. Beide Pakete enthalten Studio und Renderer. Für den normalen Start brauchst du weder Python noch Node.js. Der optionale Linux-Watt-Dienst nutzt Python.
 
-| Optionale Komponente | Verwendung |
+| Komponente | Verwendung |
 |---|---|
-| Linux · hwmon und NVML | hwmon liefert lokale Messwerte. Für NVIDIA nutzt Studio zusätzlich NVML oder nvidia-smi. |
+| Linux · hwmon | Standardquelle für lokale Messwerte. |
+| NVML / nvidia-smi | Zusätzliche NVIDIA-spezifische Messwerte. |
 | Linux · [Watt-Dienst](docs/Linux.md#optionaler-watt-dienst) und [MangoHud](docs/Linux.md#steam-mit-mangohud) | CPU-Paketleistung bei fehlendem RAPL-Lesezugriff und Spiel-FPS. |
 | Windows · [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases) (LHM) | Zusätzliche Temperaturen und Drehzahlen, Studio-Livewerte, Maxima und Sensor-CSV. Empfohlen für Thermal und Horizon Pro. |
 | Windows · [PawnIO](https://github.com/namazso/PawnIO) | Direkte Temperatur- und Leistungsmessung unterstützter AMD-Ryzen-Prozessoren durch den Treiber. Bei fehlenden CPU-Werten kann LHM als weitere Quelle dienen. |
@@ -118,11 +158,19 @@ Wetter und andere Onlinefunktionen des Treibers können auf externe Dienste zugr
 
 ## Profile
 
+**Atlas** · Duel, Apex, Prism, Horizon, Glacier, Canopy, Ember, Ion, Meadow, Allstars, Aura, Raptor, Rooms
+
+![Atlas · Querformat](docs/screenshots/atlas-wide-de.png)
+
+[Atlas und Update](docs/ATLAS.md)
+
+### Klassische Vorlagen
+
 | Profil | Schwerpunkt |
 |---|---|
 | **01 Duel** | Bildrate, CPU- und GPU-Temperatur sowie Auslastung im direkten Vergleich |
 | **02 Apex** | Großes FPS-Feld mit farbiger Skala |
-| **03 Prism** | Gaming-Messwerte und integriertes Audiospektrum |
+| **03 Prism** | Gaming-Messwerte und optionales Audiospektrum |
 | **04 Focus** | Uhrzeit, Systemlast und Datenträgeraktivität |
 | **05 Original** | Neon-Layout mit CPU-Takt und GPU-Leistung |
 | **06 Mood Gaming** | Kompakte Spielstatistiken mit großer Fläche für eigene Motive |
@@ -137,7 +185,7 @@ Wetter und andere Onlinefunktionen des Treibers können auf externe Dienste zugr
 
 ![Horizon Pro mit vier Messbereichen im Querformat](docs/screenshots/landscape.png)
 
-Die Auswahl über der Vorschau wechselt zwischen **Hochformat** (462 × 1920) und **Querformat** (1920 × 462). Für jede Ausrichtung speichert Studio das Layout, die Ebenen, die Kachelanordnung sowie Skalierung, Position und Versatz des Hintergrunds separat. Beide Ansichten verwenden dieselbe Mediendatei, Sensorzuordnung und Protokollierung.
+Die Auswahl über der Vorschau wechselt zwischen **Hochformat** (462 × 1920) und **Querformat** (1920 × 462). Für jede Ausrichtung speichert Studio das Layout, die Ebenen, die Kachelanordnung sowie Skalierung, Position und Versatz des Hintergrunds separat. Atlas speichert pro Ausrichtung eine eigene Mediendatei. Klassische Profile teilen sich den Hintergrund. Sensorzuordnung und Protokollierung gelten für beide Ausrichtungen.
 
 Bei **Thermal** verteilen sich die 16 Kacheln im Querformat auf zwei Reihen. **Horizon Pro** zeigt CPU, GPU, Kühlung und Speichertemperaturen nebeneinander. Über **Trofeo-PNG** lässt sich die gewählte Ansicht vor der Übertragung mit dem Treiber prüfen. **Auf LCD anwenden** aktiviert die ausgewählte Ausrichtung. Bei umgekehrter Montage dreht `flip` die Ausgabe um 180°.
 
@@ -189,7 +237,7 @@ spectrum x=5 y=85 w=90 h=8 style=mirror bars=48 sym=true color=#66F2D1 color2=#F
 text x=50 y=97 w=90 anchor=c size=3 color=#FFFFFF text="{song}"
 ```
 
-Mit `music_screen=false` bleibt das Spektrum bei der Musikwiedergabe im Dashboard sichtbar. Ob `{song}` einen Titel anzeigt, hängt von den verfügbaren Medieninformationen des Players ab.
+Mit `music_screen=false` bleibt das Dashboard bei Musikwiedergabe aktiv. Die Spektrum-Ebene lässt sich separat einblenden. Ob `{song}` einen Titel anzeigt, hängt von den verfügbaren Medieninformationen des Players ab.
 
 Freie Layouts unterstützen bis zu 200 Elemente. Spätere Zeilen werden über früheren Elementen gezeichnet. Der separate Kacheleditor für `tiles` unterstützt bis zu 16 Kacheln. In der Textdarstellung trennt ein Komma die Spalten und `|` die Zeilen.
 
@@ -352,7 +400,7 @@ Jedes erneute Anwenden beginnt eine neue Sitzung. Wenn weder dynamische Studio-P
 
 ## Autostart
 
-In 1.5 findest du den Status und die Schaltflächen unter **System**. In 1.3.0 liegen die Schaltflächen unter **Prüfung**.
+In 1.6 findest du den Status und die Schaltflächen unter **System**. In 1.3.0 liegen die Schaltflächen unter **Prüfung**.
 
 Wende das gewünschte Profil einmal mit **Auf LCD anwenden** an. Beim nächsten Anmelden soll die zuletzt angewendete Fassung erscheinen. Ein gespeicherter Entwurf allein genügt dafür nicht.
 
@@ -392,7 +440,6 @@ Das Schließen des Browsers lässt Studio weiterlaufen. Ein erneuter Start der E
 **Warum fehlt ein Hintergrundeffekt?** Die Live-Vorschau kann Effekte auslassen. Auch ein Hintergrundbild kann den Effekt verdecken. Zum Eingrenzen das Bild im Entwurf entfernen und den Effekt auf dem LCD testen.
 
 **Warum erscheinen Striche statt Messwerten?** Quelle und Aktivierung prüfen. Unter **Sensoren zuordnen** die lokalen Sensoren laden und den Gerätepfad kontrollieren. Weitere Hinweise zu [FPS, Drehzahl und Leistung](docs/SENSORS.md).
-
 
 ![Profilprüfung mit Ergebnissen für die zehn Vorlagen und Optionen zum Autostart](docs/screenshots/checks.png)
 
@@ -442,7 +489,7 @@ Alle relativen Datenpfade in dieser Anleitung beziehen sich auf den jeweiligen D
 | `StudioData/session` | Lokale Sitzungsadresse während der Laufzeit |
 | `BG/` | Eigene Medien, separat zu sichern |
 
-Nutze **System → Wiederherstellen** für [Sicherungen aus 1.5](docs/SYSTEM.md#profilbibliothek-wiederherstellen). Nur bei alten Dateipaaren ohne Versionsrahmen kannst du nach Beenden von Studio und Renderer die zugehörigen Originaldateien zurückkopieren.
+Nutze **System → Wiederherstellen** für [Sicherungen ab 1.5](docs/SYSTEM.md#profilbibliothek-wiederherstellen). Nur bei alten Dateipaaren ohne Versionsrahmen kannst du nach Beenden von Studio und Renderer die zugehörigen Originaldateien zurückkopieren.
 
 **Datenschutz bei Supportanfragen**
 
@@ -461,7 +508,7 @@ bash linux/build.sh
 ./dist/TrofeoStudio/trofeo-studio
 ```
 
-Das Skript baut den Rust-Renderer und das Go-Programm und prüft alle zehn Profile in beiden Ausrichtungen ohne USB-Gerät.
+Das Skript baut den Rust-Renderer und das Go-Programm und prüft alle zehn klassischen Profile in beiden Ausrichtungen ohne USB-Gerät.
 
 ### Windows-Build
 
@@ -479,7 +526,7 @@ go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o .\dist\Trof
 
 Anschließend `trofeo_lcd.exe` aus dem Windows-Release nach `dist` kopieren. Das Quellarchiv enthält keine vorkompilierten Programme.
 
-Die Windows-Ausgabe prüft den SHA-256-Wert des Renderers. Auch bei gleicher Versionsnummer können andere Builds einen abweichenden Hash haben. Der für Version 1.3.0 hinterlegte Wert für **`trofeo_lcd.exe`** lautet
+Die Windows-Ausgabe prüft den SHA-256-Wert des Renderers. Auch bei gleicher Versionsnummer können andere Builds einen abweichenden Hash haben. Der im aktuellen Quellcode (`driverHash` in `main.go`) hinterlegte Wert für **`trofeo_lcd.exe`** lautet
 
 ```text
 8b9a3e93bd74926b9ff2e3f2ecb22e51be4930b39a295f4ff35414b8125cdf35
@@ -495,7 +542,7 @@ Die Prüfsumme identifiziert den ausgewählten Build. Sie ersetzt keine Signatur
 
 ### Tests und Dokumentation
 
-Der [CI-Workflow](.github/workflows/ci.yml) testet Go auf Windows und Linux, prüft JavaScript, Rust und den Windows-Cross-Build und stellt beide Pakete als Artefakte bereit. Der Linux-Job baut den nativen Renderer und prüft die PNG-Ausgabe aller zehn Profile im Hoch- und Querformat. Windows-Prozessstart, UAC, Aufgabenplanung und USB-Ausgabe erfordern separate Tests auf dem Zielsystem. Der aktuelle Prüfumfang ist im [Prüfprotokoll](docs/TESTING.md) dokumentiert.
+Der [CI-Workflow](.github/workflows/ci.yml) testet Go auf Windows und Linux, prüft JavaScript, Rust und den Windows-Cross-Build und stellt beide Pakete als Artefakte bereit. Der Linux-Job baut den nativen Renderer und prüft die PNG-Ausgabe aller zehn klassischen Profile im Hoch- und Querformat. Windows-Prozessstart, UAC, Aufgabenplanung und USB-Ausgabe erfordern separate Tests auf dem Zielsystem. Der aktuelle Prüfumfang ist im [Prüfprotokoll](docs/TESTING.md) dokumentiert.
 
 <details>
 <summary>Lokale Tests und Screenshots unter Linux reproduzieren</summary>
@@ -531,3 +578,5 @@ Ohne `--screenshots` bleiben die Bilder der Dokumentation unverändert. Für ein
 Trofeo Studio ist ein unabhängiges Projekt auf Basis von [haven80/trofeo-lcd-rs](https://github.com/haven80/trofeo-lcd-rs). Der USB-Treiber, das Layoutformat, die freien Layoutvorlagen und das zugrunde liegende Einstellungsschema stammen aus diesem Projekt.
 
 Studio steht unter [GPL-3.0-or-later](LICENSE). Angaben zu den übernommenen Komponenten und ihren Lizenzen enthält [THIRD_PARTY.md](THIRD_PARTY.md). Weitere Informationen enthalten die [Paketbeschreibung](docs/RELEASE.md) und der [Änderungsverlauf](CHANGELOG.md).
+
+Trofeo Studio ist ein unabhängiges Open-Source-Projekt für das Thermalright Trofeo Vision 9.16. Es steht in keiner offiziellen Verbindung zu Thermalright und wird nicht vom Hersteller unterstützt oder gesponsert.

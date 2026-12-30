@@ -2,23 +2,13 @@
 
 # Roadmap
 
-## Windows und Linux · laufende Abnahme
+[Atlas und Update](ATLAS.md) · 13 animierte Profile für Windows und Linux. Das passende Motiv lädt automatisch im Hoch- und Querformat. Die folgenden Ziele können sich ändern.
 
-| Ziel | Abnahmekriterium unter Windows und Linux |
+| Version | Schwerpunkt |
 |---|---|
-| Intel-CPUs | Temperatur und Auslastung auf einem Intel-System mit Referenzwerten vergleichen. Paketleistung nur bei verfügbarer Quelle anzeigen. |
-| AMD-Grafikkarten | Temperatur, Takt, Last, VRAM und verfügbare Lüfterwerte auf einer Radeon prüfen. Fehlende Kanäle bleiben erkennbar. |
-| Automatische Zuordnung | CPU-Paketleistung, nicht fortlaufende DIMM-Plätze und mehrere NVMe-Laufwerke erkennen. Manuelle Auswahl respektieren. |
-| Deutsch und Englisch | Studio-Sprache wechseln, Entwurf erhalten und Auswahl nach einem Neustart prüfen. Beide Anleitungen aktuell halten. |
-| FX01 · Live-Vorschau | Ein gewählter Hintergrundeffekt bewegt sich in der Studio-Vorschau. Hoch- und Querformat mit der LCD-Ausgabe vergleichen. |
-| FX02 · Hintergrundbild und Effekt | Bei aktivem Bild bleibt der Effekt sichtbar. Nach Profilwechsel und Neustart bleiben Bild, Effekt und Vordergrund erhalten. |
+| 1.7 · Desktop | Eigenes Fenster mit System-WebView und optionalem Browserstart. Beide nutzen dieselben Profile und Sicherungen. |
+| 1.8 · Display | Direkte USB-Kommunikation mit dem Trofeo Vision 9.16 auf beiden Plattformen. |
+| 1.9 · Darstellung | Die neue Displayanbindung mit Bildaufbau und Sensoraktualisierung verbinden. |
+| 2.0 · Eigenständiger Betrieb | Nach Tests an echten Displays entfällt der separate Renderer. |
 
-Berichte mit Betriebssystem, Treiberversion, Hardware und reproduzierbaren Schritten helfen bei der Prüfung. [Fehler melden](https://github.com/aproof-git/TrofeoStudio/issues/new/choose) · [Mitmachen](../CONTRIBUTING.md)
-
-## 1.5 · Regressionstests
-
-[Einrichtung und System](SYSTEM.md) auf beiden Plattformen abnehmen. Autostart nach erneuter Anmeldung, Wiederherstellung mit eigenen Profilen und getrennten Renderer-Stopp testen. FX01 und FX02 bleiben bis zum Bildvergleich offen.
-
-## Weitere Planung
-
-1.6 konzentriert sich auf Vorlagen und Medien. Ab 1.7 prüfen wir die direkte USB-Kommunikation unter Windows und Linux mit HID oder WinUSB beziehungsweise einer passenden Linux-Schnittstelle. Für 1.8 sind Rendering und Sensoren vorgesehen, für 1.9 eigenständiger Betrieb und Härtung. Ziel für 2.0 ist ein unabhängiger Betrieb nach Hardwaretests.
+[Problem melden](https://github.com/aproof-git/TrofeoStudio/issues/new/choose) · [Mitmachen](../CONTRIBUTING.md)

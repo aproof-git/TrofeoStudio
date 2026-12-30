@@ -1,6 +1,6 @@
 **Deutsch** · [English](SYSTEM.en.md)
 
-# System und Einrichtung in Trofeo Studio 1.5
+# System und Einrichtung in Trofeo Studio 1.6
 
 [Startseite](../README.md) · [Sensoren](SENSORS.md) · [Linux](Linux.md) · [Testanleitung](TESTING.md)
 
@@ -47,3 +47,7 @@ Das Entfernen wirkt ab der nächsten Anmeldung. Mit **trofeo_lcd.exe beenden** b
 **Aufbewahrung** gilt für 3 bis 50 Sicherungspunkte unter `StudioData/Backup/`, standardmäßig 15. Ein kleineres Limit kann ältere Punkte sofort löschen. Frühere Dateisicherungen bleiben erhalten. Die neuen JSON-Dateien enthalten einen Versionsrahmen und eignen sich nicht als direkter Ersatz für `profiles.json`.
 
 **Vor einem Update** Studio und Renderer beenden und den vollständigen Datenordner separat kopieren. Medien, Logs, Autostart und Aufbewahrungslimit werden vom Wiederherstellungspunkt nicht zurückgesetzt. Die gleichnamige `.conf` ist eine separate Referenzkopie. Sichere Dateien vertraulich, da sie Zugangsdaten enthalten können.
+
+## Atlas
+
+[Atlas und Update](ATLAS.md) · Entpacke auch den Ordner `BG/Atlas`. Sichere vor Updates das gesamte Datenverzeichnis mit allen Medien.
