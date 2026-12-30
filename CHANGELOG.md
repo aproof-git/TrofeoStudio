@@ -2,6 +2,12 @@
 
 # Änderungsverlauf
 
+## Trofeo Studio 1.7.0 · Desktop Edition
+
+- [Desktop-Modus](docs/DESKTOP.md) für Windows und Linux mit optionalem Browserstart, Fensterwiederherstellung und Tray-Menü.
+- Windows prüft die Bereitschaft des Editors, bietet einen Edge-App-Modus und startet den Renderer bei gültigem aktivem Profil. Sieben Classic-Vorlagen stehen zur Wahl. Vorhandene Bibliotheken bleiben erhalten.
+- Studio entfernt die gestrichelten Zierlinien aus unveränderten Atlas-Layouts. Es prüft Hoch- und Querformat einzeln, auch bei Kopien. Eigene Layoutänderungen bleiben erhalten. Vor der Umstellung sichert Studio die Bibliothek unter `StudioData/Backup/*-pre-1.7.json`. Mit **Auf LCD anwenden** aktualisierst du das aktive Display.
+
 ## Trofeo Studio 1.6.0 · Atlas Edition
 
 - Atlas ergänzt 13 editierbare Vorlagen mit eigenen Hoch- und Querformaten. Das vollständige Grafikpaket lädt automatisch und wechselt das GIF mit der Ausrichtung.

@@ -1,6 +1,6 @@
 **Deutsch** · [English](Linux.en.md)
 
-# Trofeo Studio für Linux · 1.6
+# Trofeo Studio für Linux · 1.7
 
 Den Autostart verwaltest du unter [System](SYSTEM.md).
 
@@ -11,15 +11,15 @@ Trofeo Studio kombiniert einen lokalen Dashboard-Editor mit dem nativen USB-Rend
 Unter Debian mit grafischem Desktop und systemd-logind die Laufzeitbibliotheken installieren. Die Audioanalyse nutzt einen PulseAudio-Server oder die PulseAudio-Schnittstelle von PipeWire. FFmpeg für Videos und playerctl für Medieninformationen sind optional.
 
 ```bash
-sudo apt install libudev1 libpulse0 xdg-utils
+sudo apt install libudev1 libpulse0 xdg-utils libwebkit2gtk-4.1-0
 mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.6.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.7.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
 cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ./trofeo-studio
 ```
 
-Studio gibt die lokale Sitzungsadresse im Terminal aus. `--no-browser` unterdrückt das automatische Öffnen. Die Adresse ermöglicht Änderungen und sollte vertraulich bleiben. Ein zweiter Start mit demselben Datenordner öffnet die laufende Sitzung. Über „Studio beenden“ oder Strg+C werden Studio und sein Renderer beendet. Der Browser-Tab kann unabhängig davon geschlossen werden.
+[Desktop-Modus](DESKTOP.md) · Die Desktop Edition verwendet WebKitGTK 4.1. Mit `--browser` öffnest du den Browser. Mit `--no-browser` gibt Studio nur die private Sitzungsadresse aus. Ein zweiter Start mit demselben Datenverzeichnis aktiviert die laufende Sitzung.
 
 ## USB-Ausgabe
 

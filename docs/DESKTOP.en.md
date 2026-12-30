@@ -1,0 +1,37 @@
+[Deutsch](DESKTOP.md) · **English**
+
+# Trofeo Studio 1.7 · Desktop Edition
+
+Launch `TrofeoStudio.exe` on Windows or `./trofeo-studio` on Linux. Studio opens in its own window on Windows and Linux. Close the window to keep Studio running. Use **Quit Studio** to exit. Choose `--browser` to use your default browser.
+
+On Windows 11 the embedded window follows the Windows app theme. Windows controls the title bar accent color. The editor keeps its own colors.
+
+## First launch
+
+Quit any earlier Studio instance and back up your profiles and media. Extract the package to a separate directory. On Windows, keep `TrofeoStudio.exe`, `trofeo_lcd.exe` and `BG` together. On Linux, test without an LCD and with a separate library.
+
+```bash
+./trofeo-studio --offline --data-dir "$HOME/.local/share/trofeo-desktop-test"
+```
+
+| Feature | How to use it |
+|---|---|
+| Reopen | Launch Studio again from the same directory with the same data folder. |
+| Run in the background | Close or minimize the window. It hides in the tray if available, otherwise it stays minimized. |
+| Tray menu | Show Studio, open the browser or request the quit dialog. |
+| Browser mode | Use `TrofeoStudio.exe --browser` or `./trofeo-studio --browser`. Save before switching views and reload the other view. |
+| Background launch | Use `--silent` for autostart. On Linux, `--no-browser` prints the private session URL. Keep that URL confidential. |
+| Exit | Select **Quit Studio** in the editor. See [System](SYSTEM.en.md) for renderer behavior. |
+
+## If the window does not appear
+
+Windows requires the Microsoft Edge WebView2 Runtime. Linux uses GTK 3 and WebKitGTK 4.1 (Debian and Ubuntu `libwebkit2gtk-4.1-0`, Arch and CachyOS `webkit2gtk-4.1`). On Linux a missing runtime triggers the default browser. Without a graphical session Linux prints the local address.
+
+The Linux tray requires an active StatusNotifier host. Studio stores window size and position in `StudioData/window.json`. On Wayland, the compositor controls positioning. To reset window settings, rename only this file while Studio is stopped.
+
+## Check Windows startup
+Windows starts the verified renderer when the saved active profile matches the configuration. For a fresh library choose **Apply to LCD**. Stopping the renderer affects the current session. A later Studio restart can start it again. The wizard opens automatically for pending setup without an active profile. Reopen it from **Setup**.
+
+If the editor does not confirm startup within 20 seconds of WebView2 initialization, Studio tries an Edge app window, then the default browser if Edge cannot be launched. To bypass WebView2, quit Studio completely and run `TrofeoStudio.exe --app-window`. Use `--browser` for direct browser access. The Edge app window uses a separate browser profile. Closing it leaves the local server running. Use **Quit Studio** to exit. The tray controls described above apply to the embedded window.
+
+Check `%LOCALAPPDATA%\TrofeoStudio\startup.log` for window, navigation and renderer events. A running process does not confirm USB output.

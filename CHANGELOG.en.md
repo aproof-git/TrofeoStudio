@@ -2,6 +2,12 @@
 
 # Changelog
 
+## Trofeo Studio 1.7.0 · Desktop Edition
+
+- [Desktop mode](docs/DESKTOP.en.md) for Windows and Linux with optional browser launch, window restoration and a tray menu.
+- Windows checks editor readiness, offers Edge app mode and restarts the renderer for a valid active profile. Seven Classic choices preserve earlier libraries.
+- Studio removes decorative dashes from unchanged Atlas layouts in both orientations. It compares each orientation separately, including copies. Custom layouts stay intact. Before updating, Studio saves the library to `StudioData/Backup/*-pre-1.7.json`. Use **Apply to LCD** to update the active display.
+
 ## Trofeo Studio 1.6.0 · Atlas Edition
 
 - Atlas adds 13 editable templates with separate portrait and landscape layouts. The complete artwork pack loads automatically and switches GIFs with the display orientation.

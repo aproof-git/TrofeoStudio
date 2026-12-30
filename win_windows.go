@@ -25,7 +25,14 @@ func admin(exe string) bool {
 	if ok != 0 {
 		return true
 	}
-	if !shell("runas", exe) {
+	args := ""
+	for _, arg := range os.Args[1:] {
+		if arg == "--silent" || arg == "--browser" || arg == "--app-window" {
+			args += arg + " "
+		}
+	}
+	result, _, _ := syscall.NewLazyDLL("shell32.dll").NewProc("ShellExecuteW").Call(0, uintptr(unsafe.Pointer(ptr("runas"))), uintptr(unsafe.Pointer(ptr(exe))), uintptr(unsafe.Pointer(ptr(args))), 0, 1)
+	if result <= 32 {
 		alert("Für den Zugriff auf Trofeo bitte als Administrator starten.")
 	}
 	return false
@@ -36,19 +43,58 @@ func show(u string) {
 	}
 }
 func hide(cmd *exec.Cmd) { cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true} }
-func startDriver() error {
-	if running() {
+func init() {
+	startPlatform = func(string) error {
+		if db.Active == nil || !current() {
+			startup("driver: no active profile")
+			return nil
+		}
+		if err := startDriver(); err != nil {
+			issue = err.Error()
+		}
 		return nil
 	}
-	path, _ := filepath.Abs(driver)
+}
+func startDriver() error {
+	ids, err := rendererIDs()
+	if err != nil {
+		startup("driver: process check failed")
+		return err
+	}
+	if len(ids) > 0 {
+		startup("driver: already running")
+		return nil
+	}
+	if err := verifyDriver(); err != nil {
+		startup("driver: verification failed")
+		return err
+	}
+	path, err := filepath.Abs(driver)
+	if err != nil {
+		return err
+	}
 	// Keep a hidden console for targeted CTRL_BREAK. --hide-console detaches it.
 	cmd := exec.Command(path)
+	cmd.Dir = filepath.Dir(path)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: syscall.CREATE_NEW_PROCESS_GROUP}
 	if e := cmd.Start(); e != nil {
+		startup("driver: launch failed")
 		return fmt.Errorf("Profil installiert, Treiberstart fehlgeschlagen · %w", e)
 	}
-	go cmd.Wait()
-	return nil
+	startup(fmt.Sprintf("driver: started pid=%d", cmd.Process.Pid))
+	exited := make(chan int, 1)
+	go func() {
+		_ = cmd.Wait()
+		code := cmd.ProcessState.ExitCode()
+		startup(fmt.Sprintf("driver: exited code=%d", code))
+		exited <- code
+	}()
+	select {
+	case code := <-exited:
+		return fmt.Errorf("LCD-Treiber sofort beendet / LCD renderer exited immediately (code %d)", code)
+	case <-time.After(900 * time.Millisecond):
+		return nil
+	}
 }
 func login(enable bool) error {
 	exe, _ := os.Executable()

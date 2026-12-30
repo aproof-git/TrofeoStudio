@@ -4,7 +4,7 @@
 
 ## 1.7 · Abnahmekriterien für das Desktop-Fenster
 
-Für Windows x64 und Linux x86_64 gelten dieselben Kriterien. Diese beschreiben das Ziel der Entwicklung. Version 1.6 dient als Vergleich im Browser.
+Der Windows-CI-Job startet den paketierten Editor bei vorhandener WebView2-Laufzeit und prüft dessen Startmeldung. Die Screenshots zeigen Beispieldaten. Die USB-Ausgabe erfordert einen Test am Gerät.
 
 | Szenario | Erwartung |
 |---|---|

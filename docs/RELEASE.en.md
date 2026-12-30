@@ -2,6 +2,8 @@
 
 # Builds and releases
 
+For 1.7 the Windows job generates the icon before building Go with `go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/studio.ico -o studio_windows_amd64.syso`. Linux loads WebKitGTK at runtime.
+
 ## Test builds
 
 Download studio-windows and studio-linux from Studio checks within 14 days. Extract the GitHub artifact, then the ZIP or TAR.GZ inside. The interface displays `dev-<commit>`. Pull requests, pushes to main and develop, and manual runs trigger checks. A newer commit can supersede an earlier PR run.
@@ -29,6 +31,6 @@ Compare hashes against the matching entries. Studio is unsigned. Checksums insid
 
 [Installation](../README.en.md#quick-start) · [Changes](../CHANGELOG.en.md) · [Test scope](TESTING.en.md)
 
-## Atlas · 1.6.0
+## Atlas · 1.7.0
 
 The 20 PNG checks cover classic templates. Each tracked `artwork/Atlas/<Name>/` directory must contain `portrait.gif` and `landscape.gif`. Packaging copies the 26 files to `BG/Atlas`. Verify both archives against the published SHA-256 checksums.

@@ -4,7 +4,7 @@
 
 ## 1.7 · Desktop window acceptance criteria
 
-These criteria describe the intended behavior on Windows x64 and Linux x86_64. Use the 1.6 browser interface as a baseline.
+The Windows CI job launches the packaged editor if WebView2 is available and checks its readiness signal. Screenshots use example data. USB output requires physical hardware.
 
 | Scenario | Expected behavior |
 |---|---|

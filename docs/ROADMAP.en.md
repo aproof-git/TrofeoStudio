@@ -6,8 +6,8 @@
 
 | Version | Focus |
 |---|---|
-| 1.7 · Desktop | A dedicated window with a system webview and a browser fallback. Profiles and backups remain shared. |
-| 1.8 · Display | Direct USB communication with the Trofeo Vision 9.16 on both platforms. |
+| 1.7 · [Desktop mode](DESKTOP.en.md) | A dedicated window with a system webview and a browser fallback. Profiles and backups remain shared. |
+| 1.8 · USB | Prototype direct USB access to the Trofeo Vision 9.16 on Windows and Linux. Keep the existing renderer available as a fallback. |
 | 1.9 · Rendering | Combine the new display interface with rendering and sensor updates. |
 | 2.0 · Independence | Run without a separate renderer after validation on physical displays. |
 

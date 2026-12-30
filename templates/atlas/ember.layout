@@ -2,19 +2,6 @@ rect x=0 y=0 w=100 h=6 color=#050B14 opacity=85
 text x=6 y=3 anchor=l size=4 w=43 font=smooth weight=medium color=#FF533C text="CPU    {cpu_temp}"
 text x=94 y=3 anchor=r size=4 w=43 font=smooth weight=medium color=#F2F7FF text="GPU    {gpu_temp}"
 rect x=0 y=63 w=100 h=13 color=#050B14 opacity=88
-rect x=6 y=63 w=3.66667 h=0.3 color=#FF533C opacity=100
-rect x=12.7692 y=63 w=3.66667 h=0.3 color=#FF533C opacity=100
-rect x=19.5385 y=63 w=3.66667 h=0.3 color=#FF533C opacity=100
-rect x=26.3077 y=63 w=3.66667 h=0.3 color=#FF533C opacity=100
-rect x=33.0769 y=63 w=3.66667 h=0.3 color=#FF533C opacity=36
-rect x=39.8462 y=63 w=3.66667 h=0.3 color=#FF533C opacity=36
-rect x=46.6154 y=63 w=3.66667 h=0.3 color=#FF533C opacity=36
-rect x=53.3846 y=63 w=3.66667 h=0.3 color=#FF533C opacity=36
-rect x=60.1538 y=63 w=3.66667 h=0.3 color=#FF533C opacity=36
-rect x=66.9231 y=63 w=3.66667 h=0.3 color=#FF533C opacity=36
-rect x=73.6923 y=63 w=3.66667 h=0.3 color=#FF533C opacity=36
-rect x=80.4615 y=63 w=3.66667 h=0.3 color=#FF533C opacity=36
-rect x=87.2308 y=63 w=3.66667 h=0.3 color=#FF533C opacity=36
 text x=6 y=66 anchor=l size=3 w=43 font=smooth weight=medium color=#FF533C text="CPU   {cpu}"
 text x=94 y=66 anchor=r size=3 w=43 font=smooth weight=medium color=#FFB05D text="GPU   {gpu}"
 text x=6 y=70 anchor=l size=5 w=43 font=smooth weight=medium color=#F2F7FF text="{cpu_power}"

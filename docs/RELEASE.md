@@ -2,6 +2,8 @@
 
 # Builds und Releases ab 1.3
 
+Für 1.7 erzeugt der Windows-Job das Anwendungssymbol vor dem Go-Build mit `go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/studio.ico -o studio_windows_amd64.syso`. Linux lädt WebKitGTK erst zur Laufzeit.
+
 ## Testpakete
 
 Öffne unter Actions den Lauf „Studio checks“ und lade nach erfolgreicher Prüfung die Artefakte `studio-windows` und `studio-linux` herunter. Entpacke zuerst das GitHub-Archiv und dann das enthaltene ZIP bzw. TAR.GZ. Die Aufbewahrungsfrist beträgt 14 Tage. Die Oberfläche zeigt bei Testbuilds `dev-<Commit>`.
@@ -52,6 +54,6 @@ Die Werte müssen mit den Einträgen für die jeweiligen Dateinamen übereinstim
 
 [Änderungsprotokoll](../CHANGELOG.md) · [Prüfumfang](TESTING.md) · [Installation](../README.md#schnellstart)
 
-## Atlas · 1.6.0
+## Atlas · 1.7.0
 
 Die 20 PNG-Prüfungen betreffen klassische Vorlagen. Für Atlas müssen im Git-Stand unter `artwork/Atlas/<Name>/` jeweils `portrait.gif` und `landscape.gif` liegen. Der Paketbau kopiert die 26 Dateien nach `BG/Atlas`. Prüfe beide Archive mit den veröffentlichten SHA-256-Werten.

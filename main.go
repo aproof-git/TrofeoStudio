@@ -108,8 +108,13 @@ func load() error {
 			changed = true
 		}
 	}
+	suffix := "-pre-1.6.json"
+	if refreshAtlasLayouts(db.Profiles) {
+		changed = true
+		suffix = "-pre-1.7.json"
+	}
 	if changed {
-		if e := write(data+"Backup/"+time.Now().Format("20060102-150405.000000000")+"-pre-1.6.json", string(b)); e != nil {
+		if e := write(data+"Backup/"+time.Now().Format("20060102-150405.000000000")+suffix, string(b)); e != nil {
 			return e
 		}
 		if e := save(db); e != nil {
@@ -471,6 +476,13 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 	if e := json.NewDecoder(http.MaxBytesReader(w, r.Body, 5<<20)).Decode(&q); e != nil {
 		return nil, e
 	}
+	if op == "focus" {
+		select {
+		case activate <- struct{}{}:
+		default:
+		}
+		return nil, nil
+	}
 	if op == "loginStatus" {
 		return startupState(), nil
 	}
@@ -668,6 +680,10 @@ func handler(host, prefix string) http.Handler {
 			w.Write(b)
 			return
 		}
+		if r.Host == host && r.Method == "GET" && redeemTicket(r.URL.Path) {
+			http.Redirect(w, r, prefix, http.StatusSeeOther)
+			return
+		}
 		if r.Host != host || !strings.HasPrefix(r.URL.Path, prefix) {
 			http.NotFound(w, r)
 			return
@@ -717,20 +733,28 @@ func handler(host, prefix string) http.Handler {
 	})
 }
 func main() {
+	if runtime.GOOS == "windows" && len(os.Args) == 2 && os.Args[1] == "--startup-check" {
+		return
+	}
+	startup("main: entered")
+	if len(os.Args) == 2 && os.Args[1] == "--studio-window" {
+		runWindow()
+		return
+	}
+	browserOnly = slices.Contains(os.Args, "--browser")
 	exe, _ := os.Executable()
 	if e := preparePlatform(exe); e != nil {
 		alert(e.Error())
 		return
 	}
 	if !admin(exe) {
+		startup("main: requesting elevation")
 		return
 	}
 	lock, ok := once()
 	if !ok {
-		u := contents(data + "session")
-		if regexp.MustCompile(`^http://127\.0\.0\.1:\d+/[A-Z2-7]+/$`).MatchString(u) {
-			show(u)
-		}
+		startup("main: existing instance")
+		secondLaunch()
 		return
 	}
 	defer lock()
@@ -755,7 +779,10 @@ func main() {
 	host := l.Addr().String()
 	prefix := "/" + rand.Text() + "/"
 	u := "http://" + host + prefix
-	write(data+"session", u)
+	if err := write(data+"session", u); err != nil {
+		alert(err.Error())
+		return
+	}
 	defer os.Remove(data + "session")
 	if e := startPlatform(host); e != nil {
 		alert(e.Error())
@@ -765,10 +792,11 @@ func main() {
 	server := http.Server{Handler: handler(host, prefix), ReadHeaderTimeout: 5 * time.Second}
 	go server.Serve(l)
 	go tick()
-	if !slices.Contains(os.Args, "--silent") {
-		show(u)
-	}
+	done, finished := make(chan struct{}), make(chan struct{})
+	go desktopSession(exe, u, done, finished)
 	<-stop
+	close(done)
+	<-finished
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()
 	server.Shutdown(ctx)
