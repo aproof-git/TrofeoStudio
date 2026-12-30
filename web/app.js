@@ -227,6 +227,8 @@ async function commit(k) {
     msg(
       k === 'apply' && D.Offline ? 'Offline gespeichert · keine USB-Ausgabe' : k === 'apply'
         ? 'Profil angewendet · Startparameter ggf. nach Treiberneustart aktiv.'
+        : k === 'global' ? 'Globaler Standard und Entwurf gespeichert.'
+        : k === 'clearGlobal' ? 'Globaler Standard entfernt.'
         : k === 'save'
           ? 'Entwurf gespeichert.'
           : 'Profil gelöscht.',
@@ -321,6 +323,16 @@ const labels = {
   perf_log: 'Performance-Log',
 }
 function cfg(a, k, raw = false) {
+  if (k === 'lhm' && (D.DB.Defaults?.[p.C.lhm_url] || p.LocalActivation)) {
+    const shared = !!D.DB.Defaults?.[p.C.lhm_url]
+    const n = field(a, raw ? k : labels.lhm, shared && !p.LocalActivation ? 'global' : p.C.lhm || 'false', x => {
+      p.LocalActivation = x !== 'global'
+      if (p.LocalActivation) p.C.lhm = x
+      mark()
+    }, shared ? ['global','true','false'] : ['true','false'])
+    for (const option of n.options) option.text = {global:'Global · Ein',true:'Ein · nur dieses Profil',false:'Aus · nur dieses Profil'}[option.value]
+    return n
+  }
   let f = S.fields[k] || {},
     v = p.C[k] ?? '',
     choices = f.c || []
@@ -492,7 +504,7 @@ function sensors() {
   const linux = D.Platform === 'linux'
   let d = card(linux ? 'Linux-Sensoren' : 'LibreHardwareMonitor')
   if (linux) {
-    note(d, 'hwmon liest Linux-Sensoren und bei installiertem NVIDIA-Treiber zusätzlich NVML oder nvidia-smi. Für eine lokale LHM-Quelle die HTTP-Adresse eintragen. Zuordnungen gelten je Profil.')
+    note(d, 'hwmon liest Linux-Sensoren und bei installiertem NVIDIA-Treiber zusätzlich NVML oder nvidia-smi. Für eine lokale LHM-Quelle die HTTP-Adresse eintragen.')
     const game = fold(d, 'Spiele-FPS unter Linux · MangoHud')
     note(game, 'FPS-Monitor im Profil einschalten und Studio vor dem Spiel starten. Die Spiel-FPS kommen aus MangoHud. Ohne aktuelle Quelle zeigt das LCD einen Strich. Die Live-View im Editor verwendet Beispielwerte.')
     if (D.FPSLaunch) {
@@ -513,15 +525,45 @@ function sensors() {
     btn(d, 'Linux-Sensoren verwenden', () => {
       p.C.lhm = 'true'
       p.C.lhm_url = 'hwmon'
+      p.LocalActivation = false
       mark()
       view()
     })
   }
-  let g = group(d, 'lhm lhm_url lhm_interval lhm_cpu_fan lhm_case_fan lhm_pump')
+  const defaults = () => D.DB.Defaults?.[p.C.lhm_url]
+  let g = group(d, 'lhm')
+  const endpoint = cfg(g,'lhm_url')
+  endpoint.addEventListener('change', () => { view() })
+  cfg(g,'lhm_interval')
+  const fans = {RAD:'lhm_cpu_fan', REAR:'lhm_case_fan', PUMP:'lhm_pump'}
+  for (const [k,name] of Object.entries(fans)) {
+    const input=cfg(g,name)
+    if (defaults()?.Pins[k]) input.placeholder='Global · '+defaults().Pins[k]
+  }
   field(g, 'Oberer Lüfter · Name', p.Top, (x) => {
     p.Top = x
     mark()
+  }, [], 'text', defaults()?.Pins.TOP ? 'Global · '+defaults().Pins.TOP : '')
+  note(d, defaults() ? 'Globaler Standard aktiv · '+p.C.lhm_url : 'Noch kein globaler Standard für diese Quelle.')
+  const bar=row(d)
+  btn(bar,'Als globalen Standard speichern',()=>{
+    if (confirm('Entwurf speichern und Sensoren für alle Profile dieser Quelle einschalten? Zuordnungen und Lüfternamen werden zum Standard. Eigene Zuordnungen anderer Profile bleiben erhalten.')) commit('global')
   })
+  if (defaults()) {
+    btn(bar,'Profil auf Standard zurücksetzen',()=>{
+      if (!confirm('Aktivierung, Zuordnungen und Lüfternamen dieses Entwurfs auf den globalen Standard zurücksetzen?')) return
+      p.Bindings={}
+      p.LocalActivation=false
+      for(const field of Object.values(fans)) delete p.C[field]
+      p.Top=''
+      mark()
+      view()
+    })
+    btn(bar,'Globalen Standard entfernen',()=>{
+      if(confirm('Entwurf speichern und den globalen Standard für diese Quelle entfernen? Profile ohne eigene Zuordnung verwenden wieder die Automatik.')) commit('clearGlobal')
+    })
+  }
+  note(d,'Eigene Zuweisungen haben Vorrang. „Global · Ein“ aktiviert die Sensoren automatisch. „Aus · nur dieses Profil“ setzt eine Ausnahme. Änderungen erreichen das LCD erst über „Auf LCD anwenden“.')
   note(
     d,
     linux ? 'Für Thermal den exakten Lüfternamen eintragen. Für Horizon Pro und CSV die Messpunkte unten auswählen. Kanalnummern vor der Zuordnung am Mainboard prüfen.' : 'LHM als Administrator starten und Remote Web Server lokal aktivieren. Zuordnung im BIOS prüfen. Namen exakt eingeben, z. B. Fan #1. Die Zuordnung unten gilt für Studio und CSV. Für die Treiber-Kacheln gelten die Namen oben.',
@@ -570,18 +612,23 @@ function sensors() {
       const {select,value,status,box} = rows.get(k)
       const bind = p.Bindings[k] || ''
       const options = list.filter(i => i.Unit === unit)
-      const item = options.find(i => bind ? i.ID === bind : i.Matched?.includes(k))
+      const ownName = k==='TOP' ? p.Top : fans[k] && p.C[fans[k]]
+      const inherited = !ownName && defaults()?.Bindings[k]
+      const effective = bind || inherited
+      const item = options.find(i => effective && effective!=='@auto' ? i.ID===effective : i.Matched?.includes(k))
       const names = options.map(short)
-      const signature = JSON.stringify([bind,options.map(i=>[i.ID,i.Label])])
+      const signature = JSON.stringify([bind,inherited,ownName,options.map(i=>[i.ID,i.Label])])
       if (signature !== select.dataset.signature) {
         select.dataset.signature = signature
-        select.replaceChildren(new Option('Automatisch',''),new Option('Nicht verbaut','off'))
+        const caption = defaults() && !ownName ? 'Global · '+(inherited==='off'?'Nicht verbaut':inherited?'Zuordnung':defaults().Pins[k]||'Automatisch') : 'Automatisch'
+        select.replaceChildren(new Option(caption,''),new Option('Nicht verbaut','off'))
         options.forEach((i,j)=>{
           const o = new Option(names.indexOf(names[j]) === names.lastIndexOf(names[j]) ? names[j] : i.Label,i.ID)
           o.title = i.Label+' · '+i.ID
           select.add(o)
         })
-        if (bind && bind !== 'off' && !item) select.add(new Option('Nicht erreichbar',bind))
+        if (defaults() || bind==='@auto') select.add(new Option('Automatisch im Profil','@auto'))
+        if (bind && bind !== 'off' && bind!=='@auto' && !item) select.add(new Option('Nicht erreichbar',bind))
         select.value = bind
       }
       // Keep selection and focus intact while refreshing the visible readings.
@@ -596,7 +643,8 @@ function sensors() {
       const v = item?.Value
       value.textContent = v == null ? '—' : v.toLocaleString('de-DE',{maximumFractionDigits:1})+' '+unit
       value.className = v == null ? '' : p.Warn[k]>0 && v>=p.Warn[k] ? 'warn' : 'ok'
-      status.textContent = bind === 'off' ? 'Deaktiviert' : item ? short(item) : bind ? 'Quelle fehlt' : 'Kein eindeutiger Wert'
+      status.textContent = (bind || ownName ? 'Profil · ' : defaults() ? 'Global · ' : '') +
+        (effective === 'off' ? 'Deaktiviert' : item ? short(item) : effective && effective!=='@auto' ? 'Quelle fehlt' : 'Kein eindeutiger Wert')
       box.classList.remove('duplicate')
       if (item) {
         if (!used.has(item.ID)) used.set(item.ID,[])
@@ -661,10 +709,10 @@ function sensors() {
         el(
           'b',
           r,
-          (v ?? '--') + unit,
+          (v == null ? '--' : v.toLocaleString('de-DE',{maximumFractionDigits:2})) + unit,
           v >= p.Warn[k] && p.Warn[k] > 0 ? 'warn' : '',
         )
-        if (p.ID === D.DB.Active?.ID) el('span', r, 'Max ' + (x.Max[k] ?? '–'))
+        if (p.ID === D.DB.Active?.ID) el('span', r, 'Max ' + (x.Max[k]?.toLocaleString('de-DE',{maximumFractionDigits:2}) ?? '–'))
       })
       info.textContent =
         x.Issue || x.Log || 'Maxima laufen bei aktivem CSV oder Live-Layout.'
@@ -729,7 +777,7 @@ function params() {
   text.rows = 16
   b.ontoggle = () => {
     if (b.open && !rawBad)
-      text.value = Object.entries(p.C)
+      text.value = Object.entries(D.DB.Defaults?.[p.C.lhm_url] && !p.LocalActivation ? {...p.C,lhm:"true"} : p.C)
         .map(([k, v]) => k + ' = ' + v)
         .join('\n')
   }
@@ -751,6 +799,11 @@ function params() {
         if (['landscape','portrait'].includes(c.orientation)) return switchOrientation(c.orientation)
         rawBad = true
       } else {
+        const inherited = D.DB.Defaults?.[p.C.lhm_url] && !p.LocalActivation
+        if (inherited && c.lhm === 'true') {
+          if (p.C.lhm == null) delete c.lhm
+          else c.lhm = p.C.lhm
+        } else if (inherited && c.lhm === 'false') p.LocalActivation = true
         p.C = c
         list()
       }

@@ -1,10 +1,10 @@
 # Trofeo Studio
 
-[![CI · develop](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml) · [Builds und Releases](docs/RELEASE.md)
+[![CI · main](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml) · [Builds und Releases](docs/RELEASE.md)
 
 **Dashboard-Editor für das Thermalright Trofeo Vision 9.16**
 
-1.3.0-beta.2 · Linux x86_64 · Windows x64 · Deutsch · [GPL-3.0-or-later](LICENSE)
+1.3.0 · Linux x86_64 · Windows x64 · Deutsch · [GPL-3.0-or-later](LICENSE)
 
 Das **Thermalright Trofeo Vision 9.16** ist ein 9,16-Zoll-LCD, das per USB mit dem PC verbunden wird. Im PC-Gehäuse montiert, zeigt es beispielsweise die Bildrate eines Spiels, die Temperaturen von CPU und GPU oder die Drehzahl einer Kühlmittelpumpe an. So bleiben die Messwerte auch bei Vollbildanwendungen sichtbar.
 
@@ -18,13 +18,13 @@ Mit **Trofeo Studio** lassen sich diese Anzeigen im lokalen Webbrowser gestalten
 
 ## Schnellstart
 
-**Linux x86_64 · 1.3.0-beta.2** — Die [Linux-Anleitung](docs/Linux.md) beschreibt Installation, USB-Berechtigungen, Sensorzuordnung und Eigenbau. Studio startet über `./trofeo-studio` im Benutzerkonto. Der native Renderer benötigt glibc ab 2.39, libudev und libpulse. Die LCD-Ausgabe am Gerät ist noch zu prüfen.
+**Linux x86_64 · 1.3.0** — Die [Linux-Anleitung](docs/Linux.md) beschreibt Installation, USB-Berechtigungen, Sensorzuordnung und Eigenbau. Studio startet über `./trofeo-studio` im Benutzerkonto. Der native Renderer benötigt glibc ab 2.39, libudev und libpulse.
 
-**Windows x64 · 1.2.0** — Die folgenden Installationsschritte, Dateipfade, Hinweise zu LibreHardwareMonitor und zur Aufgabenplanung beziehen sich auf die Windows-Version. Der Editor und die Layouts stehen auf beiden Plattformen zur Verfügung.
+**Windows x64 · 1.3.0** — Die folgenden Installationsschritte, Dateipfade, Hinweise zu LibreHardwareMonitor und zur Aufgabenplanung beziehen sich auf die Windows-Version. Der Editor und die Layouts stehen auf beiden Plattformen zur Verfügung.
 
 Für den ersten Funktionstest reichen das Windows-Paket und ein aktueller Browser. Die PNG-Vorschau funktioniert auch ohne angeschlossenes Display. Zusätzliche Sensoren und eigene Hintergrunddateien lassen sich später einrichten.
 
-1. Im Bereich **Releases** das Windows-Paket `TrofeoStudio-1.2.0-Windows-x64.zip` herunterladen. Die von GitHub erzeugten Archive **Source code** sind für den [Eigenbau](#entwicklung) vorgesehen.
+1. Im Bereich **Releases** das Windows-Paket `TrofeoStudio-1.3.0-Windows-x64.zip` herunterladen. Die von GitHub erzeugten Archive **Source code** sind für den [Eigenbau](#entwicklung) vorgesehen.
 2. Das vollständige Archiv in einen neuen, beschreibbaren Ordner entpacken. `TrofeoStudio.exe` und `trofeo_lcd.exe` müssen im selben Verzeichnis liegen.
 3. `TrofeoStudio.exe` starten. Die Anwendung fordert Administratorrechte an und öffnet die Oberfläche im Standardbrowser des PCs.
 4. **01 Duel** auswählen und **Trofeo-PNG** anklicken. Die gerenderte Vorschau sollte unter anderem das FPS-Feld und die beiden Temperaturanzeigen enthalten.
@@ -39,9 +39,9 @@ Für den ersten Funktionstest reichen das Windows-Paket und ein aktueller Browse
 
 ## Kompatibilität
 
-| Merkmal | Stand der Version 1.2.0 |
+| Merkmal | Stand der Version 1.3.0 |
 |---|---|
-| Zielplattform | Windows 11 x64 mit lokalem Webbrowser |
+| Zielplattform | Windows 11 x64 oder Linux x86_64 mit lokalem Webbrowser |
 | Zielgerät | Thermalright Trofeo Vision 9.16, USB-ID `0416:5408` |
 | Auflösung | 1920 × 462 Pixel im Querformat, 462 × 1920 Pixel im Hochformat |
 | Mitgelieferte Profile | 10 Profile mit je einem Layout für Hoch- und Querformat |
@@ -175,6 +175,13 @@ Die Nummerierung von `Fan #1`, `Fan #2` und weiteren Sensoren hängt vom Mainboa
 | Weiterer Gehäuselüfter | Oberer Lüfter · Name | Nur in Studio verfügbar | `TOP` |
 
 Im Namensfeld den in LHM angezeigten Namen eintragen, beispielsweise `Fan #2`. Studio ergänzt die Anführungszeichen in der Treiberkonfiguration. Der Treiber kann Teilnamen auswerten und mehrere Gehäuselüfter mitteln. Für die Drehzahl eines einzelnen Lüfters empfiehlt sich die explizite Auswahl des Messpunkts in Studio.
+
+### Globale Zuordnung und Ausnahmen
+
+1. Im eingerichteten Profil unter **Sensoren** die Zuordnung prüfen und **Als globalen Standard speichern** wählen. Das speichert den Entwurf und übernimmt feste Messpunkte, deaktivierte Rollen und Lüfternamen für dieselbe Quelle. Automatische Rollen bleiben automatisch.
+2. Andere Profile erben die Zuordnung. Eigene Messpunkte und Lüfternamen behalten Vorrang. Ein globaler Standard aktiviert die Sensoren bei allen Profilen dieser Quelle, auch bei bereits gespeicherten Standards. „Aus · nur dieses Profil“ setzt eine Ausnahme, „Global · Ein“ hebt sie auf. Intervall, Warnwerte und CSV bleiben pro Profil. Für LHM und hwmon gelten getrennte Standards.
+3. Im Zielprofil bei Bedarf einzelne Rollen ändern. „Automatisch im Profil“ umgeht eine globale feste ID. Leere Namensfelder erben globale Lüfternamen. **Profil auf Standard zurücksetzen** entfernt lokale Zuordnungen und die Aktivierungsausnahme im Entwurf. Anschließend speichern.
+4. **Auf LCD anwenden** aktualisiert das aktive Profil. **Globalen Standard entfernen** speichert den Entwurf und entfernt die Vorgabe dieser Quelle. Lokale Ausnahmen bleiben bestehen.
 
 ### Messpunkte je Profil auswählen
 
@@ -353,7 +360,7 @@ go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o .\dist\Trof
 
 Anschließend `trofeo_lcd.exe` aus dem Windows-Release nach `dist` kopieren. Das Quellarchiv enthält keine vorkompilierten Programme.
 
-Die Windows-Ausgabe prüft den SHA-256-Wert des Renderers. Auch bei gleicher Versionsnummer können andere Builds einen abweichenden Hash haben. Der für Version 1.2.0 hinterlegte Wert für **`trofeo_lcd.exe`** lautet
+Die Windows-Ausgabe prüft den SHA-256-Wert des Renderers. Auch bei gleicher Versionsnummer können andere Builds einen abweichenden Hash haben. Der für Version 1.3.0 hinterlegte Wert für **`trofeo_lcd.exe`** lautet
 
 ```text
 8b9a3e93bd74926b9ff2e3f2ecb22e51be4930b39a295f4ff35414b8125cdf35

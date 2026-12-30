@@ -113,6 +113,23 @@ with sync_playwright() as pw:
         )
         shot("sensors")
         assert page.evaluate("()=>p.Bindings.PUMP==='demo'")
+        click("Als globalen Standard speichern")
+        page.wait_for_function("()=>!pending && D.DB.Defaults?.[p.C.lhm_url]?.Bindings.PUMP==='demo'")
+        assert page.evaluate("()=>!p.Bindings.PUMP")
+        activation = page.locator("#body select").first
+        assert activation.input_value() == "global"
+        activation.select_option("false")
+        assert page.evaluate("()=>p.LocalActivation && p.C.lhm==='false'")
+        page.get_by_text("Sensoren zuordnen · je Profil").click()
+        click("Lokale Sensoren laden")
+        pump = f("#map-PUMP")
+        pump.wait_for()
+        assert "Global" in pump.locator("option:checked").inner_text()
+        pump.select_option("off")
+        assert page.evaluate("()=>p.Bindings.PUMP==='off'")
+        click("Profil auf Standard zurücksetzen")
+        assert activation.input_value() == "global"
+        assert page.evaluate("()=>!p.Bindings.PUMP && D.DB.Defaults[p.C.lhm_url].Bindings.PUMP==='demo'")
         page.locator("#work").evaluate("n=>n.scrollTop=0")
         click("Parameter")
         page.get_by_placeholder("Parameter oder Beschreibung suchen …").fill("spectrum")
