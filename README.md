@@ -2,13 +2,38 @@
 
 # Trofeo Studio 1.5.0
 
+![Trofeo Studio — designed for Thermalright Trofeo Vision 9.16](docs/branding/banner.svg)
+
 [![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
 [![CI](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml)
 [![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue)](LICENSE)
 ![Plattformen](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux%20x86__64-16766b)
+![Vendor: Thermalright](https://img.shields.io/badge/vendor-Thermalright-7863ef)
 
 **Gestalte dein Dashboard für das Thermalright Trofeo Vision 9.16 im lokalen Browser.** Platziere Temperaturen, Drehzahlen und Spiel-FPS im Hoch- oder Querformat. Speichere eigene Profile und übertrage das gewünschte Layout per USB auf das Display.
+
+<details>
+<summary><strong>Inhaltsverzeichnis</strong></summary>
+
+- [Neu in 1.5](#neu-in-15)
+- [Stabile Downloads · 1.5.0](#stabile-downloads--150)
+- [Schnellstart](#schnellstart)
+- [Kompatibilität](#kompatibilität)
+- [Profile](#profile)
+- [Hochformat und Querformat](#hochformat-und-querformat)
+- [Updates und Datensicherung](#updates-und-datensicherung)
+- [Editor](#editor)
+- [Medien](#medien)
+- [Sensoren](#sensoren)
+- [Parameter](#parameter)
+- [Messprotokolle](#messprotokolle)
+- [Autostart](#autostart)
+- [Fehlersuche](#fehlersuche)
+- [Entwicklung](#entwicklung)
+- [Herkunft und Lizenz](#herkunft-und-lizenz)
+
+</details>
 
 ## Neu in 1.5
 
@@ -105,9 +130,10 @@ Die Praxistests erfolgten mit AMD Ryzen und NVIDIA GeForce. Verfügbare Messpunk
 
 **Trofeo Studio** verwaltet Profile, stellt den Editor bereit und verarbeitet zusätzliche Sensorwerte. Die Oberfläche läuft auf `127.0.0.1` mit einem wechselnden lokalen Port. **trofeo-lcd-rs** erzeugt die Displaybilder, liest native Systemwerte aus und überträgt die Bilder per USB. Beide Pakete enthalten Studio und Renderer. Für den normalen Start brauchst du weder Python noch Node.js. Der optionale Linux-Watt-Dienst nutzt Python.
 
-| Optionale Komponente | Verwendung |
+| Komponente | Verwendung |
 |---|---|
-| Linux · hwmon und NVML | hwmon liefert lokale Messwerte. Für NVIDIA nutzt Studio zusätzlich NVML oder nvidia-smi. |
+| Linux · hwmon | Standardquelle für lokale Messwerte. |
+| NVML / nvidia-smi | Zusätzliche NVIDIA-spezifische Messwerte. |
 | Linux · [Watt-Dienst](docs/Linux.md#optionaler-watt-dienst) und [MangoHud](docs/Linux.md#steam-mit-mangohud) | CPU-Paketleistung bei fehlendem RAPL-Lesezugriff und Spiel-FPS. |
 | Windows · [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases) (LHM) | Zusätzliche Temperaturen und Drehzahlen, Studio-Livewerte, Maxima und Sensor-CSV. Empfohlen für Thermal und Horizon Pro. |
 | Windows · [PawnIO](https://github.com/namazso/PawnIO) | Direkte Temperatur- und Leistungsmessung unterstützter AMD-Ryzen-Prozessoren durch den Treiber. Bei fehlenden CPU-Werten kann LHM als weitere Quelle dienen. |
@@ -530,3 +556,5 @@ Ohne `--screenshots` bleiben die Bilder der Dokumentation unverändert. Für ein
 Trofeo Studio ist ein unabhängiges Projekt auf Basis von [haven80/trofeo-lcd-rs](https://github.com/haven80/trofeo-lcd-rs). Der USB-Treiber, das Layoutformat, die freien Layoutvorlagen und das zugrunde liegende Einstellungsschema stammen aus diesem Projekt.
 
 Studio steht unter [GPL-3.0-or-later](LICENSE). Angaben zu den übernommenen Komponenten und ihren Lizenzen enthält [THIRD_PARTY.md](THIRD_PARTY.md). Weitere Informationen enthalten die [Paketbeschreibung](docs/RELEASE.md) und der [Änderungsverlauf](CHANGELOG.md).
+
+Trofeo Studio ist ein unabhängiges Open-Source-Projekt für das Thermalright Trofeo Vision 9.16. Es steht in keiner offiziellen Verbindung zu Thermalright und wird nicht vom Hersteller unterstützt oder gesponsert.

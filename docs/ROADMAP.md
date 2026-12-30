@@ -21,8 +21,6 @@ Berichte mit Betriebssystem, Treiberversion, Hardware und reproduzierbaren Schri
 
 ## Weitere Planung
 
-1.6 konzentriert sich auf Vorlagen und Medien. Ab 1.7 prüfen wir die direkte USB-Kommunikation unter Windows und Linux mit HID oder WinUSB beziehungsweise einer passenden Linux-Schnittstelle. Für 1.8 sind Rendering und Sensoren vorgesehen, für 1.9 eigenständiger Betrieb und Härtung. Ziel für 2.0 ist ein unabhängiger Betrieb nach Hardwaretests.
-
 | Version | Geplanter Schwerpunkt |
 |---|---|
 | 1.6 | Zehn unterschiedliche Vorlagen überarbeiten, animierte GIF-Hintergründe, anpassbare Farbthemen und dynamischere Editor-Felder. |

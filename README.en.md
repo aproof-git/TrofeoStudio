@@ -2,13 +2,36 @@
 
 # Trofeo Studio 1.5.0
 
+![Trofeo Studio — designed for Thermalright Trofeo Vision 9.16](docs/branding/banner.svg)
+
 [![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
 [![CI](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-GPL--3.0--or--later-blue)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux%20x86__64-16766b)
+![Vendor: Thermalright](https://img.shields.io/badge/vendor-Thermalright-7863ef)
 
 Design dashboards for the Thermalright Trofeo Vision 9.16 in a local browser. Arrange temperatures, fan speeds and game FPS in portrait or landscape, save profiles and send a dashboard to the display over USB.
+
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [New in 1.5](#new-in-15)
+- [Stable downloads · 1.5.0](#stable-downloads--150)
+- [Quick start](#quick-start)
+- [Compatibility](#compatibility)
+- [Profiles](#profiles)
+- [Updates and backup](#updates-and-backup)
+- [Editor](#editor)
+- [Media](#media)
+- [Sensors](#sensors)
+- [Parameters and logs](#parameters-and-logs)
+- [Autostart](#autostart)
+- [Troubleshooting](#troubleshooting)
+- [Development](#development)
+- [Credits and licence](#credits-and-licence)
+
+</details>
 
 ## New in 1.5
 
@@ -97,9 +120,10 @@ Studio manages profiles, media, sensor assignments and logging. The renderer dra
 
 Studio runs on `127.0.0.1` with a varying local port. Both packages include Studio and the renderer. Normal startup does not require Python or Node.js; the optional Linux power service uses Python.
 
-| Optional component | Purpose |
+| Component | Purpose |
 |---|---|
-| Linux hwmon and NVML | Local readings; NVIDIA readings via NVML or nvidia-smi |
+| Linux hwmon | Default local sensor source |
+| NVML / nvidia-smi | NVIDIA-specific readings |
 | [Linux power service and MangoHud](docs/Linux.en.md) | CPU package power when RAPL cannot be read, and game FPS |
 | [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases) | Additional temperatures, RPM, live values, peaks and CSV; recommended for Thermal and Horizon Pro |
 | [PawnIO](https://github.com/namazso/PawnIO) | Direct renderer readings for supported AMD Ryzen CPUs; LHM can provide missing CPU readings |
@@ -292,3 +316,5 @@ CHROME=/usr/bin/chromium python tools/browser_test.py /tmp/trofeo-studio-test --
 ## Credits and licence
 
 Trofeo Studio is released under [GPL-3.0-or-later](LICENSE). It uses [trofeo-lcd-rs](https://github.com/haven80/trofeo-lcd-rs). See [third-party notices](THIRD_PARTY.en.md).
+
+Trofeo Studio is an independent open-source project targeting the Thermalright Trofeo Vision 9.16. It is not affiliated with, endorsed by, or sponsored by Thermalright.
