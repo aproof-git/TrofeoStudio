@@ -3056,13 +3056,13 @@ fn main() -> anyhow::Result<()> {
                 }
             }
             // Trofeo Studio Linux: prefer the discrete NVIDIA card on mixed systems.
-            if let Some([temp, watts, clock, load]) = lhm_link.studio_nvidia() {
+            if let Some([temp, watts, clock, load, rpm]) = lhm_link.studio_nvidia() {
                 latest_gpu_data.temp_edge_c = temp;
                 latest_gpu_data.power_w = watts;
                 latest_gpu_data.clock_mhz = clock;
                 latest_gpu_data.activity_pct = load;
                 latest_gpu_data.temp_hotspot_c = None;
-                latest_gpu_data.fan_rpm = None;
+                latest_gpu_data.fan_rpm = rpm;
                 latest_gpu_percent = load.map(|v| v as f32);
                 lhm_now.gpu_hotspot = None;
                 lhm_now.gpu_fan = None;

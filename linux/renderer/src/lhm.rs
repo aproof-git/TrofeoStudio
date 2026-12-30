@@ -654,11 +654,19 @@ pub struct Link {
 
 impl Link {
     // Trofeo Studio Linux: consume the same cached NVIDIA sample as the editor.
-    pub fn studio_nvidia(&self) -> Option<[Option<i32>; 4]> {
+    pub fn studio_nvidia(&self) -> Option<[Option<i32>; 5]> {
         let (_, sensors) = self.client.as_ref()?.0.snapshot()?;
         let first = sensors.iter().find(|s| s.id.starts_with("/gpu-nvidia/"))?;
         let prefix = first.id.rsplit_once('/')?.0;
-        Some(["Temperature", "Power", "Clock", "Load"].map(|kind| {
+        // Single-value tiles use the fastest available channel on this GPU.
+        let fan_prefix = format!("{prefix}/Fan");
+        Some(["Temperature", "Power", "Clock", "Load", "Fan"].map(|kind| {
+            if kind == "Fan" {
+                return sensors.iter()
+                    .filter(|s| s.id.starts_with(&fan_prefix) && s.kind == Kind::Fan
+                        && s.value.is_finite() && s.value >= 0.0)
+                    .map(|s| s.value.round() as i32).max();
+            }
             let id = format!("{prefix}/{kind}");
             sensors.iter().find(|s| s.id == id && s.value.is_finite())
                 .map(|s| s.value.round() as i32)

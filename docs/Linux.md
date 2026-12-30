@@ -60,3 +60,26 @@ bash linux/build.sh
 ```
 
 Das Skript baut zuerst den Renderer mit der festgelegten Cargo.lock, bindet dessen SHA-256-Wert in Studio ein und testet die 20 PNG-Vorschauen ohne USB. Beim ersten Build werden die Rust-Abhängigkeiten heruntergeladen.
+
+## Sensorverwaltung ab Beta 2
+
+Unter Sensoren → Sensoren zuordnen → Lokale Sensoren laden aktualisiert sich die Liste im Messintervall. Die Auswahl gilt für eigene Layouts und CSV. Die integrierten Renderer-Kacheln verwenden ihre eigenen Filter. In der NVIDIA-Einzelanzeige erscheint die höhere RPM der ersten beiden verfügbaren Kanäle. Für getrennte Werte in eigenen Layouts dienen `@GPU1@` und `@GPU2@`. Alte Zuweisungen auf Mainboard-Kanäle bei GPU1/2 auf Automatisch stellen. Die Linux-Ausgabe lädt NVML optional über libnvidia-ml.so.1. Ohne NVML dient nvidia-smi als Ersatz. Prozentwerte werden nie als RPM ausgegeben. VRAM_USED und VRAM_TOTAL sind MiB, VRAM bleibt die Speichertemperatur. BOARD und CHIPSET können manuell zugewiesen werden. Aus der Diagnose exportierte Sensornamen vor dem Teilen prüfen.
+
+## Optionaler Watt-Dienst
+
+Nur falls der Zugriff auf package-0 fehlt. Der separate Systemdienst benötigt Python 3 und liest als root den Energiezähler. Alle lokalen Benutzer können den sekündlichen Watt-Mittelwert lesen. Der Rohzähler behält seine Berechtigungen. Die Dateien vor der Installation prüfen. Studio läuft weiter ohne sudo. Im entpackten Linux-Paket ausführen.
+
+```bash
+sudo install -D -m 0644 trofeo-power.py /usr/local/lib/trofeo-power.py
+sudo install -m 0644 trofeo-power.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now trofeo-power.service
+```
+
+Nach einigen Sekunden mit `cat /run/trofeo-power/watts` prüfen. Bei einem Fehler `systemctl status trofeo-power.service` aufrufen. Zur Entfernung nur die zuvor installierten Dateien löschen.
+
+```bash
+sudo systemctl disable --now trofeo-power.service
+sudo rm /etc/systemd/system/trofeo-power.service /usr/local/lib/trofeo-power.py
+sudo systemctl daemon-reload
+```

@@ -83,9 +83,9 @@ with sync_playwright() as pw:
         click("Sensoren")
         page.locator("#body select").first.select_option("true")
         page.route(
-            "**/api/scan",
+            "**/api/inspect",
             lambda route: route.fulfill(
-                json=[
+                json={"V": {"PUMP":1920},"Max":{},"Status":"TEILWEISE","List":[
                     {
                         "ID": "demo",
                         "Label": "Demo / Board / Pump",
@@ -93,13 +93,13 @@ with sync_playwright() as pw:
                         "Unit": "RPM",
                         "Value": 1920,
                     }
-                ]
+                ]}
             ),
         )
         page.get_by_text("Sensoren zuordnen · je Profil").click()
         click("Lokale Sensoren laden")
         page.wait_for_function(
-            "()=>document.querySelectorAll('#body details select').length===20"
+            "()=>document.querySelectorAll('#body details select').length===24"
         )
         field = (
             page.locator("#body details select")

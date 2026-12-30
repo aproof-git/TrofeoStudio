@@ -492,7 +492,7 @@ function sensors() {
   const linux = D.Platform === 'linux'
   let d = card(linux ? 'Linux-Sensoren' : 'LibreHardwareMonitor')
   if (linux) {
-    note(d, 'hwmon liest Linux-Sensoren und bei installiertem NVIDIA-Treiber zusätzlich nvidia-smi. Für eine lokale LHM-Quelle die HTTP-Adresse eintragen. Zuordnungen gelten je Profil.')
+    note(d, 'hwmon liest Linux-Sensoren und bei installiertem NVIDIA-Treiber zusätzlich NVML oder nvidia-smi. Für eine lokale LHM-Quelle die HTTP-Adresse eintragen. Zuordnungen gelten je Profil.')
     btn(d, 'Linux-Sensoren verwenden', () => {
       p.C.lhm = 'true'
       p.C.lhm_url = 'hwmon'
@@ -514,42 +514,91 @@ function sensors() {
     mapping,
     'Messpunkte der ausgewählten Quelle zuordnen. Die automatische Zuordnung verwendet die eingetragenen Namen und bekannte Sensorbezeichnungen. Ohne eindeutigen Treffer bleibt der Wert leer.',
   )
-  let fields = el('div', mapping)
-  btn(mapping, 'Lokale Sensoren laden', async () => {
-    let list = await api('scan', { P: p })
-    if (!list.length) return msg('Keine passenden Sensoren gefunden.', true)
-    fields.replaceChildren()
+  const controls = row(mapping), fields = el('div', mapping, null, 'sensorMap')
+  const summary = el('p', mapping, '', 'mapInfo')
+  const unitOf = k => ['RAD','REAR','TOP','PUMP','GPU1','GPU2'].includes(k) ? 'RPM'
+    : k.startsWith('VRAM_') ? 'MiB' : k.endsWith('_W') ? 'W'
+    : k.endsWith('LOAD') ? '%' : k.endsWith('MHZ') ? 'MHz' : k === 'DELTA' ? 'K' : '°C'
+  const short = i => {
+    const path = i.Label.split(' / '), chip = path.find(x => x.includes(' · '))
+    if (!chip) return [path.length > 2 ? path.at(-3) : '', i.Name].filter(Boolean).join(' · ')
+    const [kind, bus, model] = chip.split(' · ')
+    const device = model || ({k10temp:'AMD',coretemp:'Intel',spd5118:'DDR5 '+bus})[kind] || kind
+    return device + ' · ' + (i.Name === 'Core (Tctl/Tdie)' ? 'Tctl/Tdie' : i.Name)
+  }
+  let loaded = false, snapshot, generation = 0
+  const rows = new Map()
+  function refresh(x) {
+    snapshot = x
+    const list = x.List || [], used = new Map()
     p.Bindings ??= {}
-    let g = grid(fields)
-    for (let k of D.Columns) {
+    for (const k of D.Columns) {
       if (k === 'DELTA') continue
-      let unit = ['RAD', 'REAR', 'TOP', 'PUMP', 'GPU1', 'GPU2'].includes(k)
-        ? 'RPM'
-        : k.endsWith('_W')
-          ? 'W'
-          : k.endsWith('LOAD')
-            ? '%'
-            : k.endsWith('MHZ')
-              ? 'MHz'
-              : '°C'
-      let f = el('div', g, null, 'cell')
-      el('label', f, k + ' · ' + unit)
-      let n = el('select', f)
-      n.add(new Option('Automatisch', ''))
-      n.add(new Option('Nicht verbaut', 'off'))
-      for (let item of list.filter((i) => i.Unit === unit))
-        n.add(new Option(item.Label + ' · ' + item.Value + ' ' + unit, item.ID))
-      let bind = p.Bindings[k] || ''
-      if (!Array.from(n.options).some((o) => o.value === bind))
-        n.add(new Option('Nicht erreichbar · ' + bind, bind))
-      n.value = bind
-      n.title = n.selectedOptions[0].text
-      n.onchange = () => {
-        p.Bindings[k] = n.value
-        n.title = n.selectedOptions[0].text
-        mark()
+      const unit = unitOf(k)
+      if (!rows.has(k)) {
+        const box = el('div',fields,null,'mapBox')
+        const label = el('label',box,k)
+        const value = el('b',box)
+        const select = el('select',box)
+        select.id = 'map-'+k
+        label.htmlFor = select.id
+        const status = el('small',box)
+        rows.set(k,{box,select,value,status})
+        select.onchange = () => {
+          p.Bindings[k] = select.value
+          mark()
+          reload()
+        }
+      }
+      const {select,value,status,box} = rows.get(k)
+      const bind = p.Bindings[k] || ''
+      const options = list.filter(i => i.Unit === unit)
+      const item = options.find(i => bind ? i.ID === bind : i.Matched?.includes(k))
+      const names = options.map(short)
+      const signature = JSON.stringify([bind,options.map(i=>[i.ID,i.Label])])
+      if (signature !== select.dataset.signature) {
+        select.dataset.signature = signature
+        select.replaceChildren(new Option('Automatisch',''),new Option('Nicht verbaut','off'))
+        options.forEach((i,j)=>{
+          const o = new Option(names.indexOf(names[j]) === names.lastIndexOf(names[j]) ? names[j] : i.Label,i.ID)
+          o.title = i.Label+' · '+i.ID
+          select.add(o)
+        })
+        if (bind && bind !== 'off' && !item) select.add(new Option('Nicht erreichbar',bind))
+        select.value = bind
+      }
+      select.title = item ? item.Label+' · '+item.ID : bind || 'Automatisch'
+      const v = item?.Value
+      value.textContent = v == null ? '—' : v.toLocaleString('de-DE',{maximumFractionDigits:1})+' '+unit
+      value.className = v == null ? '' : p.Warn[k]>0 && v>=p.Warn[k] ? 'warn' : 'ok'
+      status.textContent = bind === 'off' ? 'Deaktiviert' : item ? short(item) : bind ? 'Quelle fehlt' : 'Kein eindeutiger Wert'
+      box.classList.remove('duplicate')
+      if (item) {
+        if (!used.has(item.ID)) used.set(item.ID,[])
+        used.get(item.ID).push(k)
       }
     }
+    for (const keys of used.values()) if (keys.length>1) for (const k of keys) {
+      const r=rows.get(k)
+      r.box.classList.add('duplicate')
+      r.status.textContent = 'Auch für '+keys.filter(x=>x!==k).join(', ')
+    }
+    summary.textContent = [x.Info, list.length+' Messpunkte', x.Status==='AUS'?'Nur Vorschau · Sensoren im Profil deaktiviert':''].filter(Boolean).join(' · ')
+  }
+  function reload() {
+    loaded=true
+    clearTimeout(poll)
+    run()
+  }
+  btn(controls, 'Lokale Sensoren laden', reload)
+  btn(controls, 'Diagnose exportieren', () => {
+    if (!snapshot) return msg('Zuerst Sensoren laden.',true)
+    const data={platform:D.Platform,info:snapshot.Info,sensors:snapshot.List.map(({Name,Unit,Value,Matched})=>({Name,Unit,Value,Matched}))}
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+    a.download='Trofeo-Sensoren.json'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   })
   let title = el('h3', d, 'Verbindung wird geprüft …'),
     table = el('div', d),
@@ -560,9 +609,11 @@ function sensors() {
   })
   let id = seq
   async function run() {
+    const token = ++generation
     try {
-      let x = await api('live', { P: p })
-      if (id !== seq) return
+      let x = await api(loaded ? 'inspect' : 'live', { P: p })
+      if (id !== seq || token !== generation) return
+      if (loaded) refresh(x)
       live = x.V
       title.textContent = 'Sensoren ' + x.Status
       title.className = x.Status === 'OK' ? 'ok' : 'warn'
@@ -570,17 +621,7 @@ function sensors() {
       D.Columns.forEach((k) => {
         let r = el('div', table, null, 'sensor'),
           v = x.V[k],
-          unit = ['RAD', 'REAR', 'TOP', 'PUMP', 'GPU1', 'GPU2'].includes(k)
-            ? ' RPM'
-            : k.endsWith('_W')
-              ? ' W'
-              : k.endsWith('LOAD')
-                ? ' %'
-                : k.endsWith('MHZ')
-                  ? ' MHz'
-                  : k === 'DELTA'
-                    ? ' K'
-                    : ' °C'
+          unit = ' '+unitOf(k)
         el(
           'span',
           r,
@@ -604,9 +645,12 @@ function sensors() {
         x.Issue || x.Log || 'Maxima laufen bei aktivem CSV oder Live-Layout.'
       paint()
     } catch (e) {
+      if (id !== seq || token !== generation) return
+      if (loaded) {refresh({List:[],Info:'Quelle nicht erreichbar'});snapshot=null}
+      table.replaceChildren()
       title.textContent = e.message
     }
-    if (id === seq)
+    if (id === seq && token === generation)
       poll = setTimeout(run, Math.max(1, +p.C.lhm_interval || 2) * 1000)
   }
   run()

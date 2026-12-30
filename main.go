@@ -193,15 +193,21 @@ func measure(p Profile) (values, string) {
 		}
 		return v, "LHM OFF"
 	}
+	return v, sensorStatus(p, v)
+}
+func sensorStatus(p Profile, v values) string {
+	if p.C["lhm"] != "true" {
+		return "AUS"
+	}
 	for _, k := range columns[:16] {
 		if p.Bindings[k] == "off" || (k == "DELTA" && (p.Bindings["HOT"] == "off" || p.Bindings["GPU"] == "off")) {
 			continue
 		}
 		if _, ok := v[k]; !ok {
-			return v, "TEILWEISE"
+			return "TEILWEISE"
 		}
 	}
-	return v, "OK"
+	return "OK"
 }
 func update() error {
 	if db.Active == nil {
@@ -433,7 +439,7 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		next = time.Time{}
 		logfile = ""
 		return nil, nil
-	case "scan":
+	case "scan", "inspect":
 		if e := validateEndpoint(p); e != nil {
 			return nil, e
 		}
@@ -441,7 +447,14 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		if e != nil {
 			return nil, e
 		}
-		_, list, err := extract(raw, p)
+		v, list, err := extract(raw, p)
+		if op == "inspect" {
+			var meta struct{ Info string }
+			if native(p) {
+				_ = json.Unmarshal(raw, &meta)
+			}
+			return map[string]any{"List": list, "Info": meta.Info, "V": v, "Status": sensorStatus(p, v), "Max": high, "Issue": issue, "Log": logfile}, err
+		}
 		return list, err
 	case "live":
 		if e := validateEndpoint(p); e != nil {
