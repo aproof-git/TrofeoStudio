@@ -35,7 +35,22 @@ Standardmäßig liegen `BG`, `layouts`, `StudioData` und `trofeo.conf` unter `${
 
 Medien ins Verzeichnis `BG` kopieren und im Profil neu auswählen. Windows-Laufwerkspfade und Windows-Sensorzuordnungen sind systemspezifisch. Es gibt keinen automatischen Import von Windows-Profilen. Vor einem Update den Datenordner sichern.
 
-Der Autostart verwendet `$XDG_CONFIG_HOME/autostart/trofeo-studio.desktop` (üblicherweise unter `~/.config`) und startet Studio mit `--silent`. Bei angeschlossenem Display wird das zuletzt angewendete Profil wieder aufgenommen. Nach einem Umzug des Programmordners den Autostart erneut einrichten.
+### Studio bei der Desktop-Anmeldung starten
+
+1. Starte Studio als normaler Benutzer aus dem endgültigen Installationsordner. Verwende für die Einrichtung den normalen Modus ohne `--offline`.
+2. Wähle dein Profil und klicke auf **Auf LCD anwenden**. Kontrolliere die Ausgabe am Display.
+3. Wähle **Prüfung → Studio-Autostart einrichten** und bestätige. Studio speichert den absoluten Programm- und Datenpfad im XDG-Eintrag.
+4. Melde dich vom Desktop ab und wieder an. Studio startet ohne Browser. Bei aktivem Profil und zugänglichem Display startet es auch den Renderer. Eine separate Autostartdatei für `trofeo_lcd` ist dafür nicht nötig.
+
+Den Eintrag kannst du so prüfen.
+
+```bash
+cat "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/trofeo-studio.desktop"
+```
+
+Die Zeile `Exec=` enthält `--silent` und `--data-dir`. Nach einem Wechsel des Programm- oder Datenordners den Autostart neu einrichten. Für eine andere Testinstallation überschreibt eine erneute Einrichtung denselben benutzerspezifischen Eintrag.
+
+**Prüfung → Studio-Autostart entfernen** löscht den Eintrag für künftige Anmeldungen. Zum Beenden der laufenden Sitzung **Studio beenden** wählen. Der optionale Watt-Dienst ist davon unabhängig.
 
 ## Messwerte
 
