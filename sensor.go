@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -22,11 +23,12 @@ type node struct {
 }
 type values map[string]float64
 
-var columns = strings.Fields("CPU CCD GPU HOT VRAM DELTA DIMM1 DIMM2 SSD1 SSD2 RAD REAR TOP PUMP GPU1 GPU2 CPU_W GPU_W GPU_MHZ CPU_LOAD GPU_LOAD")
+var columns = strings.Fields("CPU CCD GPU HOT VRAM DELTA DIMM1 DIMM2 SSD1 SSD2 RAD REAR TOP PUMP GPU1 GPU2 CPU_W GPU_W GPU_MHZ CPU_LOAD GPU_LOAD VRAM_USED VRAM_TOTAL BOARD CHIPSET")
 var number = regexp.MustCompile("^[+-]?[0-9]+([.,][0-9]+)?")
 
 type reading struct {
 	ID, Label, Unit, Name string
+	Matched               []string
 	Value                 float64
 }
 
@@ -34,6 +36,8 @@ func unitFor(k string) string {
 	switch k {
 	case "RAD", "REAR", "TOP", "PUMP", "GPU1", "GPU2":
 		return "RPM"
+	case "VRAM_USED", "VRAM_TOTAL":
+		return "MiB"
 	case "GPU_MHZ":
 		return "MHz"
 	case "CPU_LOAD", "GPU_LOAD":
@@ -68,8 +72,16 @@ func extract(data []byte, p Profile) (values, []reading, error) {
 			return
 		}
 		typ := strings.ToLower(n.Type + " " + n.SensorId)
+		if strings.HasPrefix(n.SensorId, "/hwmon/") {
+			typ = strings.ToLower(n.Type)
+		}
 		unit := ""
 		switch {
+		case strings.HasSuffix(raw, " MiB"), strings.HasSuffix(raw, " MB"):
+			unit = "MiB"
+		case strings.HasSuffix(raw, " GiB"), strings.HasSuffix(raw, " GB"):
+			unit = "MiB"
+			val *= 1024
 		case strings.HasSuffix(raw, "%") || strings.Contains(typ, "load"):
 			unit = "%"
 		case strings.HasSuffix(strings.ToUpper(raw), "RPM") || strings.Contains(typ, "fan"):
@@ -91,7 +103,7 @@ func extract(data []byte, p Profile) (values, []reading, error) {
 		if id == "" {
 			id = "path-" + digest(label + "|" + unit)[:24]
 		}
-		list = append(list, reading{id, label, unit, name, val})
+		list = append(list, reading{ID: id, Label: label, Unit: unit, Name: name, Value: val})
 		for _, k := range columns {
 			if k == "DELTA" || unitFor(k) != unit {
 				continue
@@ -124,17 +136,55 @@ func extract(data []byte, p Profile) (values, []reading, error) {
 					match = k == "GPU2"
 				case "cpu total":
 					match = k == "CPU_LOAD"
+				case "gpu memory used":
+					match = k == "VRAM_USED"
+				case "gpu memory total":
+					match = k == "VRAM_TOTAL"
+				case "motherboard", "mainboard":
+					match = k == "BOARD"
+				case "chipset", "pch":
+					match = k == "CHIPSET"
 				case "gpu package":
 					match = k == "GPU_W"
 				}
 			}
 			if match {
+				list[len(list)-1].Matched = append(list[len(list)-1].Matched, k)
 				counts[k]++
 				v[k] = val
 			}
 		}
 	}
 	walk(root, "")
+	// Address order provides a stable default. Explicit IDs always win.
+	for _, group := range []struct{ prefix, slot string }{{"/hwmon/spd5118/", "DIMM"}, {"/hwmon/nvme/", "SSD"}} {
+		var choices []int
+		for i, r := range list {
+			if strings.HasPrefix(r.ID, group.prefix) && strings.HasSuffix(r.ID, "/temp1_input") {
+				choices = append(choices, i)
+			}
+		}
+		sort.Slice(choices, func(a, b int) bool { return list[choices[a]].Label < list[choices[b]].Label })
+		for j, i := range choices {
+			if j >= 2 {
+				break
+			}
+			k := group.slot + strconv.Itoa(j+1)
+			if p.Bindings[k] == "" && counts[k] == 0 {
+				list[i].Matched = append(list[i].Matched, k)
+				v[k] = list[i].Value
+				counts[k] = 1
+			}
+		}
+	}
+	for i, r := range list {
+		for _, k := range r.Matched {
+			if counts[k] != 1 {
+				list[i].Matched = nil
+				break
+			}
+		}
+	}
 	for k, count := range counts {
 		if count > 1 {
 			delete(v, k)
@@ -158,7 +208,11 @@ func read(p Profile) (values, error) {
 
 var client = http.Client{Timeout: 1800 * time.Millisecond, Transport: &http.Transport{}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
+func native(p Profile) bool { return nativeSensors != nil && p.C["lhm_url"] == "hwmon" }
 func fetchSensors(p Profile) ([]byte, error) {
+	if native(p) {
+		return nativeSensors()
+	}
 	r, e := client.Get(strings.TrimRight(p.C["lhm_url"], "/") + "/data.json")
 	if e != nil {
 		return nil, e

@@ -1,3 +1,41 @@
+# Prüfprotokoll · 1.3.0
+
+## Automatisierte Tests
+
+| Stand | Umfang | Ergebnis |
+|---|---|---|
+| [PR #6](https://github.com/aproof-git/TrofeoStudio/pull/6), Commit `c7a7ed3` | GitHub Actions für test, windows und linux | Alle drei Jobs erfolgreich |
+| Lokaler 1.3.0-Build | Go-Tests mit Race Detector, statische Prüfung für Windows und Linux, JavaScript-Syntax | Bestanden |
+| Lokaler Linux-Build | Zehn Profile als PNG mit 462 × 1920 und 1920 × 462 Pixeln | 20 von 20 bestanden |
+| Browser mit Testdaten | Globale Aktivierung, lokale Ausnahme, Rücksetzen, Profilverwaltung und Layoutprüfung | Bestanden |
+
+Die Ergebnisse beziehen sich auf den geprüften Funktionsstand vor dem Dokumentationsnachtrag. Den aktuellen CI-Status zeigt der Pull Request. Die PNG-Prüfung deckt weder Animationen noch die USB-Ausgabe ab.
+
+## Praxistests während der Entwicklung
+
+Auf dem Ryzen-System mit GeForce RTX 4080 SUPER wurden unter Windows mit LHM und unter CachyOS mit hwmon und NVIDIA-Treiber die Messwerte überprüft. Die GPU-Lüfter lieferten unter Last Drehzahlen. CPU-Leistung und Spiel-FPS wurden nach den Korrekturen unter Linux bestätigt. Unter Windows funktionierte die FPS-Anzeige beim erneuten Test. Die globale Aktivierung wurde im Windows-Testbuild geprüft.
+
+## Wiederholbare Abnahme
+
+1. Datenordner sichern. Testprofil mit globalem Standard speichern und ein zweites Profil aufrufen.
+2. Eine lokale Ausnahme setzen, speichern, Studio neu starten und beide Profile vergleichen.
+3. Auf dem LCD beide Ausrichtungen prüfen. Lüfter im Leerlauf und unter Last mit einer Referenz vergleichen.
+4. Spiel im Vordergrund testen. Unter Linux die [FPS-Quelle](Linux.md) prüfen. Die Live-Vorschau separat beurteilen.
+5. Offene Punkte bei Hintergrundeffekten gemäß [Roadmap](ROADMAP.md) dokumentieren.
+
+# Prüfprotokoll · 1.3.0-beta.1
+
+Linux x86_64 mit Go 1.25.4, Rust 1.91.1 und Chromium. Die lokalen Go-Tests mit Race Detector, der Editorlauf im Browser und die JavaScript-Syntaxprüfung waren erfolgreich. Die Tests für Lüfter und NVIDIA verwenden simulierte Eingaben. Der Prozesslebenszyklus wurde mit einem Ersatzprozess getestet.
+
+`tools/linux_smoke.py` hat mit den Linux-Binärdateien alle zehn Profile in 462 × 1920 und 1920 × 462 als PNG ausgegeben. Der Test prüft außerdem den zweiten Programmstart, die Sensorabfrage, einen GIF-Pfad, unveränderte Konfiguration nach der Vorschau und das Beenden. Er prüft keine laufende Animation.
+
+## Abnahme auf dem Zielgerät
+
+- USB-Zugriff als normaler Desktop-Benutzer und Profilwechsel zwischen beiden Ausrichtungen prüfen.
+- Temperatur, Pumpen- und Lüfterwerte mit Referenzmessungen vergleichen. CSV-Aufzeichnung prüfen.
+- GIF-Schleife und Audioanalyse unter realer Last beobachten.
+- Nach erneuter Anmeldung das letzte angewendete Profil und die aktualisierten Sensorwerte prüfen.
+
 # Prüfprotokoll · 1.2.0
 
 ## Durchgeführte Prüfungen

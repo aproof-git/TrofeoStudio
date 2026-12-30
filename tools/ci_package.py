@@ -1,0 +1,138 @@
+"""Build Trofeo Studio release archives from a clean GitHub Actions checkout."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import zipfile
+
+OUT = Path("dist/TrofeoStudio")
+SOURCE = OUT / "source"
+INDEX = Path("web/index.html")
+WIN_ARCHIVE = "3b3bcdadd63237a7c091999155a492f13b60abeeaa7bf408ecaf1a1391beba3b"
+WIN_DRIVER = "8b9a3e93bd74926b9ff2e3f2ecb22e51be4930b39a295f4ff35414b8125cdf35"
+NUMBER = r"(?:0|[1-9][0-9]*)"
+TAG = re.compile(rf"v({NUMBER}\.{NUMBER}\.{NUMBER})(-(?:beta|rc)\.[1-9][0-9]*)?")
+
+
+def channel(tag):
+    match = TAG.fullmatch(tag)
+    if not match:
+        raise ValueError(f"Invalid release tag: {tag!r}")
+    return "develop" if match[2] else "main"
+
+
+def version():
+    if os.environ.get("GITHUB_REF_TYPE") == "tag":
+        tag = os.environ["GITHUB_REF_NAME"]
+        channel(tag)
+        return tag[1:]
+    return "dev-" + subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()[:12]
+
+
+def stamp():
+    content = INDEX.read_text(encoding="utf-8")
+    old = re.search(r"<title>Trofeo Studio ([^<]+)</title>", content).group(1)
+    if content.count(old) != 2 or f"<small>{old}</small>" not in content:
+        raise ValueError("Check version markers in web/index.html")
+    INDEX.write_text(content.replace(old, version()), encoding="utf-8", newline="\n")
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def windows():
+    archive = Path("dist/renderer.zip")
+    if digest(archive) != WIN_ARCHIVE:
+        raise ValueError("Unexpected v1.2.0 Windows package. Verify provenance before updating the pin.")
+    prefix = "TrofeoStudio/source/trofeo-lcd-rs/"
+    with zipfile.ZipFile(archive) as z:
+        for name in z.namelist():
+            if name.startswith(prefix) or name == "TrofeoStudio/trofeo_lcd.exe":
+                z.extract(name, "dist")
+    if digest(OUT / "trofeo_lcd.exe") != WIN_DRIVER or not (SOURCE / "trofeo-lcd-rs/src/main.rs").is_file():
+        raise ValueError("Windows driver or its sources are missing or invalid")
+    shutil.copyfile("docs/RELEASE.md", OUT / "RELEASE.md")
+
+
+def licenses(packages):
+    with zipfile.ZipFile(SOURCE / "crate-licenses.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        records = []
+        for item in sorted(packages, key=lambda p: p["id"]):
+            if not item["source"]:
+                continue
+            root = Path(item["manifest_path"]).parent
+            label = item["name"] + "-" + item["version"]
+            records.append(f"{label}  {item['license']}  {item['source']}")
+            for f in root.iterdir():
+                if f.is_file() and f.name.upper().startswith(("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT")):
+                    z.writestr(label + "/" + f.name, f.read_bytes())
+        if not records:
+            raise ValueError("Missing crate metadata")
+        z.writestr("dependencies.txt", "\n".join(records) + "\n")
+
+
+def finish(platform, go_license):
+    name = "TrofeoStudio-" + version()
+    if f"<small>{version()}</small>" not in INDEX.read_text(encoding="utf-8"):
+        raise ValueError("Run stamp before building")
+    for f in ("LICENSE", "THIRD_PARTY.md"):
+        shutil.copyfile(f, OUT / f)
+    shutil.copyfile(go_license, SOURCE / "GO-LICENSE.txt")
+    src = SOURCE / (name + "-source.zip")
+    subprocess.run(["git", "archive", "--format=zip", "-o", str(src), "HEAD"], check=True)
+    (OUT / "BUILD.txt").write_text(
+        f"Trofeo Studio {version()}\nCommit: " + subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True).strip() +
+        "\nSource archive contains the committed files. CI stamps web/index.html before compilation.\n",
+        encoding="utf-8")
+    required = ("trofeo_lcd.exe", "TrofeoStudio.exe") if platform == "windows" else (
+        "trofeo_lcd", "trofeo-studio", "Linux.md", "70-trofeo-studio.rules", "source/crate-licenses.zip")
+    for file in required:
+        if not (OUT / file).stat().st_size:
+            raise ValueError(file)
+    sums = OUT / "SHA256SUMS.txt"
+    files = sorted(f for f in OUT.rglob("*") if f.is_file() and f != sums)
+    sums.write_text("".join(f"{digest(f)}  {f.relative_to(OUT).as_posix()}\n" for f in files),
+                    encoding="utf-8", newline="\n")
+    if platform == "windows":
+        with zipfile.ZipFile(OUT.parent / (name + "-Windows-x64.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+            for f in files + [sums]:
+                z.write(f, f.relative_to(OUT.parent))
+    else:
+        with tarfile.open(OUT.parent / (name + "-Linux-x86_64.tar.gz"), "w:gz") as t:
+            t.add(OUT, arcname=OUT.name)
+
+
+def main(action):
+    if action == "channel":
+        print(channel(os.environ["GITHUB_REF_NAME"]))
+    elif action == "test":
+        for tag, branch in [("v1.3.0", "main"), ("v1.3.0-beta.2", "develop"), ("v2.0.0-rc.1", "develop")]:
+            assert channel(tag) == branch
+        for bad in ["v1", "v1.0", "v01.0.0", "v1.0.0-beta", "v1.0.0-rc.0", "v1.0.0/extra"]:
+            assert not TAG.fullmatch(bad)
+    elif action == "stamp":
+        stamp()
+    elif action in ("linux", "windows"):
+        SOURCE.mkdir(parents=True, exist_ok=True)
+        if action == "windows":
+            windows()
+        else:
+            packages = json.loads(subprocess.check_output(
+                ["cargo", "metadata", "--locked", "--format-version=1", "--filter-platform",
+                 "x86_64-unknown-linux-gnu"], cwd="linux/renderer"))["packages"]
+            licenses(packages)
+        goroot = subprocess.check_output(["go", "env", "GOROOT"], text=True).strip()
+        finish(action, Path(goroot) / "LICENSE")
+    else:
+        raise ValueError(action)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

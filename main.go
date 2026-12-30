@@ -31,7 +31,19 @@ var web embed.FS
 
 const data = "StudioData/"
 const dbfile = data + "profiles.json"
-const driver = "trofeo_lcd.exe"
+
+var driver = "trofeo_lcd.exe"
+var driverHash = "8b9a3e93bd74926b9ff2e3f2ecb22e51be4930b39a295f4ff35414b8125cdf35"
+var offline, nativeDefaults bool
+var bridgeURL string
+var nativeSensors func() ([]byte, error)
+var preparePlatform = func(exe string) error { return os.Chdir(filepath.Dir(exe)) }
+var startPlatform = func(host string) error { return nil }
+var stopPlatform = func() {}
+var checkOutput = func() error { return nil }
+var fpsLaunch string
+var platformInfo = func() string { return "" }
+var rendererCheck = verifyDriver
 
 var db DB
 var mu sync.Mutex
@@ -177,17 +189,26 @@ func measure(p Profile) (values, string) {
 	}
 	v, e := read(p)
 	if e != nil {
+		if native(p) {
+			return v, "HWMON OFF"
+		}
 		return v, "LHM OFF"
+	}
+	return v, sensorStatus(p, v)
+}
+func sensorStatus(p Profile, v values) string {
+	if p.C["lhm"] != "true" {
+		return "AUS"
 	}
 	for _, k := range columns[:16] {
 		if p.Bindings[k] == "off" || (k == "DELTA" && (p.Bindings["HOT"] == "off" || p.Bindings["GPU"] == "off")) {
 			continue
 		}
 		if _, ok := v[k]; !ok {
-			return v, "TEILWEISE"
+			return "TEILWEISE"
 		}
 	}
-	return v, "OK"
+	return "OK"
 }
 func update() error {
 	if db.Active == nil {
@@ -247,13 +268,13 @@ func tick() {
 	}
 }
 func verifyDriver() error {
-	if digest(contents(driver)) != "8b9a3e93bd74926b9ff2e3f2ecb22e51be4930b39a295f4ff35414b8125cdf35" {
+	if digest(contents(driver)) != driverHash {
 		return fmt.Errorf("trofeo_lcd.exe fehlt oder andere Version (3.20.0 aus dem ZIP erforderlich)")
 	}
 	return nil
 }
 func preview(p Profile, mode string) ([]byte, error) {
-	if e := verifyDriver(); e != nil {
+	if e := rendererCheck(); e != nil {
 		return nil, e
 	}
 	d, e := os.MkdirTemp("", "Trofeo-")
@@ -323,8 +344,26 @@ func persist(p Profile, op string) error {
 		d.Profiles = slices.Delete(d.Profiles, i, i+1)
 		return save(d)
 	}
-	if e := validate(p); e != nil {
+	if p.C == nil {
+		return fmt.Errorf("Profilkonfiguration fehlt")
+	}
+	if op == "global" || op == "clearGlobal" {
+		if op == "global" {
+			p = d.promote(p)
+		} else {
+			d.Defaults = maps.Clone(d.Defaults)
+			delete(d.Defaults, p.C["lhm_url"])
+		}
+		op = "save"
+	}
+	effective := d.resolveSensors(p)
+	if e := validate(effective); e != nil {
 		return e
+	}
+	// A logger must keep its source enabled after the shared default is removed.
+	if p.Log && effective.C["lhm"] == "true" {
+		p.C = maps.Clone(p.C)
+		p.C["lhm"] = "true"
 	}
 	if i < 0 {
 		d.Profiles = append(d.Profiles, p)
@@ -334,7 +373,11 @@ func persist(p Profile, op string) error {
 	if op == "save" {
 		return save(d)
 	}
-	if runtime.GOOS == "windows" {
+	p = effective
+	if !offline {
+		if e := checkOutput(); e != nil {
+			return e
+		}
 		if _, e := preview(p, "idle"); e != nil {
 			return e
 		}
@@ -397,9 +440,13 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 	defer mu.Unlock()
 	p := q.P
 	switch op {
+	case "validate", "preview", "inspect", "scan", "live":
+		p = db.resolveSensors(p)
+	}
+	switch op {
 	case "state":
-		return map[string]any{"Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Factory": factory(), "Log": logfile}, nil
-	case "save", "apply", "delete":
+		return map[string]any{"FPSLaunch": fpsLaunch, "Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Factory": factory(), "Log": logfile}, nil
+	case "save", "apply", "delete", "global", "clearGlobal":
 		if q.Version != db.Version {
 			return nil, fmt.Errorf("In anderem Fenster geändert · neu laden")
 		}
@@ -416,7 +463,7 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		next = time.Time{}
 		logfile = ""
 		return nil, nil
-	case "scan":
+	case "scan", "inspect":
 		if e := validateEndpoint(p); e != nil {
 			return nil, e
 		}
@@ -424,7 +471,14 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		if e != nil {
 			return nil, e
 		}
-		_, list, err := extract(raw, p)
+		v, list, err := extract(raw, p)
+		if op == "inspect" {
+			var meta struct{ Info string }
+			if native(p) {
+				_ = json.Unmarshal(raw, &meta)
+			}
+			return map[string]any{"List": list, "Info": meta.Info, "V": v, "Status": sensorStatus(p, v), "Max": high, "Issue": issue, "Log": logfile}, err
+		}
 		return list, err
 	case "live":
 		if e := validateEndpoint(p); e != nil {
@@ -447,7 +501,7 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 	return nil, fmt.Errorf("Unbekannte Aktion")
 }
 func validateEndpoint(p Profile) error {
-	if !addrRE.MatchString(p.C["lhm_url"]) {
+	if !native(p) && !addrRE.MatchString(p.C["lhm_url"]) {
 		return fmt.Errorf("Nur lokaler LHM-Port")
 	}
 	return nil
@@ -460,6 +514,16 @@ func handler(host, prefix string) http.Handler {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("Cache-Control", "no-store")
+		if bridgeURL != "" && r.Method == "GET" && "http://"+r.Host+r.URL.Path == bridgeURL && r.Host == host && nativeSensors != nil {
+			b, e := nativeSensors()
+			if e != nil {
+				http.Error(w, "hwmon", 503)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.Write(b)
+			return
+		}
 		if r.Host != host || !strings.HasPrefix(r.URL.Path, prefix) {
 			http.NotFound(w, r)
 			return
@@ -510,7 +574,10 @@ func handler(host, prefix string) http.Handler {
 }
 func main() {
 	exe, _ := os.Executable()
-	os.Chdir(filepath.Dir(exe))
+	if e := preparePlatform(exe); e != nil {
+		alert(e.Error())
+		return
+	}
 	if !admin(exe) {
 		return
 	}
@@ -523,8 +590,8 @@ func main() {
 		return
 	}
 	defer lock()
-	if e := verifyDriver(); runtime.GOOS == "windows" && e != nil {
-		alert("TrofeoStudio.exe direkt neben trofeo_lcd.exe in deinen entpackten Trofeo-Ordner legen.\n" + e.Error())
+	if runtime.GOOS == "windows" && verifyDriver() != nil {
+		alert("TrofeoStudio.exe direkt neben trofeo_lcd.exe in deinen entpackten Trofeo-Ordner legen.\n" + verifyDriver().Error())
 		return
 	}
 	if e := load(); e != nil {
@@ -541,6 +608,11 @@ func main() {
 	u := "http://" + host + prefix
 	write(data+"session", u)
 	defer os.Remove(data + "session")
+	if e := startPlatform(host); e != nil {
+		alert(e.Error())
+		return
+	}
+	defer stopPlatform()
 	server := http.Server{Handler: handler(host, prefix), ReadHeaderTimeout: 5 * time.Second}
 	go server.Serve(l)
 	go tick()

@@ -17,7 +17,7 @@ def shot(name):
 
 
 with sync_playwright() as pw:
-    server = subprocess.Popen([exe], stdout=subprocess.PIPE, text=True)
+    server = subprocess.Popen([exe,"--offline","--no-browser","--data-dir",str(root)], stdout=subprocess.PIPE, text=True)
     try:
         url = server.stdout.readline().strip()
         b = pw.chromium.launch(
@@ -83,9 +83,9 @@ with sync_playwright() as pw:
         click("Sensoren")
         page.locator("#body select").first.select_option("true")
         page.route(
-            "**/api/scan",
+            "**/api/inspect",
             lambda route: route.fulfill(
-                json=[
+                json={"V": {"PUMP":1920},"Max":{},"Status":"TEILWEISE","List":[
                     {
                         "ID": "demo",
                         "Label": "Demo / Board / Pump",
@@ -93,25 +93,43 @@ with sync_playwright() as pw:
                         "Unit": "RPM",
                         "Value": 1920,
                     }
-                ]
+                ]}
             ),
         )
         page.get_by_text("Sensoren zuordnen · je Profil").click()
         click("Lokale Sensoren laden")
         page.wait_for_function(
-            "()=>document.querySelectorAll('#body details select').length===20"
+            "()=>document.querySelectorAll('#body details select').length===24"
         )
         field = (
             page.locator("#body details select")
             .filter(has=page.locator("option[value=demo]"))
             .nth(3)
         )
+        assert "1.920 RPM" in field.locator("option[value=demo]").inner_text()
         field.select_option("demo")
-        page.locator("#body details").first.evaluate(
+        page.locator("#body details").filter(has=page.locator("#map-PUMP")).first.evaluate(
             "n=>n.scrollIntoView({block:'center'})"
         )
         shot("sensors")
         assert page.evaluate("()=>p.Bindings.PUMP==='demo'")
+        click("Als globalen Standard speichern")
+        page.wait_for_function("()=>!pending && D.DB.Defaults?.[p.C.lhm_url]?.Bindings.PUMP==='demo'")
+        assert page.evaluate("()=>!p.Bindings.PUMP")
+        activation = page.locator("#body select").first
+        assert activation.input_value() == "global"
+        activation.select_option("false")
+        assert page.evaluate("()=>p.LocalActivation && p.C.lhm==='false'")
+        page.get_by_text("Sensoren zuordnen · je Profil").click()
+        click("Lokale Sensoren laden")
+        pump = f("#map-PUMP")
+        pump.wait_for()
+        assert "Global" in pump.locator("option:checked").inner_text()
+        pump.select_option("off")
+        assert page.evaluate("()=>p.Bindings.PUMP==='off'")
+        click("Profil auf Standard zurücksetzen")
+        assert activation.input_value() == "global"
+        assert page.evaluate("()=>!p.Bindings.PUMP && D.DB.Defaults[p.C.lhm_url].Bindings.PUMP==='demo'")
         page.locator("#work").evaluate("n=>n.scrollTop=0")
         click("Parameter")
         page.get_by_placeholder("Parameter oder Beschreibung suchen …").fill("spectrum")
@@ -187,11 +205,11 @@ with sync_playwright() as pw:
         f("#orientation").select_option("portrait")
         assert page.evaluate("p.Layout") == portrait
         f("#orientation").select_option("landscape")
-        click("Auf LCD anwenden ↗")
+        click("Offline übernehmen")
         page.wait_for_function("()=>!pending")
         assert "Testprofil" in f("#active").inner_text()
         f("#list button").nth(8).click()
-        click("Auf LCD anwenden ↗")
+        click("Offline übernehmen")
         page.wait_for_function("()=>!pending")
         click("Prüfung")
         click("Alle prüfen")

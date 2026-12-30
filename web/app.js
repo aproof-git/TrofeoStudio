@@ -103,8 +103,14 @@ async function init(id, t = 0) {
 }
 function render() {
   let act = D.DB.Active
+  if (D.Platform === 'linux') {
+    $('#active').title = D.PlatformInfo
+    $('#apply').textContent = D.Offline ? 'Offline übernehmen' : 'Auf LCD anwenden ↗'
+    labels.lhm = 'Sensoren aktiv'
+    labels.lhm_url = 'Quelle · hwmon oder lokale LHM-Adresse'
+  }
   $('#active').textContent =
-    (D.Driver ? 'Treiber läuft' : 'Treiber inaktiv') +
+    (D.Platform === 'linux' ? 'Linux · ' : '') + (D.Offline ? 'Offline' : D.Driver ? 'Treiber läuft' : 'Treiber inaktiv') +
     '   /   ' +
     (act
       ? act.Name + (act.C.orientation === 'landscape' ? ' · Querformat' : ' · Hochformat') + (act.Log ? ' · CSV an' : '')
@@ -219,8 +225,10 @@ async function commit(k) {
     await api(k, { P: p, Version: D.DB.Version })
     await init(k === 'delete' ? '' : p.ID, tab)
     msg(
-      k === 'apply'
+      k === 'apply' && D.Offline ? 'Offline gespeichert · keine USB-Ausgabe' : k === 'apply'
         ? 'Profil angewendet · Startparameter ggf. nach Treiberneustart aktiv.'
+        : k === 'global' ? 'Globaler Standard und Entwurf gespeichert.'
+        : k === 'clearGlobal' ? 'Globaler Standard entfernt.'
         : k === 'save'
           ? 'Entwurf gespeichert.'
           : 'Profil gelöscht.',
@@ -237,7 +245,7 @@ $('#quit').onclick = async () => {
   if (
     discard() &&
     confirm(
-      'Studio beenden? CSV und Live-Platzhalter stoppen. Trofeo läuft weiter.',
+      D.Platform === 'linux' ? 'Studio und den von Studio gestarteten LCD-Treiber beenden?' : 'Studio beenden? CSV und Live-Platzhalter stoppen. Trofeo läuft weiter.',
     )
   ) {
     await api('quit')
@@ -315,6 +323,16 @@ const labels = {
   perf_log: 'Performance-Log',
 }
 function cfg(a, k, raw = false) {
+  if (k === 'lhm' && (D.DB.Defaults?.[p.C.lhm_url] || p.LocalActivation)) {
+    const shared = !!D.DB.Defaults?.[p.C.lhm_url]
+    const n = field(a, raw ? k : labels.lhm, shared && !p.LocalActivation ? 'global' : p.C.lhm || 'false', x => {
+      p.LocalActivation = x !== 'global'
+      if (p.LocalActivation) p.C.lhm = x
+      mark()
+    }, shared ? ['global','true','false'] : ['true','false'])
+    for (const option of n.options) option.text = {global:'Global · Ein',true:'Ein · nur dieses Profil',false:'Aus · nur dieses Profil'}[option.value]
+    return n
+  }
   let f = S.fields[k] || {},
     v = p.C[k] ?? '',
     choices = f.c || []
@@ -483,57 +501,177 @@ function media() {
   list()
 }
 function sensors() {
-  let d = card('Libre Hardware Monitor')
-  let g = group(d, 'lhm lhm_url lhm_interval lhm_cpu_fan lhm_case_fan lhm_pump')
+  const linux = D.Platform === 'linux'
+  let d = card(linux ? 'Linux-Sensoren' : 'LibreHardwareMonitor')
+  if (linux) {
+    note(d, 'hwmon liest Linux-Sensoren und bei installiertem NVIDIA-Treiber zusätzlich NVML oder nvidia-smi. Für eine lokale LHM-Quelle die HTTP-Adresse eintragen.')
+    const game = fold(d, 'Spiele-FPS unter Linux · MangoHud')
+    note(game, 'FPS-Monitor im Profil einschalten und Studio vor dem Spiel starten. Die Spiel-FPS kommen aus MangoHud. Ohne aktuelle Quelle zeigt das LCD einen Strich. Die Live-View im Editor verwendet Beispielwerte.')
+    if (D.FPSLaunch) {
+      note(game, 'Steam · Eigenschaften → Startoptionen. MangoHud muss installiert sein. Diese Option schreibt alle 500 ms lokale CSV-Messwerte in den Sitzungsordner. Vorhandene Startoptionen beim Einrichten berücksichtigen.')
+      const line = el('input', game)
+      line.readOnly = true
+      line.value = D.FPSLaunch
+      line.setAttribute('aria-label', 'Steam-Startoption für MangoHud')
+      line.onclick = () => line.select()
+      btn(game, 'Startoption kopieren', async () => {
+        line.select()
+        try {
+          await navigator.clipboard.writeText(line.value)
+          msg('Startoption kopiert')
+        } catch { msg('Markierten Text mit Strg+C kopieren') }
+      })
+    } else note(game, 'Für externe FPS-Quellen siehe Linux.md. Eine gesetzte Variable TROFEO_FPS_FILE hat Vorrang.')
+    btn(d, 'Linux-Sensoren verwenden', () => {
+      p.C.lhm = 'true'
+      p.C.lhm_url = 'hwmon'
+      p.LocalActivation = false
+      mark()
+      view()
+    })
+  }
+  const defaults = () => D.DB.Defaults?.[p.C.lhm_url]
+  let g = group(d, 'lhm')
+  const endpoint = cfg(g,'lhm_url')
+  endpoint.addEventListener('change', () => { view() })
+  cfg(g,'lhm_interval')
+  const fans = {RAD:'lhm_cpu_fan', REAR:'lhm_case_fan', PUMP:'lhm_pump'}
+  for (const [k,name] of Object.entries(fans)) {
+    const input=cfg(g,name)
+    if (defaults()?.Pins[k]) input.placeholder='Global · '+defaults().Pins[k]
+  }
   field(g, 'Oberer Lüfter · Name', p.Top, (x) => {
     p.Top = x
     mark()
+  }, [], 'text', defaults()?.Pins.TOP ? 'Global · '+defaults().Pins.TOP : '')
+  note(d, defaults() ? 'Globaler Standard aktiv · '+p.C.lhm_url : 'Noch kein globaler Standard für diese Quelle.')
+  const bar=row(d)
+  btn(bar,'Als globalen Standard speichern',()=>{
+    if (confirm('Entwurf speichern und Sensoren für alle Profile dieser Quelle einschalten? Zuordnungen und Lüfternamen werden zum Standard. Eigene Zuordnungen anderer Profile bleiben erhalten.')) commit('global')
   })
+  if (defaults()) {
+    btn(bar,'Profil auf Standard zurücksetzen',()=>{
+      if (!confirm('Aktivierung, Zuordnungen und Lüfternamen dieses Entwurfs auf den globalen Standard zurücksetzen?')) return
+      p.Bindings={}
+      p.LocalActivation=false
+      for(const field of Object.values(fans)) delete p.C[field]
+      p.Top=''
+      mark()
+      view()
+    })
+    btn(bar,'Globalen Standard entfernen',()=>{
+      if(confirm('Entwurf speichern und den globalen Standard für diese Quelle entfernen? Profile ohne eigene Zuordnung verwenden wieder die Automatik.')) commit('clearGlobal')
+    })
+  }
+  note(d,'Eigene Zuweisungen haben Vorrang. „Global · Ein“ aktiviert die Sensoren automatisch. „Aus · nur dieses Profil“ setzt eine Ausnahme. Änderungen erreichen das LCD erst über „Auf LCD anwenden“.')
   note(
     d,
-    'LHM als Administrator starten und Remote Web Server lokal aktivieren. Zuordnung im BIOS prüfen. Namen exakt eingeben, z. B. Fan #1. Die Zuordnung unten gilt für Studio und CSV. Für die Treiber-Kacheln gelten die Namen oben.',
+    linux ? 'Für Thermal den exakten Lüfternamen eintragen. Für Horizon Pro und CSV die Messpunkte unten auswählen. Kanalnummern vor der Zuordnung am Mainboard prüfen.' : 'LHM als Administrator starten und Remote Web Server lokal aktivieren. Zuordnung im BIOS prüfen. Namen exakt eingeben, z. B. Fan #1. Die Zuordnung unten gilt für Studio und CSV. Für die Treiber-Kacheln gelten die Namen oben.',
   )
   let mapping = fold(d, 'Sensoren zuordnen · je Profil')
   note(
     mapping,
-    'Messpunkte aus LibreHardwareMonitor auswählen. Die automatische Zuordnung verwendet die eingetragenen Namen und bekannte Sensorbezeichnungen. Ohne eindeutigen Treffer bleibt der Wert leer.',
+    'Messpunkte der ausgewählten Quelle zuordnen. Die automatische Zuordnung verwendet die eingetragenen Namen und bekannte Sensorbezeichnungen. Ohne eindeutigen Treffer bleibt der Wert leer.',
   )
-  let fields = el('div', mapping)
-  btn(mapping, 'Lokale Sensoren laden', async () => {
-    let list = await api('scan', { P: p })
-    if (!list.length) return msg('Keine passenden Sensoren gefunden.', true)
-    fields.replaceChildren()
+  const controls = row(mapping), fields = el('div', mapping, null, 'sensorMap')
+  const summary = el('p', mapping, '', 'mapInfo')
+  const unitOf = k => ['RAD','REAR','TOP','PUMP','GPU1','GPU2'].includes(k) ? 'RPM'
+    : k.startsWith('VRAM_') ? 'MiB' : k.endsWith('_W') ? 'W'
+    : k.endsWith('LOAD') ? '%' : k.endsWith('MHZ') ? 'MHz' : k === 'DELTA' ? 'K' : '°C'
+  const short = i => {
+    const path = i.Label.split(' / '), chip = path.find(x => x.includes(' · '))
+    if (!chip) return [path.length > 2 ? path.at(-3) : '', i.Name].filter(Boolean).join(' · ')
+    const [kind, bus, model] = chip.split(' · ')
+    const device = model || ({k10temp:'AMD',coretemp:'Intel',spd5118:'DDR5 '+bus})[kind] || kind
+    return device + ' · ' + (i.Name === 'Core (Tctl/Tdie)' ? 'Tctl/Tdie' : i.Name)
+  }
+  let loaded = false, snapshot, generation = 0
+  const rows = new Map()
+  function refresh(x) {
+    snapshot = x
+    const list = x.List || [], used = new Map()
     p.Bindings ??= {}
-    let g = grid(fields)
-    for (let k of D.Columns) {
+    for (const k of D.Columns) {
       if (k === 'DELTA') continue
-      let unit = ['RAD', 'REAR', 'TOP', 'PUMP', 'GPU1', 'GPU2'].includes(k)
-        ? 'RPM'
-        : k.endsWith('_W')
-          ? 'W'
-          : k.endsWith('LOAD')
-            ? '%'
-            : k.endsWith('MHZ')
-              ? 'MHz'
-              : '°C'
-      let f = el('div', g, null, 'cell')
-      el('label', f, k + ' · ' + unit)
-      let n = el('select', f)
-      n.add(new Option('Automatisch', ''))
-      n.add(new Option('Nicht verbaut', 'off'))
-      for (let item of list.filter((i) => i.Unit === unit))
-        n.add(new Option(item.Label + ' · ' + item.Value + ' ' + unit, item.ID))
-      let bind = p.Bindings[k] || ''
-      if (!Array.from(n.options).some((o) => o.value === bind))
-        n.add(new Option('Nicht erreichbar · ' + bind, bind))
-      n.value = bind
-      n.title = n.selectedOptions[0].text
-      n.onchange = () => {
-        p.Bindings[k] = n.value
-        n.title = n.selectedOptions[0].text
-        mark()
+      const unit = unitOf(k)
+      if (!rows.has(k)) {
+        const box = el('div',fields,null,'mapBox')
+        const label = el('label',box,k)
+        const value = el('b',box)
+        const select = el('select',box)
+        select.id = 'map-'+k
+        label.htmlFor = select.id
+        const status = el('small',box)
+        rows.set(k,{box,select,value,status})
+        select.onchange = () => {
+          p.Bindings[k] = select.value
+          mark()
+          reload()
+        }
+      }
+      const {select,value,status,box} = rows.get(k)
+      const bind = p.Bindings[k] || ''
+      const options = list.filter(i => i.Unit === unit)
+      const ownName = k==='TOP' ? p.Top : fans[k] && p.C[fans[k]]
+      const inherited = !ownName && defaults()?.Bindings[k]
+      const effective = bind || inherited
+      const item = options.find(i => effective && effective!=='@auto' ? i.ID===effective : i.Matched?.includes(k))
+      const names = options.map(short)
+      const signature = JSON.stringify([bind,inherited,ownName,options.map(i=>[i.ID,i.Label])])
+      if (signature !== select.dataset.signature) {
+        select.dataset.signature = signature
+        const caption = defaults() && !ownName ? 'Global · '+(inherited==='off'?'Nicht verbaut':inherited?'Zuordnung':defaults().Pins[k]||'Automatisch') : 'Automatisch'
+        select.replaceChildren(new Option(caption,''),new Option('Nicht verbaut','off'))
+        options.forEach((i,j)=>{
+          const o = new Option(names.indexOf(names[j]) === names.lastIndexOf(names[j]) ? names[j] : i.Label,i.ID)
+          o.title = i.Label+' · '+i.ID
+          select.add(o)
+        })
+        if (defaults() || bind==='@auto') select.add(new Option('Automatisch im Profil','@auto'))
+        if (bind && bind !== 'off' && bind!=='@auto' && !item) select.add(new Option('Nicht erreichbar',bind))
+        select.value = bind
+      }
+      // Keep selection and focus intact while refreshing the visible readings.
+      options.forEach((i,j) => {
+        const option = select.options[j+2]
+        const name = names.indexOf(names[j]) === names.lastIndexOf(names[j]) ? names[j] : i.Label
+        const caption = i.Value.toLocaleString('de-DE',{maximumFractionDigits:2})+' '+unit+' · '+name
+        if (option.text !== caption) option.text = caption
+        option.title = caption+' · '+i.Label+' · '+i.ID
+      })
+      select.title = item ? item.Label+' · '+item.ID : bind || 'Automatisch'
+      const v = item?.Value
+      value.textContent = v == null ? '—' : v.toLocaleString('de-DE',{maximumFractionDigits:1})+' '+unit
+      value.className = v == null ? '' : p.Warn[k]>0 && v>=p.Warn[k] ? 'warn' : 'ok'
+      status.textContent = (bind || ownName ? 'Profil · ' : defaults() ? 'Global · ' : '') +
+        (effective === 'off' ? 'Deaktiviert' : item ? short(item) : effective && effective!=='@auto' ? 'Quelle fehlt' : 'Kein eindeutiger Wert')
+      box.classList.remove('duplicate')
+      if (item) {
+        if (!used.has(item.ID)) used.set(item.ID,[])
+        used.get(item.ID).push(k)
       }
     }
+    for (const keys of used.values()) if (keys.length>1) for (const k of keys) {
+      const r=rows.get(k)
+      r.box.classList.add('duplicate')
+      r.status.textContent = 'Auch für '+keys.filter(x=>x!==k).join(', ')
+    }
+    summary.textContent = [x.Info, list.length+' Messpunkte', x.Status==='AUS'?'Nur Vorschau · Sensoren im Profil deaktiviert':''].filter(Boolean).join(' · ')
+  }
+  function reload() {
+    loaded=true
+    clearTimeout(poll)
+    run()
+  }
+  btn(controls, 'Lokale Sensoren laden', reload)
+  btn(controls, 'Diagnose exportieren', () => {
+    if (!snapshot) return msg('Zuerst Sensoren laden.',true)
+    const data={platform:D.Platform,info:snapshot.Info,sensors:snapshot.List.map(({Name,Unit,Value,Matched})=>({Name,Unit,Value,Matched}))}
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+    a.download='Trofeo-Sensoren.json'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   })
   let title = el('h3', d, 'Verbindung wird geprüft …'),
     table = el('div', d),
@@ -544,9 +682,11 @@ function sensors() {
   })
   let id = seq
   async function run() {
+    const token = ++generation
     try {
-      let x = await api('live', { P: p })
-      if (id !== seq) return
+      let x = await api(loaded ? 'inspect' : 'live', { P: p })
+      if (id !== seq || token !== generation) return
+      if (loaded) refresh(x)
       live = x.V
       title.textContent = 'Sensoren ' + x.Status
       title.className = x.Status === 'OK' ? 'ok' : 'warn'
@@ -554,17 +694,7 @@ function sensors() {
       D.Columns.forEach((k) => {
         let r = el('div', table, null, 'sensor'),
           v = x.V[k],
-          unit = ['RAD', 'REAR', 'TOP', 'PUMP', 'GPU1', 'GPU2'].includes(k)
-            ? ' RPM'
-            : k.endsWith('_W')
-              ? ' W'
-              : k.endsWith('LOAD')
-                ? ' %'
-                : k.endsWith('MHZ')
-                  ? ' MHz'
-                  : k === 'DELTA'
-                    ? ' K'
-                    : ' °C'
+          unit = ' '+unitOf(k)
         el(
           'span',
           r,
@@ -579,18 +709,21 @@ function sensors() {
         el(
           'b',
           r,
-          (v ?? '--') + unit,
+          (v == null ? '--' : v.toLocaleString('de-DE',{maximumFractionDigits:2})) + unit,
           v >= p.Warn[k] && p.Warn[k] > 0 ? 'warn' : '',
         )
-        if (p.ID === D.DB.Active?.ID) el('span', r, 'Max ' + (x.Max[k] ?? '–'))
+        if (p.ID === D.DB.Active?.ID) el('span', r, 'Max ' + (x.Max[k]?.toLocaleString('de-DE',{maximumFractionDigits:2}) ?? '–'))
       })
       info.textContent =
         x.Issue || x.Log || 'Maxima laufen bei aktivem CSV oder Live-Layout.'
       paint()
     } catch (e) {
+      if (id !== seq || token !== generation) return
+      if (loaded) {refresh({List:[],Info:'Quelle nicht erreichbar'});snapshot=null}
+      table.replaceChildren()
       title.textContent = e.message
     }
-    if (id === seq)
+    if (id === seq && token === generation)
       poll = setTimeout(run, Math.max(1, +p.C.lhm_interval || 2) * 1000)
   }
   run()
@@ -644,7 +777,7 @@ function params() {
   text.rows = 16
   b.ontoggle = () => {
     if (b.open && !rawBad)
-      text.value = Object.entries(p.C)
+      text.value = Object.entries(D.DB.Defaults?.[p.C.lhm_url] && !p.LocalActivation ? {...p.C,lhm:"true"} : p.C)
         .map(([k, v]) => k + ' = ' + v)
         .join('\n')
   }
@@ -666,6 +799,11 @@ function params() {
         if (['landscape','portrait'].includes(c.orientation)) return switchOrientation(c.orientation)
         rawBad = true
       } else {
+        const inherited = D.DB.Defaults?.[p.C.lhm_url] && !p.LocalActivation
+        if (inherited && c.lhm === 'true') {
+          if (p.C.lhm == null) delete c.lhm
+          else c.lhm = p.C.lhm
+        } else if (inherited && c.lhm === 'false') p.LocalActivation = true
         p.C = c
         list()
       }
@@ -680,7 +818,7 @@ function checks() {
   let d = card('Profilprüfung')
   note(
     d,
-    'Prüft den aktuellen Entwurf oder beide Ausrichtungen aller gespeicherten Profile. Der Rendertest ruft trofeo_lcd.exe für jedes Profil ohne LCD-Zugriff auf.',
+    'Prüft den aktuellen Entwurf oder beide Ausrichtungen aller gespeicherten Profile. Der Rendertest ruft den Renderer für jedes Profil ohne LCD-Zugriff auf.',
   )
   let r = row(d),
     out = el('pre', d)
@@ -700,9 +838,10 @@ function checks() {
   btn(r, 'Alle prüfen', () => check(both(), false))
   btn(r, 'Alle rendern', () => check(both(), true))
   d = card('Anmeldung & Betrieb')
+  if (D.PlatformInfo) note(d, D.PlatformInfo)
   note(
     d,
-    'Den Treiber-Autostart separat einrichten. Für dynamische Sensoren und CSV kann die zusätzliche Studio-Aufgabe das Studio ohne Browser starten. Die EXE muss am selben Ort bleiben.',
+    D.Platform === 'linux' ? 'XDG-Autostart öffnet Studio bei der Desktop-Anmeldung ohne Browser und startet den Treiber bei aktivem Profil und verbundenem Display. Programme am selben Ort belassen.' : 'Den Treiber-Autostart separat einrichten. Für dynamische Sensoren und CSV kann die zusätzliche Studio-Aufgabe das Studio ohne Browser starten. Die EXE muss am selben Ort bleiben.',
   )
   r = row(d)
   for (let mode of ['on', 'off'])
@@ -725,6 +864,6 @@ function checks() {
     )
   note(
     d,
-    'Fenster schließen lässt Studio weiterlaufen. Erneuter EXE-Start öffnet die Oberfläche. „Studio beenden“ stoppt den Hintergrunddienst.',
+    D.Platform === 'linux' ? 'Das Schließen des Tabs lässt Studio weiterlaufen. Ein erneuter Start öffnet die Oberfläche. Studio beenden stoppt auch den eigenen Treiber.' : 'Fenster schließen lässt Studio weiterlaufen. Erneuter EXE-Start öffnet die Oberfläche. „Studio beenden“ stoppt den Hintergrunddienst.',
   )
 }

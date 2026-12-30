@@ -1,3 +1,26 @@
+# Trofeo Studio 1.3.0
+
+- Windows x64 und Linux x86_64 erhalten gemeinsame Profile, Sensorverwaltung und automatisierte Release-Pakete.
+- Linux unterstützt den nativen USB-Renderer, hwmon, NVIDIA über NVML, optionale CPU-Paketleistung über RAPL und Spiel-FPS über MangoHud.
+- Ein globaler Standard aktiviert die Sensoren und übernimmt Zuordnungen sowie Lüfternamen für alle Profile derselben Quelle. Eigene Zuordnungen und lokale Ausnahmen bleiben möglich.
+- Die Sensorauswahl zeigt aktuelle Werte und Mehrfachbelegungen. Die Übersicht rundet Messwerte und Maxima auf höchstens zwei Nachkommastellen.
+- Beim Update den Datenordner sichern. Vorhandene Zuordnungen bleiben erhalten. Für die LCD-Ausgabe das gewünschte Profil erneut anwenden.
+
+Bekannte Einschränkungen betreffen Hintergrundeffekte in der Live-Vorschau und die Kombination aus Hintergrundbild und Effekt. Je nach Sensorbezeichnung ist eine manuelle Zuordnung erforderlich.
+
+# Trofeo Studio 1.3.0-beta.2
+
+- Gemeinsame Sensorzuordnung mit Live-Werten, technischen Details, Mehrfachbelegung und JSON-Diagnose.
+- Linux mit optionaler NVML-Abfrage für zwei Lüfterkanäle, CPU-Last und Package-Leistung. Der optionale Watt-Dienst ist in docs/Linux.md beschrieben.
+- Neue CSV- und Layoutfelder VRAM_USED, VRAM_TOTAL, BOARD und CHIPSET. Manuelle Zuordnungen bleiben erhalten.
+
+# Trofeo Studio 1.3.0-beta.1
+
+- Linux x86_64 mit nativem Renderer, USB-Berechtigungen über udev und Autostart über XDG.
+- Eigene Datenablage pro Benutzer und Linux-Sensorquellen über hwmon und optional nvidia-smi.
+- Optionale FPS-Datei für Linux und Vorschautest für beide Ausrichtungen aller zehn Profile.
+- Die Windows-Version 1.2.0 bleibt unverändert.
+
 # Trofeo Studio 1.2.0
 
 ## Querformat für das Trofeo Vision 9.16

@@ -16,6 +16,9 @@ import (
 )
 
 func fixture(t *testing.T) {
+	oldOffline := offline
+	offline = true
+	t.Cleanup(func() { offline = oldOffline })
 	t.Chdir(t.TempDir())
 	db = DB{}
 	reset()

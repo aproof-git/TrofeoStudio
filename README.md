@@ -1,12 +1,21 @@
 # Trofeo Studio
 
-**Dashboard-Editor für das Thermalright Trofeo Vision 9.16**
+[![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
+[![CI](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml)
+[![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue)](LICENSE)
+![Plattformen](https://img.shields.io/badge/Windows_x64_%C2%B7_Linux_x86__64-1.3.0-16766b)
 
-Version 1.2.0 · Windows x64 · Deutsch · [GPL-3.0-or-later](LICENSE)
+**Gestalte dein Dashboard für das Thermalright Trofeo Vision 9.16 im lokalen Browser.** Platziere Temperaturen, Drehzahlen und Spiel-FPS im Hoch- oder Querformat. Speichere eigene Profile und übertrage das gewünschte Layout per USB auf das Display.
 
-Das **Thermalright Trofeo Vision 9.16** ist ein 9,16-Zoll-LCD, das per USB mit dem PC verbunden wird. Im PC-Gehäuse montiert, zeigt es beispielsweise die Bildrate eines Spiels, die Temperaturen von CPU und GPU oder die Drehzahl einer Kühlmittelpumpe an. So bleiben die Messwerte auch bei Vollbildanwendungen sichtbar.
+### Downloads für 1.3.0
 
-Mit **Trofeo Studio** lassen sich diese Anzeigen im lokalen Webbrowser gestalten, als Profile speichern und auf das LCD übertragen. Ein Profil kombiniert Layout, Datenquellen und Hintergrund. Für Benchmarks kann Studio zusätzlich Spitzenwerte erfassen und Messreihen als CSV aufzeichnen.
+| System | Paket | Einstieg |
+|---|---|---|
+| Windows x64 | [ZIP herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/TrofeoStudio-1.3.0-Windows-x64.zip) | [Windows-Schnellstart](#schnellstart) |
+| Linux x86_64 | [TAR.GZ herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/TrofeoStudio-1.3.0-Linux-x86_64.tar.gz) | [Installation und USB-Zugriff](docs/Linux.md) |
+
+Die Paketlinks und [SHA-256-Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/SHA256SUMS.txt) sind ab Veröffentlichung verfügbar. [Alle Releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Änderungen](CHANGELOG.md) · [Sensoren einrichten](docs/SENSORS.md) · [Roadmap](docs/ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [Builds und Releases](docs/RELEASE.md)
 
 ![Trofeo Studio mit der Profilauswahl links, den Einstellungen in der Mitte und der Hochformatvorschau von Horizon Pro rechts](docs/screenshots/overview.png)
 
@@ -16,9 +25,13 @@ Mit **Trofeo Studio** lassen sich diese Anzeigen im lokalen Webbrowser gestalten
 
 ## Schnellstart
 
+**Linux x86_64 · 1.3.0** — Die [Linux-Anleitung](docs/Linux.md) beschreibt Installation, USB-Berechtigungen, Sensorzuordnung und Eigenbau. Studio startet über `./trofeo-studio` im Benutzerkonto. Der native Renderer benötigt glibc ab 2.39, libudev und libpulse.
+
+**Windows x64 · 1.3.0** — Die folgenden Installationsschritte, Dateipfade, Hinweise zu LibreHardwareMonitor und zur Aufgabenplanung beziehen sich auf die Windows-Version. Der Editor und die Layouts stehen auf beiden Plattformen zur Verfügung.
+
 Für den ersten Funktionstest reichen das Windows-Paket und ein aktueller Browser. Die PNG-Vorschau funktioniert auch ohne angeschlossenes Display. Zusätzliche Sensoren und eigene Hintergrunddateien lassen sich später einrichten.
 
-1. Im Bereich **Releases** das Windows-Paket `TrofeoStudio-1.2.0-Windows-x64.zip` herunterladen. Die von GitHub erzeugten Archive **Source code** sind für den [Eigenbau](#entwicklung) vorgesehen.
+1. Im Bereich **Releases** das Windows-Paket `TrofeoStudio-1.3.0-Windows-x64.zip` herunterladen. Die von GitHub erzeugten Archive **Source code** sind für den [Eigenbau](#entwicklung) vorgesehen.
 2. Das vollständige Archiv in einen neuen, beschreibbaren Ordner entpacken. `TrofeoStudio.exe` und `trofeo_lcd.exe` müssen im selben Verzeichnis liegen.
 3. `TrofeoStudio.exe` starten. Die Anwendung fordert Administratorrechte an und öffnet die Oberfläche im Standardbrowser des PCs.
 4. **01 Duel** auswählen und **Trofeo-PNG** anklicken. Die gerenderte Vorschau sollte unter anderem das FPS-Feld und die beiden Temperaturanzeigen enthalten.
@@ -33,15 +46,28 @@ Für den ersten Funktionstest reichen das Windows-Paket und ein aktueller Browse
 
 ## Kompatibilität
 
-| Merkmal | Stand der Version 1.2.0 |
+| Merkmal | Stand der Version 1.3.0 |
 |---|---|
-| Zielplattform | Windows 11 x64 mit lokalem Webbrowser |
+| Zielplattform | Windows 11 x64 oder Linux x86_64 mit lokalem Webbrowser |
 | Zielgerät | Thermalright Trofeo Vision 9.16, USB-ID `0416:5408` |
 | Auflösung | 1920 × 462 Pixel im Querformat, 462 × 1920 Pixel im Hochformat |
 | Mitgelieferte Profile | 10 Profile mit je einem Layout für Hoch- und Querformat |
 | Treiber | [haven80/trofeo-lcd-rs](https://github.com/haven80/trofeo-lcd-rs), mitgelieferter Build 3.20.0 |
 
 Der Treiber unterstützt auch die Modelle Trofeo Vision 11.3 und 6.86. Ihre Auflösungen und Seitenverhältnisse unterscheiden sich vom 9.16. Die mitgelieferten Layouts und die Entwurfsvorschau sind auf das 9.16 abgestimmt. Bei anderen Panelgrößen können Anpassungen erforderlich sein.
+
+### Funktionen und Hardware
+
+| Funktion | Windows x64 | Linux x86_64 |
+|---|---|---|
+| Editor, zehn Profile, Hoch- und Querformat | Ja | Ja |
+| Sensorquelle für Studio | LibreHardwareMonitor (LHM) | hwmon oder lokales LHM |
+| NVIDIA GeForce RTX 4080 SUPER | LHM | NVML, eingeschränkter Ersatz über nvidia-smi |
+| CPU-Leistung im Ryzen-Testsystem | LHM, Messpunkt Package | RAPL, optionaler Watt-Dienst |
+| Spiel-FPS | Windows-Renderer mit ETW | MangoHud oder externe FPS-Datei |
+| Autostart | Aufgabenplanung | XDG |
+
+Die Praxistests erfolgten mit AMD Ryzen und NVIDIA GeForce. Verfügbare Messpunkte hängen von Hardware und Treiber ab. Angaben zu Intel-CPUs und AMD-GPUs stehen in der [Roadmap](docs/ROADMAP.md).
 
 ### Aufgaben der Komponenten
 
@@ -146,14 +172,14 @@ Bei zu dunklen Motiven zuerst `background_dim` reduzieren. Im Profil Thermal zus
 
 ## Sensoren
 
-**Thermal** und **Horizon Pro** verwenden unterschiedliche Datenwege. Für die Kacheln von Thermal wertet der Trofeo-Treiber die eingetragenen Lüfternamen aus. Für Horizon Pro und die Sensor-CSV liest Studio einzelne Messpunkte aus LibreHardwareMonitor. Bei Verwendung beider Profile lohnt es sich, die Zuordnung für beide Ansichten zu überprüfen.
+**Thermal** und **Horizon Pro** verwenden unterschiedliche Datenwege. Für die Kacheln von Thermal wertet der Trofeo-Treiber die eingetragenen Lüfternamen aus. Für Horizon Pro und die Sensor-CSV liest Studio die gewählte Quelle. [Anleitung mit Beispielen für Windows und Linux](docs/SENSORS.md). Bei Verwendung beider Profile lohnt es sich, die Zuordnung für beide Ansichten zu überprüfen.
 
 ### LibreHardwareMonitor verbinden
 
 1. LibreHardwareMonitor als Administrator starten und **Options → Remote Web Server → Run** aktivieren. Der Standardport ist `8085`.
-2. In Studio das gewünschte Profil auswählen und unter **Sensoren** die Option **LHM aktiv** auf `true` setzen.
+2. In Studio das gewünschte Profil auswählen und unter **Sensoren** **LHM aktiv** auf `true` setzen oder **Global · Ein** beibehalten.
 3. Als Adresse `http://127.0.0.1:8085` ohne den Zusatz `/data.json` eintragen. Das voreingestellte Messintervall beträgt zwei Sekunden.
-4. **Sensoren zuordnen · je Profil → Lokale Sensoren laden** öffnen. Dieser Befehl ruft die Messpunkte auch dann einmalig ab, wenn der laufende Abruf deaktiviert ist.
+4. **Sensoren zuordnen · je Profil → Lokale Sensoren laden** öffnen. Dieser Befehl lädt die Messpunkte für die Vorschau auch dann, wenn der laufende Abruf deaktiviert ist.
 
 Für den Betrieb auf demselben PC genügt der lokale Zugriff. Eine Portweiterleitung ist nicht erforderlich. Die lokale Adresse in Studio begrenzt nur das Ziel der Abfrage. Die Erreichbarkeit des LHM-Webservers im Netzwerk hängt von dessen Einstellungen und der Firewall ab.
 
@@ -170,9 +196,16 @@ Die Nummerierung von `Fan #1`, `Fan #2` und weiteren Sensoren hängt vom Mainboa
 
 Im Namensfeld den in LHM angezeigten Namen eintragen, beispielsweise `Fan #2`. Studio ergänzt die Anführungszeichen in der Treiberkonfiguration. Der Treiber kann Teilnamen auswerten und mehrere Gehäuselüfter mitteln. Für die Drehzahl eines einzelnen Lüfters empfiehlt sich die explizite Auswahl des Messpunkts in Studio.
 
+### Globale Zuordnung und Ausnahmen
+
+1. Im eingerichteten Profil unter **Sensoren** die Zuordnung prüfen und **Als globalen Standard speichern** wählen. Das speichert den Entwurf und übernimmt feste Messpunkte, deaktivierte Rollen und Lüfternamen für dieselbe Quelle. Automatische Rollen bleiben automatisch.
+2. Andere Profile erben die Zuordnung. Eigene Messpunkte und Lüfternamen behalten Vorrang. Ein globaler Standard aktiviert die Sensoren bei allen Profilen dieser Quelle, auch bei bereits gespeicherten Standards. „Aus · nur dieses Profil“ setzt eine Ausnahme, „Global · Ein“ hebt sie auf. Intervall, Warnwerte und CSV bleiben pro Profil. Für LHM und hwmon gelten getrennte Standards.
+3. Im Zielprofil bei Bedarf einzelne Rollen ändern. „Automatisch im Profil“ umgeht eine globale feste ID. Leere Namensfelder erben globale Lüfternamen. **Profil auf Standard zurücksetzen** entfernt lokale Zuordnungen und die Aktivierungsausnahme im Entwurf. Anschließend speichern.
+4. **Auf LCD anwenden** aktualisiert das aktive Profil. **Globalen Standard entfernen** speichert den Entwurf und entfernt die Vorgabe dieser Quelle. Lokale Ausnahmen bleiben bestehen.
+
 ### Messpunkte je Profil auswählen
 
-![Zuordnung von Messpunkten mit einer simulierten Pumpe aus LibreHardwareMonitor](docs/screenshots/sensors.png)
+![Zuordnung von Messpunkten mit einer simulierten Pumpe im Offline-Test](docs/screenshots/sensors.png)
 
 Die Auswahllisten filtern nach Einheit. Bei mehreren gleichnamigen Sensoren den vollständigen Gerätepfad prüfen. Für ein Laufwerk beispielsweise die aktuelle Temperatur auswählen. Ein ebenfalls in °C angegebener Warn- oder Grenzwert würde eine konstante Zahl liefern.
 
@@ -280,6 +313,11 @@ Das Schließen des Browsers lässt Studio weiterlaufen. Ein erneuter Start der E
 
 ## Fehlersuche
 
+**Warum fehlt ein Hintergrundeffekt?** In 1.3.0 kann die Live-Vorschau Effekte auslassen. Auch ein Hintergrundbild kann den Effekt verdecken. Zum Eingrenzen das Bild im Entwurf entfernen und den Effekt auf dem LCD testen.
+
+**Warum erscheinen Striche statt Messwerten?** Quelle und Aktivierung prüfen. Unter **Sensoren zuordnen** die lokalen Sensoren laden und den Gerätepfad kontrollieren. Weitere Hinweise zu [FPS, Drehzahl und Leistung](docs/SENSORS.md).
+
+
 ![Profilprüfung mit Ergebnissen für die zehn Vorlagen und Optionen zum Autostart](docs/screenshots/checks.png)
 
 **Prüfung → Alle prüfen** kontrolliert beide Ausrichtungen der gespeicherten Profile. **Alle rendern** erzeugt für jede Variante ein PNG mit dem Windows-Renderer und prüft beim 9.16 die Bildabmessungen. Beide Prüfungen sind ohne USB-Verbindung möglich.
@@ -347,7 +385,7 @@ go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o .\dist\Trof
 
 Anschließend `trofeo_lcd.exe` aus dem Windows-Release nach `dist` kopieren. Das Quellarchiv enthält keine vorkompilierten Programme.
 
-Die Windows-Ausgabe prüft den SHA-256-Wert des Renderers. Auch bei gleicher Versionsnummer können andere Builds einen abweichenden Hash haben. Der für Version 1.2.0 hinterlegte Wert für **`trofeo_lcd.exe`** lautet
+Die Windows-Ausgabe prüft den SHA-256-Wert des Renderers. Auch bei gleicher Versionsnummer können andere Builds einen abweichenden Hash haben. Der für Version 1.3.0 hinterlegte Wert für **`trofeo_lcd.exe`** lautet
 
 ```text
 8b9a3e93bd74926b9ff2e3f2ecb22e51be4930b39a295f4ff35414b8125cdf35
@@ -363,7 +401,7 @@ Die Prüfsumme identifiziert den ausgewählten Build. Sie ersetzt keine Signatur
 
 ### Tests und Dokumentation
 
-Der [CI-Workflow](.github/workflows/ci.yml) prüft den Go-Code, die JavaScript-Syntax und den Windows-Build. Die Linux-Ausgabe dient als Testserver. Windows-Prozessstart, UAC, Aufgabenplanung und USB-Ausgabe erfordern separate Tests auf dem Zielsystem. Der aktuelle Prüfumfang ist im [Prüfprotokoll](docs/TESTING.md) dokumentiert.
+Der [CI-Workflow](.github/workflows/ci.yml) testet Go auf Windows und Linux, prüft JavaScript, Rust und den Windows-Cross-Build und stellt beide Pakete als Artefakte bereit. Der Linux-Job baut den nativen Renderer und prüft die PNG-Ausgabe aller zehn Profile im Hoch- und Querformat. Windows-Prozessstart, UAC, Aufgabenplanung und USB-Ausgabe erfordern separate Tests auf dem Zielsystem. Der aktuelle Prüfumfang ist im [Prüfprotokoll](docs/TESTING.md) dokumentiert.
 
 <details>
 <summary>Lokale Tests und Screenshots unter Linux reproduzieren</summary>
