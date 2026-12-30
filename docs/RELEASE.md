@@ -2,8 +2,6 @@
 
 # Builds und Releases ab 1.3
 
-**1.5.0** · Neue Texte, Anleitungen und Screenshots in beiden Sprachen prüfen. Vor der Veröffentlichung die [Abnahme](TESTING.md) auf Windows und Linux durchführen. Downloadlinks auf veröffentlichte Pakete beschränken.
-
 ## Testpakete
 
 Öffne unter Actions den Lauf „Studio checks“ und lade nach erfolgreicher Prüfung die Artefakte `studio-windows` und `studio-linux` herunter. Entpacke zuerst das GitHub-Archiv und dann das enthaltene ZIP bzw. TAR.GZ. Die Aufbewahrungsfrist beträgt 14 Tage. Die Oberfläche zeigt bei Testbuilds `dev-<Commit>`.
@@ -53,3 +51,7 @@ Die Werte müssen mit den Einträgen für die jeweiligen Dateinamen übereinstim
 **Prüfung → Alle prüfen** validiert die gespeicherten Varianten. **Alle rendern** benötigt den Windows-Renderer und funktioniert ohne USB-Verbindung. Für die visuelle Kontrolle eines einzelnen Profils steht **Trofeo-PNG** bereit.
 
 [Änderungsprotokoll](../CHANGELOG.md) · [Prüfumfang](TESTING.md) · [Installation](../README.md#schnellstart)
+
+## Atlas · 1.6.0
+
+Die 20 PNG-Prüfungen betreffen klassische Vorlagen. Für Atlas müssen im Git-Stand unter `artwork/Atlas/<Name>/` jeweils `portrait.gif` und `landscape.gif` liegen. Der Paketbau kopiert die 26 Dateien nach `BG/Atlas`. Prüfe beide Archive mit den veröffentlichten SHA-256-Werten.

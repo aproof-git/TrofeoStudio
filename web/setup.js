@@ -9,7 +9,7 @@ function openSetup() {
   const box = $('#wizard')
   if (box.open) return
   const version = D.DB.Version
-  let lang = D.UILanguage, display = lang, direction = 'portrait', design = 'duel'
+  let lang = D.UILanguage, display = lang, direction = 'portrait', design = D.Factory[0].ID
   let source = D.Platform === 'linux' ? 'hwmon' : 'http://127.0.0.1:8085'
   let page = 0, busy = false, scan, imageURL, login = false, name = ''
   let bindings = {}

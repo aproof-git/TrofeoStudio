@@ -1,0 +1,13 @@
+rect x=0 y=0 w=38 h=100 color=#050B14 opacity=52
+text x=19 y=16 anchor=c size=4 w=89 font=smooth weight=medium color=#FFD48B text="MEADOW"
+text x=19 y=43 anchor=c size=11 w=34 font=smooth weight=medium color=#F2F7FF text="{time_short}"
+text x=19 y=66 anchor=c size=3 w=33 font=smooth weight=medium color=#BDD0E4 text="{date}"
+rect x=4 y=75 w=30 h=0.5 color=#FFD48B opacity=100
+text x=19 y=84 anchor=c size=4 w=32 font=smooth weight=medium color=#FFD48B text="CPU    {cpu_temp}    /    {cpu}"
+rect x=62 y=0 w=38 h=100 color=#050B14 opacity=52
+text x=81 y=16 anchor=c size=4 w=89 font=smooth weight=medium color=#C6E594 text="DAYLIGHT"
+text x=81 y=43 anchor=c size=11 w=34 font=smooth weight=medium color=#F2F7FF text="RAM  {ram}"
+text x=81 y=66 anchor=c size=3 w=33 font=smooth weight=medium color=#BDD0E4 text="{ram_used}"
+rect x=66 y=75 w=30 h=0.5 color=#C6E594 opacity=100
+text x=81 y=84 anchor=c size=4 w=32 font=smooth weight=medium color=#C6E594 text="GPU    {gpu_temp}    /    {gpu}"
+spectrum x=2 y=91 w=36 h=8 style=mirror bars=48 sym=true color=#FFD48B color2=#C6E594

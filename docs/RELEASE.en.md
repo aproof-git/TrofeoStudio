@@ -2,8 +2,6 @@
 
 # Builds and releases
 
-**1.5.0** · Check new text, instructions and screenshots in both languages. Complete [acceptance testing](TESTING.en.md) on Windows and Linux before release. Only link published downloads.
-
 ## Test builds
 
 Download studio-windows and studio-linux from Studio checks within 14 days. Extract the GitHub artifact, then the ZIP or TAR.GZ inside. The interface displays `dev-<commit>`. Pull requests, pushes to main and develop, and manual runs trigger checks. A newer commit can supersede an earlier PR run.
@@ -30,3 +28,7 @@ The package includes `SHA256SUMS.txt`, `source/`, `LICENSE` and `THIRD_PARTY.en.
 Compare hashes against the matching entries. Studio is unsigned. Checksums inside the archive help detect corruption but do not authenticate the publisher. Use **Checks → Check all** to validate saved orientations. **Render all** needs the renderer and works without USB. Inspect individual profiles with **Trofeo PNG**.
 
 [Installation](../README.en.md#quick-start) · [Changes](../CHANGELOG.en.md) · [Test scope](TESTING.en.md)
+
+## Atlas · 1.6.0
+
+The 20 PNG checks cover classic templates. Each tracked `artwork/Atlas/<Name>/` directory must contain `portrait.gif` and `landscape.gif`. Packaging copies the 26 files to `BG/Atlas`. Verify both archives against the published SHA-256 checksums.

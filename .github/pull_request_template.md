@@ -2,10 +2,8 @@
 
 ## Prüfung / Verification
 
-- [ ] Windows geprüft oder Grenzen benannt / Windows tested or limitations described
-- [ ] Linux geprüft oder Grenzen benannt / Linux tested or limitations described
-- [ ] Vorschau und USB getrennt bewertet / Preview and USB assessed separately where applicable
-- [ ] Deutsch und Englisch aktualisiert / German and English updated where applicable
-- [ ] Keine privaten Daten, Zugangsdaten oder Sitzungslinks / No private data, credentials or session URLs
+Beschreibe die Ergebnisse für Windows und Linux. Unterscheide Vorschau und USB-Ausgabe. Nenne Änderungen an beiden Sprachfassungen. Entferne persönliche Daten, Zugangsdaten und Sitzungslinks.
+
+Describe Windows and Linux results. Distinguish preview from USB output. Mention changes to both languages. Remove personal data, credentials and session URLs.
 
 ## Bekannte Einschränkungen / Known limitations

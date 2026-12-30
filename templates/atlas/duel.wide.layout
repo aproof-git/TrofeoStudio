@@ -1,0 +1,45 @@
+rect x=0 y=0 w=38 h=100 color=#050B14 opacity=52
+rect x=2 y=8 w=34 h=0.65 color=#FF4749 opacity=100
+rect x=27 y=6 w=0.375 h=1 color=#FF4749 opacity=100
+rect x=27.6923 y=6 w=0.375 h=1 color=#FF4749 opacity=100
+rect x=28.3846 y=6 w=0.375 h=1 color=#FF4749 opacity=100
+rect x=29.0769 y=6 w=0.375 h=1 color=#FF4749 opacity=100
+rect x=29.7692 y=6 w=0.375 h=1 color=#FF4749 opacity=36
+rect x=30.4615 y=6 w=0.375 h=1 color=#FF4749 opacity=36
+rect x=31.1538 y=6 w=0.375 h=1 color=#FF4749 opacity=36
+rect x=31.8462 y=6 w=0.375 h=1 color=#FF4749 opacity=36
+rect x=32.5385 y=6 w=0.375 h=1 color=#FF4749 opacity=36
+rect x=33.2308 y=6 w=0.375 h=1 color=#FF4749 opacity=36
+rect x=33.9231 y=6 w=0.375 h=1 color=#FF4749 opacity=36
+rect x=34.6154 y=6 w=0.375 h=1 color=#FF4749 opacity=36
+rect x=35.3077 y=6 w=0.375 h=1 color=#FF4749 opacity=36
+text x=2 y=18 anchor=l size=4 w=24 font=smooth weight=medium color=#FF4749 text="CPU   /   DUEL"
+text x=36 y=18 anchor=r size=4 w=10 font=smooth weight=medium color=#F2F7FF text="{cpu}"
+text x=2 y=44 anchor=l size=11 w=20 font=smooth weight=medium color=#F2F7FF text="{cpu_temp}"
+text x=36 y=44 anchor=r size=6 w=13 font=smooth weight=medium color=#FF4749 text="{cpu_power}"
+bar x=2 y=67 w=34 h=1.6 value=cpu color=#FF4749 back=#243042
+text x=2 y=84 anchor=l size=4 w=30 font=smooth weight=medium color=#BDD0E4 text="RAM   {ram}     {ram_used}"
+rect x=35 y=82 w=1 h=4 color=#FF4749 opacity=100
+rect x=62 y=0 w=38 h=100 color=#050B14 opacity=52
+rect x=64 y=8 w=34 h=0.65 color=#B0FA45 opacity=100
+rect x=89 y=6 w=0.375 h=1 color=#B0FA45 opacity=100
+rect x=89.6923 y=6 w=0.375 h=1 color=#B0FA45 opacity=100
+rect x=90.3846 y=6 w=0.375 h=1 color=#B0FA45 opacity=100
+rect x=91.0769 y=6 w=0.375 h=1 color=#B0FA45 opacity=100
+rect x=91.7692 y=6 w=0.375 h=1 color=#B0FA45 opacity=36
+rect x=92.4615 y=6 w=0.375 h=1 color=#B0FA45 opacity=36
+rect x=93.1538 y=6 w=0.375 h=1 color=#B0FA45 opacity=36
+rect x=93.8462 y=6 w=0.375 h=1 color=#B0FA45 opacity=36
+rect x=94.5385 y=6 w=0.375 h=1 color=#B0FA45 opacity=36
+rect x=95.2308 y=6 w=0.375 h=1 color=#B0FA45 opacity=36
+rect x=95.9231 y=6 w=0.375 h=1 color=#B0FA45 opacity=36
+rect x=96.6154 y=6 w=0.375 h=1 color=#B0FA45 opacity=36
+rect x=97.3077 y=6 w=0.375 h=1 color=#B0FA45 opacity=36
+text x=64 y=18 anchor=l size=4 w=24 font=smooth weight=medium color=#B0FA45 text="GPU   /   DUAL CORE"
+text x=98 y=18 anchor=r size=4 w=10 font=smooth weight=medium color=#F2F7FF text="{gpu}"
+text x=64 y=44 anchor=l size=11 w=20 font=smooth weight=medium color=#F2F7FF text="{gpu_temp}"
+text x=98 y=44 anchor=r size=6 w=13 font=smooth weight=medium color=#B0FA45 text="{gpu_power}"
+bar x=64 y=67 w=34 h=1.6 value=gpu color=#B0FA45 back=#243042
+text x=64 y=84 anchor=l size=4 w=30 font=smooth weight=medium color=#BDD0E4 text="{fps} FPS     {time_short}"
+rect x=97 y=82 w=1 h=4 color=#B0FA45 opacity=100
+spectrum x=2 y=91 w=36 h=8 style=mirror bars=48 sym=true color=#FF4749 color2=#B0FA45

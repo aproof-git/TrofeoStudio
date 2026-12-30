@@ -1,6 +1,6 @@
 **Deutsch** · [English](Linux.en.md)
 
-# Trofeo Studio für Linux · 1.5
+# Trofeo Studio für Linux · 1.6
 
 Den Autostart verwaltest du unter [System](SYSTEM.md).
 
@@ -13,7 +13,7 @@ Unter Debian mit grafischem Desktop und systemd-logind die Laufzeitbibliotheken 
 ```bash
 sudo apt install libudev1 libpulse0 xdg-utils
 mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.5.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.6.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
 cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ./trofeo-studio
@@ -123,3 +123,7 @@ MangoHud schreibt auch Systeminformationen in die CSV-Dateien. Die Dateien wachs
 ### Externe Quelle
 
 Ein explizites `TROFEO_FPS_FILE` hat Vorrang. Andernfalls prüft der Renderer zuerst `$XDG_RUNTIME_DIR/trofeo.fps` auf eine einzelne frische Zahl und danach den MangoHud-Ordner. Die technische Diagnose gibt ausschließlich die Werte der externen FPS-Quelle und des Watt-Dienstes aus.
+
+## Atlas
+
+[Atlas und Update](ATLAS.md) · Entpacke auch den Ordner `BG/Atlas`. Sichere vor Updates das gesamte Datenverzeichnis mit allen Medien.

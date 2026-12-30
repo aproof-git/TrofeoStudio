@@ -125,6 +125,7 @@ function editor() {
     )
     return
   }
+  spectrumControl(d)
   let list = elements()
   if (!list.some((e) => e.i === sel)) sel = list[0]?.i ?? -1
   let r = row(d),
@@ -135,6 +136,7 @@ function editor() {
     tr('＋ Ebene'),
     () => {
       let k = kind.value
+      if (k === "spectrum") p.ShowSpectrum = true
       p.Layout =
         p.Layout.trimEnd() +
         '\n' +
@@ -352,11 +354,21 @@ function paint() {
     if (lastBG && D.Media.includes(lastBG)) {
       let m = el(/\.mp4$/i.test(lastBG) ? 'video' : 'img', bg)
       m.muted = m.loop = m.autoplay = true
+      if (m.tagName === "IMG") m.onload = () => { if (m === bg.firstChild) paint() }
       m.src = url(lastBG)
     }
   }
   let m = bg.firstChild
   if (m) {
+    // Match the native renderer's 1:1 image fit in a scaled preview.
+    const nativeSize = c.background_fit === 'original' && m.naturalWidth
+    const pos = c.background_position || 'center'
+    const iw = nativeSize ? m.naturalWidth * w / (portrait ? 462 : 1920) : w
+    const ih = nativeSize ? m.naturalHeight * h / (portrait ? 1920 : 462) : h
+    m.style.width = iw + 'px'
+    m.style.height = ih + 'px'
+    m.style.left = (w-iw) * (pos.includes('left') ? 0 : pos.includes('right') ? 1 : .5) + 'px'
+    m.style.top = (h-ih) * (pos.includes('top') ? 0 : pos.includes('bottom') ? 1 : .5) + 'px'
     m.style.objectFit =
       { original: 'contain', stretch: 'fill' }[c.background_fit] ||
       c.background_fit ||
@@ -429,6 +441,7 @@ function paint() {
     return
   }
   for (let e of elements()) {
+    if (e.kind === "spectrum" && !p.ShowSpectrum) continue
     let v = e.obj,
       a = v.anchor || (e.kind === 'ring' ? 'c' : 'tl'),
       x = a.includes('r') ? 100 : a.includes('l') ? 0 : 50,
@@ -440,6 +453,7 @@ function paint() {
         'layer' + (tab === 1 && sel === e.i ? ' selected' : ''),
       ),
       col = v.color?.startsWith('#') ? v.color : '#eff6ff'
+    box.dataset.kind = e.kind
     let width = ((+v.w || 20) * w) / 100,
       ht = ((+v.h || 4) * h) / 100
     Object.assign(box.style, {

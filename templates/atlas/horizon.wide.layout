@@ -1,0 +1,27 @@
+rect x=0 y=0 w=38 h=100 color=#050B14 opacity=52
+rect x=2 y=8 w=34 h=0.5 color=#73CBFF opacity=100
+text x=2 y=18 anchor=l size=4 w=23 font=smooth weight=medium color=#73CBFF text="CPU   /   HORIZON"
+text x=36 y=18 anchor=r size=4 w=10 font=smooth weight=medium color=#F2F7FF text="{cpu}"
+text x=2 y=39 anchor=l size=9 w=19 font=smooth weight=medium color=#F2F7FF text="{cpu_temp}"
+text x=36 y=39 anchor=r size=5 w=13 font=smooth weight=medium color=#73CBFF text="{cpu_power}"
+bar x=2 y=54 w=34 h=1 value=cpu color=#73CBFF back=#243042
+text x=2 y=63 anchor=l size=3 w=16 font=smooth weight=medium color=#BDD0E4 text="PUMP @PUMP@"
+text x=36 y=63 anchor=r size=3 w=16 font=smooth weight=medium color=#F2F7FF text="RAD @RAD@"
+text x=2 y=74 anchor=l size=3 w=16 font=smooth weight=medium color=#BDD0E4 text="DIMM 1 @DIMM1@"
+text x=36 y=74 anchor=r size=3 w=16 font=smooth weight=medium color=#F2F7FF text="SSD 1 @SSD1@"
+text x=2 y=85 anchor=l size=3 w=16 font=smooth weight=medium color=#BDD0E4 text="RAM {ram}"
+text x=36 y=85 anchor=r size=3 w=16 font=smooth weight=medium color=#F2F7FF text="{time_short}"
+rect x=62 y=0 w=38 h=100 color=#050B14 opacity=52
+rect x=64 y=8 w=34 h=0.5 color=#FF6763 opacity=100
+text x=64 y=18 anchor=l size=4 w=23 font=smooth weight=medium color=#FF6763 text="GPU   /   ORBITAL"
+text x=98 y=18 anchor=r size=4 w=10 font=smooth weight=medium color=#F2F7FF text="{gpu}"
+text x=64 y=39 anchor=l size=9 w=19 font=smooth weight=medium color=#F2F7FF text="{gpu_temp}"
+text x=98 y=39 anchor=r size=5 w=13 font=smooth weight=medium color=#FF6763 text="{gpu_power}"
+bar x=64 y=54 w=34 h=1 value=gpu color=#FF6763 back=#243042
+text x=64 y=63 anchor=l size=3 w=16 font=smooth weight=medium color=#BDD0E4 text="HOT @HOT@"
+text x=98 y=63 anchor=r size=3 w=16 font=smooth weight=medium color=#F2F7FF text="DELTA @DELTA@ K"
+text x=64 y=74 anchor=l size=3 w=16 font=smooth weight=medium color=#BDD0E4 text="DIMM 2 @DIMM2@"
+text x=98 y=74 anchor=r size=3 w=16 font=smooth weight=medium color=#F2F7FF text="SSD 2 @SSD2@"
+text x=64 y=85 anchor=l size=3 w=16 font=smooth weight=medium color=#BDD0E4 text="VRAM @VRAM@"
+text x=98 y=85 anchor=r size=3 w=16 font=smooth weight=medium color=#F2F7FF text="{fps} FPS"
+spectrum x=2 y=91 w=36 h=8 style=mirror bars=48 sym=true color=#73CBFF color2=#FF6763
