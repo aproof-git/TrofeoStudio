@@ -8,6 +8,10 @@
 
 **Gestalte dein Dashboard für das Thermalright Trofeo Vision 9.16 im lokalen Browser.** Platziere Temperaturen, Drehzahlen und Spiel-FPS im Hoch- oder Querformat. Speichere eigene Profile und übertrage das gewünschte Layout per USB auf das Display.
 
+### Entwicklungsversion 1.4.0
+
+Der Entwicklungszweig erweitert die Sensorverwaltung für Intel-CPUs und AMD Radeon. Die [Testanleitung](docs/SENSORS.md#intel-und-radeon-in-140) beschreibt die neuen Rollen und die GPU-Auswahl. Hardwaretests sind noch offen. Die folgenden Downloads enthalten die stabile Version 1.3.0.
+
 ### Downloads für 1.3.0
 
 | System | Paket | Einstieg |
@@ -246,6 +250,8 @@ Die Auswahllisten filtern nach Einheit. Bei mehreren gleichnamigen Sensoren den 
 | `RAD`, `REAR`, `TOP`, `PUMP` | Drehzahlen der ausgewählten Lüfter und der Pumpe in RPM |
 | `GPU1`, `GPU2` | Drehzahlen der Grafikkartenlüfter |
 | `CPU_W`, `GPU_W` | Leistungsaufnahme in Watt |
+| `CPU_MAX`, `CPU_MHZ` | Ab 1.4 heißester gemeldeter Kern in °C und höchster gemeldeter CPU-Takt in MHz |
+| `GPU_MEM_MHZ`, `GPU_PPT_W` | Ab 1.4 Speichertakt in MHz und separat gemeldete GPU-PPT in Watt |
 | `GPU_MHZ` | GPU-Takt in MHz, bei LHM beispielsweise GPU Core in der Gruppe Clocks |
 | `CPU_LOAD`, `GPU_LOAD` | CPU- und GPU-Auslastung in Prozent |
 | `VRAM_USED`, `VRAM_TOTAL` | Belegter und gesamter Grafikspeicher in MiB |
@@ -312,7 +318,7 @@ Im **Expertenmodus** sind die Konfigurationsschlüssel direkt bearbeitbar. Beisp
 
 | Protokoll | Inhalt | Aktivierung |
 |---|---|---|
-| Sensor-CSV | Zeitstempel, Status und 25 Messspalten in `StudioData/Logs/` | Sensorquelle aktivieren und **Sensor-CSV** einschalten |
+| Sensor-CSV | Zeitstempel, Status und 29 Messspalten (1.3.0 mit 25) in `StudioData/Logs/` | Sensorquelle aktivieren und **Sensor-CSV** einschalten |
 | Performance-Log | Zeitaufwand der Bilddarstellung, beim ersten Display etwa einmal pro Minute in `trofeo-perf.txt` | `perf_log=true` setzen |
 
 Beide Optionen gelten pro Profil und werden beim Anwenden wirksam. Die CSV-Dateien verwenden Semikolon als Feldtrenner, Dezimalkomma und Zeitstempel mit Zeitzone. Fehlende Messwerte bleiben leer.

@@ -47,3 +47,13 @@ Bei Lüftern die Verkabelung prüfen. Auf dem Testgerät waren Fan #1 der Radiat
 **Warum fehlen Spiel-FPS?** Ein Layout mit `{fps}` wählen und den FPS-Monitor einschalten. Unter Windows den Renderer nach einer Änderung neu starten und das Spiel im Vordergrund lassen. Unter Linux die [MangoHud-Anleitung](Linux.md) befolgen. Die Vorschau zeigt Beispieldaten.
 
 **Was hilft bei einer Fehlermeldung?** Quelle, Profil, Betriebssystem und Studio-Version festhalten. Nach dem Laden der Sensoren **Diagnose exportieren** wählen. Vor dem Teilen die Sensornamen auf persönliche Angaben prüfen.
+
+## Intel und Radeon in 1.4.0
+
+Entwicklungsstand für Studio, freie Layouts und CSV. Die integrierten Renderer-Kacheln verwenden eigene Datenquellen.
+
+- **Windows** · In LibreHardwareMonitor die Messpunkte der Intel-CPU und Radeon prüfen. Studio erkennt CPU Package, P- und E-Kerne, GPU Core, Hot Spot, Speicher und Lüfter, soweit die Quelle diese Werte bereitstellt. Bei Intel die AMD-Rolle CCD auf **Nicht verbaut** setzen.
+- **Linux** · Unter **Sensoren** die Quelle hwmon auswählen. Für Intel die Werte von coretemp prüfen. CPU-Takte stammen aus cpufreq. Radeon nutzt amdgpu und die vom Treiber bereitgestellten DRM-Werte. Die Paketleistung der CPU benötigt weiterhin einen lesbaren Energiezähler oder den optionalen Dienst.
+- **Mehrere GPUs** · Bei mehreren erkannten GPU-IDs unter GPU die Kerntemperatur der gewünschten Karte auswählen. Die Automatik beschränkt die weiteren Rollen auf diese Karte. Vorhandene feste Zuordnungen haben Vorrang. Bei erkennbar unterschiedlichen Karten für GPU und HOT bleibt DELTA leer.
+
+Zur Abnahme unter Last Kerntemperaturen, Takt, Speicher, Drehzahlen und Leistung mit der jeweiligen Quelle vergleichen. CPU_MAX ist der heißeste aktuell gemeldete Kern, kein Sitzungsmaximum. GPU_PPT_W zeigt nur einen ausdrücklich gemeldeten PPT-Wert. Fehlende Messwerte bleiben leer. Die vier neuen CSV-Spalten stehen am Ende der bisherigen Spaltenfolge.

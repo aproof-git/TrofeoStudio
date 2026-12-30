@@ -323,6 +323,10 @@ const samples = {
   GPU2: 1299,
   DELTA: 9,
   GPU_MHZ: 2595,
+  CPU_MAX: 58,
+  CPU_MHZ: 4850,
+  GPU_MEM_MHZ: 2200,
+  GPU_PPT_W: 109,
   STATUS: 'OK',
 }
 function paint() {
