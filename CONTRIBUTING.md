@@ -28,3 +28,7 @@ Unter Linux mit C-Compiler zusätzlich `go test -race ./...` ausführen. Für de
 - Die [Prüfungen](docs/TESTING.md) für betroffene Funktionen wiederholen. Simulierte und am Gerät gemessene Ergebnisse unterscheiden.
 - Bei neuen Sensorrollen Einheiten, fehlende Werte, 0 RPM sowie globale und lokale Zuordnungen testen.
 - Die Jobs test, windows und linux prüfen. Stabile Veröffentlichungen laufen über `main`, Vorabversionen über `develop`. Ein Tag kann direkt ein öffentliches Release auslösen. Siehe [Release-Ablauf](docs/RELEASE.md).
+
+## Atlas
+
+Prüfe neue Vorlagen in beiden Ausrichtungen mit deutscher und englischer Oberfläche. Dokumentiere die Herkunft neuer Medien und die Erlaubnis zur Weitergabe. [Atlas und Update](docs/ATLAS.md)

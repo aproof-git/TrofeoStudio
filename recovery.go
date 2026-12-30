@@ -149,7 +149,7 @@ func trimPoints() error {
 	return nil
 }
 func validateLibrary(d DB) error {
-	factoryProfiles := factory()
+	factoryProfiles := libraryDefaults(d)
 	if len(d.Profiles) < len(factoryProfiles) {
 		return errors.New("backup.invalid")
 	}

@@ -58,7 +58,7 @@ func TestUpgrade(t *testing.T) {
 	if e := load(); e != nil {
 		t.Fatal(e)
 	}
-	files, _ := filepath.Glob(data + "Backup/*-pre-1.2.json")
+	files, _ := filepath.Glob(data + "Backup/*-pre-1.6.json")
 	if len(files) != 1 || contents(files[0]) != old {
 		t.Fatal("backup")
 	}

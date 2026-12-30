@@ -19,3 +19,7 @@ linux/renderer includes the Linux portions of 3.20.0 with fonts and notices. On 
 ## Other components
 
 Studio uses the Go standard library. See source/GO-LICENSE.txt. Obtain [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), [PawnIO](https://github.com/namazso/PawnIO) and [FFmpeg](https://ffmpeg.org/) separately. Studio queries LHM over local HTTP without linking its library.
+
+## Atlas
+
+The GIFs in `BG/Atlas` provide artwork for the bundled profiles. Check rights to individual images, logos and trademarks before redistributing them separately.

@@ -89,7 +89,11 @@ func load() error {
 	}
 	b, e := os.ReadFile(dbfile)
 	if os.IsNotExist(e) {
-		return save(DB{Profiles: factory(), Setup: "pending"})
+		defaults := atlasDefaults()
+		if len(defaults) == 0 {
+			defaults = factory()
+		}
+		return save(DB{Profiles: defaults, Setup: "pending"})
 	}
 	if e != nil {
 		return e
@@ -97,8 +101,15 @@ func load() error {
 	if json.Unmarshal(b, &db) != nil || len(db.Profiles) == 0 {
 		return fmt.Errorf("StudioData/profiles.json beschädigt. Bitte Sicherung wiederherstellen.")
 	}
-	if upgrade(&db) {
-		if e := write(data+"Backup/"+time.Now().Format("20060102-150405.000000000")+"-pre-1.2.json", string(b)); e != nil {
+	changed := upgrade(&db)
+	if db.Profiles[0].ID == "duel" {
+		if a := atlasDefaults(); len(a) > 0 {
+			db.Profiles = append(a, db.Profiles...)
+			changed = true
+		}
+	}
+	if changed {
+		if e := write(data+"Backup/"+time.Now().Format("20060102-150405.000000000")+"-pre-1.6.json", string(b)); e != nil {
 			return e
 		}
 		if e := save(db); e != nil {
@@ -359,7 +370,7 @@ func persist(p Profile, op string) error {
 	d.Profiles = slices.Clone(db.Profiles)
 	i := slices.IndexFunc(d.Profiles, func(x Profile) bool { return x.ID == p.ID })
 	if op == "delete" {
-		if i < 10 || db.Active != nil && db.Active.ID == p.ID {
+		if i < 0 || !strings.HasPrefix(p.ID, "user-") || db.Active != nil && db.Active.ID == p.ID {
 			return fmt.Errorf("Standardprofil oder gerade aktiv")
 		}
 		d.Profiles = slices.Delete(d.Profiles, i, i+1)
@@ -560,7 +571,7 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 			lang = db.StudioLanguage
 		}
 		root, _ := os.Getwd()
-		return map[string]any{"DataDir": root, "UILanguage": lang, "FPSLaunch": fpsLaunch, "Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Factory": factory(), "Log": logfile}, nil
+		return map[string]any{"DataDir": root, "UILanguage": lang, "FPSLaunch": fpsLaunch, "Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Atlas": atlas(), "Legacy": factory(), "Factory": libraryDefaults(db), "Log": logfile}, nil
 	case "save", "apply", "delete", "global", "clearGlobal":
 		if q.Version != db.Version {
 			return nil, fmt.Errorf("In anderem Fenster geändert · neu laden")
@@ -727,6 +738,11 @@ func main() {
 		alert("TrofeoStudio.exe direkt neben trofeo_lcd.exe in deinen entpackten Trofeo-Ordner legen.\n" + verifyDriver().Error())
 		return
 	}
+	if err := os.MkdirAll("BG", 0755); err != nil {
+		alert(err.Error())
+		return
+	}
+	installAtlas(filepath.Dir(exe))
 	if e := load(); e != nil {
 		alert(e.Error())
 		return

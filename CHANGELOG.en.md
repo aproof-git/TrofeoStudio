@@ -2,9 +2,10 @@
 
 # Changelog
 
-## Trofeo Studio 1.6.0-dev
+## Trofeo Studio 1.6.0 · Atlas Edition
 
-- Template schema with a bilingual Aurora example. Existing profiles are not migrated automatically.
+- Atlas adds 13 editable templates with separate portrait and landscape layouts. The complete artwork pack loads automatically and switches GIFs with the display orientation.
+- Template schema with a bilingual Aurora example. Studio backs up the existing library before adding Atlas profiles.
 - Custom spectrum layers are optional per profile. Hiding them preserves both layouts.
 - The header adapts to narrow windows. Keyboard focus is easier to see and switches use the selected language.
 

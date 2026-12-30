@@ -1,0 +1,83 @@
+rect x=0 y=0 w=40 h=100 color=#050B14 opacity=52
+rect x=2 y=8 w=1.41667 h=2 color=#D89AFF opacity=100
+rect x=4.61538 y=8 w=1.41667 h=2 color=#D89AFF opacity=100
+rect x=7.23077 y=8 w=1.41667 h=2 color=#D89AFF opacity=100
+rect x=9.84615 y=8 w=1.41667 h=2 color=#D89AFF opacity=100
+rect x=12.4615 y=8 w=1.41667 h=2 color=#D89AFF opacity=36
+rect x=15.0769 y=8 w=1.41667 h=2 color=#D89AFF opacity=36
+rect x=17.6923 y=8 w=1.41667 h=2 color=#D89AFF opacity=36
+rect x=20.3077 y=8 w=1.41667 h=2 color=#D89AFF opacity=36
+rect x=22.9231 y=8 w=1.41667 h=2 color=#D89AFF opacity=36
+rect x=25.5385 y=8 w=1.41667 h=2 color=#D89AFF opacity=36
+rect x=28.1538 y=8 w=1.41667 h=2 color=#D89AFF opacity=36
+rect x=30.7692 y=8 w=1.41667 h=2 color=#D89AFF opacity=36
+rect x=33.3846 y=8 w=1.41667 h=2 color=#D89AFF opacity=36
+text x=2 y=21 anchor=l size=4 w=27 font=smooth weight=medium color=#D89AFF text="CPU   /   AURA"
+text x=2 y=47 anchor=l size=11 w=33 font=smooth weight=medium color=#F2F7FF text="{fps} FPS"
+text x=2 y=72 anchor=l size=4 w=20 font=smooth weight=medium color=#D89AFF text="CPU   {cpu_temp}"
+text x=36 y=72 anchor=r size=4 w=11 font=smooth weight=medium color=#F2F7FF text="{cpu}"
+bar x=2 y=84 w=34 h=2 value=cpu color=#D89AFF back=#243042
+rect x=60 y=0 w=40 h=100 color=#050B14 opacity=52
+rect x=64 y=8 w=1.41667 h=2 color=#FFA1BB opacity=100
+rect x=66.6154 y=8 w=1.41667 h=2 color=#FFA1BB opacity=100
+rect x=69.2308 y=8 w=1.41667 h=2 color=#FFA1BB opacity=100
+rect x=71.8462 y=8 w=1.41667 h=2 color=#FFA1BB opacity=100
+rect x=74.4615 y=8 w=1.41667 h=2 color=#FFA1BB opacity=36
+rect x=77.0769 y=8 w=1.41667 h=2 color=#FFA1BB opacity=36
+rect x=79.6923 y=8 w=1.41667 h=2 color=#FFA1BB opacity=36
+rect x=82.3077 y=8 w=1.41667 h=2 color=#FFA1BB opacity=36
+rect x=84.9231 y=8 w=1.41667 h=2 color=#FFA1BB opacity=36
+rect x=87.5385 y=8 w=1.41667 h=2 color=#FFA1BB opacity=36
+rect x=90.1538 y=8 w=1.41667 h=2 color=#FFA1BB opacity=36
+rect x=92.7692 y=8 w=1.41667 h=2 color=#FFA1BB opacity=36
+rect x=95.3846 y=8 w=1.41667 h=2 color=#FFA1BB opacity=36
+text x=64 y=21 anchor=l size=4 w=27 font=smooth weight=medium color=#FFA1BB text="GPU   /   POWER"
+text x=64 y=47 anchor=l size=11 w=33 font=smooth weight=medium color=#F2F7FF text="{gpu_temp}"
+text x=64 y=72 anchor=l size=4 w=20 font=smooth weight=medium color=#FFA1BB text="GPU   {gpu_power}"
+text x=98 y=72 anchor=r size=4 w=11 font=smooth weight=medium color=#F2F7FF text="{gpu}"
+bar x=64 y=84 w=34 h=2 value=gpu color=#FFA1BB back=#243042
+rect x=40 y=0 w=2 h=100 color=#050B14 opacity=100
+rect x=40.25 y=10 w=1.5 h=0.48 color=#D89AFF opacity=75
+rect x=40.25 y=14 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=18 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=22 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=26 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=30 w=1.5 h=0.48 color=#D89AFF opacity=75
+rect x=40.25 y=34 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=38 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=42 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=46 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=50 w=1.5 h=0.48 color=#D89AFF opacity=75
+rect x=40.25 y=54 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=58 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=62 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=66 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=70 w=1.5 h=0.48 color=#D89AFF opacity=75
+rect x=40.25 y=74 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=78 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=82 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=86 w=0.7 h=0.48 color=#D89AFF opacity=32
+rect x=40.25 y=90 w=1.5 h=0.48 color=#D89AFF opacity=75
+rect x=58 y=0 w=2 h=100 color=#050B14 opacity=100
+rect x=58.25 y=10 w=1.5 h=0.48 color=#FFA1BB opacity=75
+rect x=58.25 y=14 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=18 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=22 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=26 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=30 w=1.5 h=0.48 color=#FFA1BB opacity=75
+rect x=58.25 y=34 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=38 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=42 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=46 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=50 w=1.5 h=0.48 color=#FFA1BB opacity=75
+rect x=58.25 y=54 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=58 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=62 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=66 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=70 w=1.5 h=0.48 color=#FFA1BB opacity=75
+rect x=58.25 y=74 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=78 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=82 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=86 w=0.7 h=0.48 color=#FFA1BB opacity=32
+rect x=58.25 y=90 w=1.5 h=0.48 color=#FFA1BB opacity=75
+spectrum x=2 y=91 w=36 h=8 style=mirror bars=48 sym=true color=#D89AFF color2=#FFA1BB

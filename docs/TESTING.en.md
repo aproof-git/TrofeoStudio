@@ -2,9 +2,13 @@
 
 # Testing and acceptance
 
+## 1.6 · Atlas
+
+Extract to a new folder. Use an empty data directory to check all 13 designs in both orientations and languages. Switch to custom media. Use a copy of an earlier library to verify the backup and restart twice to check for duplicates. Compare preview, PNG and physical LCD separately.
+
 ## 1.6 · Audio spectrum
 
-Horizon Pro starts with the spectrum hidden in a fresh library. Enable it, change orientation and save. Reopening retains the setting. Hiding it again and applying the profile removes the bars from the output while keeping the editor layer. Compare the preview, renderer PNG and physical LCD separately. A still image cannot confirm audio response or USB output.
+Horizon starts with the spectrum hidden in a fresh library. Enable it, change orientation and save. Reopening retains the setting. Hiding it again and applying the profile removes the bars from the output while keeping the editor layer. Compare the preview, renderer PNG and physical LCD separately. A still image cannot confirm audio response or USB output.
 
 ## 1.5 acceptance on Windows and Linux
 

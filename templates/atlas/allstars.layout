@@ -1,0 +1,19 @@
+rect x=0 y=0 w=100 h=19 color=#050B14 opacity=85
+text x=6 y=2.9 anchor=l size=3 w=43 font=smooth weight=medium color=#FE4449 text="10   /   ALLSTARS"
+text x=94 y=2.9 anchor=r size=3 w=43 font=smooth weight=medium color=#F2F7FF text="{time_short}"
+rect x=6 y=5 w=88 h=0.13 color=#FE4449 opacity=60
+text x=6 y=11 anchor=l size=10 w=51 font=smooth weight=medium color=#F2F7FF text="{fps}"
+text x=94 y=11 anchor=r size=6 w=30 font=smooth weight=medium color=#FE4449 text="FPS"
+rect x=6 y=16 w=88 h=0.55 color=#FE4449 opacity=100
+rect x=0 y=84 w=100 h=16 color=#050B14 opacity=85
+rect x=6 y=84 w=44 h=0.18 color=#FE4449 opacity=100
+rect x=50 y=84 w=44 h=0.18 color=#FCF8EB opacity=100
+text x=6 y=87 anchor=l size=3 w=43 font=smooth weight=medium color=#FE4449 text="CPU   {cpu}"
+text x=94 y=87 anchor=r size=3 w=43 font=smooth weight=medium color=#FCF8EB text="GPU   {gpu}"
+text x=6 y=91 anchor=l size=6 w=43 font=smooth weight=medium color=#F2F7FF text="{cpu_temp}"
+text x=94 y=91 anchor=r size=6 w=43 font=smooth weight=medium color=#F2F7FF text="{gpu_temp}"
+bar x=6 y=94 w=41 h=0.36 value=cpu color=#FE4449 back=#243042
+bar x=53 y=94 w=41 h=0.36 value=gpu color=#FCF8EB back=#243042
+text x=6 y=97 anchor=l size=3 w=43 font=smooth weight=medium color=#BDD0E4 text="{cpu_power}"
+text x=94 y=97 anchor=r size=3 w=43 font=smooth weight=medium color=#BDD0E4 text="{gpu_power}"
+spectrum x=6 y=69 w=88 h=8 style=mirror bars=48 sym=true color=#FE4449 color2=#FCF8EB

@@ -96,7 +96,7 @@ async function init(id, t = 0) {
   setLanguage(D.UILanguage)
   choose(
     D.DB.Profiles.find(
-      (x) => x.ID === (id || D.DB.Active?.ID || 'duel'),
+      (x) => x.ID === (id || D.DB.Active?.ID || D.DB.Profiles[0].ID),
     ) || D.DB.Profiles[0],
     t,
   )
@@ -142,6 +142,7 @@ function updateDriverStatus() {
       : tr('Noch kein Studio-Profil aktiv'))
 }
 function render() {
+  $("#atlas-open").disabled = false
   const act = D.DB.Active
   updateDriverStatus()
   $('#name').value = p.Name
@@ -160,7 +161,8 @@ function render() {
     )
     if (v.ID === p.ID) b.setAttribute('aria-current','true')
     el('span', b, (i + 1 + '').padStart(2, '0'))
-    b.append(v.Name)
+    const classic = D.DB.Profiles[0].ID.startsWith('atlas-') && D.Legacy.some(item => item.ID === v.ID)
+    b.append(v.Name + (classic ? ' · Classic' : ''))
     if (v.ID === act?.ID) el('i', b, '●')
   })
   view()
@@ -198,6 +200,10 @@ function oriented(source, to) {
     delete x.C[key]
     if (key in next.C) x.C[key] = next.C[key]
   }
+  if ('background' in next.C) {
+    C.background = x.C.background || ''
+    x.C.background = next.C.background
+  }
   x.Other = {Layout:x.Layout, C}
   x.Layout = next.Layout
   x.C.orientation = to
@@ -221,7 +227,7 @@ function make(copy) {
   if (!discard()) return
   let name = prompt(tr('Profilname'), copy ? p.Name + tr(' Kopie') : tr('Mein Dashboard'))
   if (!name?.trim()) return
-  let x = structuredClone(copy ? p : D.Factory[0])
+  let x = structuredClone(copy ? p : D.Legacy[0])
   x.Name = name
   x.ID = 'user-' + crypto.randomUUID().slice(0, 12)
   x.Log = false
@@ -900,4 +906,61 @@ function checks() {
     d,
     D.Platform === 'linux' ? tr('Das Schließen des Tabs lässt Studio weiterlaufen. Ein erneuter Start öffnet die Oberfläche. Studio beenden stoppt auch den eigenen Treiber.') : tr('Fenster schließen lässt Studio weiterlaufen. Erneuter EXE-Start öffnet die Oberfläche. „Studio beenden“ stoppt den Hintergrunddienst.'),
   )
+}
+
+// A template always starts as a separate draft, including both orientations.
+$('#atlas-open').onclick = () => {
+  const box = $('#atlas')
+  box.replaceChildren()
+  const head = row(box)
+  el('small', head, 'TROFEO    /    ATLAS')
+  el('span', head, '', 'space')
+  btn(head, tr('Schließen') + '  ×', () => box.close())
+  el('h2', box, tr('Vorlage als neues Profil öffnen')).id = 'atlas-title'
+  el('p', box, tr('Beide Ausrichtungen sind enthalten. Deine Profile bleiben erhalten.'))
+  const gallery = el('div', box, null, 'atlas-grid')
+  let missing = false
+  D.Atlas.forEach((art, i) => {
+    const source = art.Profile
+    const path = source.C.background || D.Media.find(n => n.toLowerCase().endsWith('-' + art.File.toLowerCase() + '.gif'))
+    const card = btn(gallery, '', () => {
+      if (!discard()) return
+      const x = oriented(source, p.C.orientation)
+      x.ID = 'user-' + crypto.randomUUID().slice(0, 12)
+      if (path && !source.Other.C.background) x.C.background = path
+      let n = 1
+      while (D.DB.Profiles.some(v => v.Name === x.Name)) x.Name = source.Name + ' ' + (++n)
+      box.close()
+      choose(x)
+      mark()
+      $('#work').scrollTop = 0
+      $('#name').focus({preventScroll:true})
+    }, 'atlas-card')
+    card.style.setProperty('--ink', art.Accent)
+    card.style.setProperty('--glow', art.Secondary)
+    if (path) {
+      const img = el('img', card)
+      img.alt = ''
+      img.src = 'thumb/' + url(path)
+    } else missing = true
+    el('small', card, String(i + 1).padStart(2,'0') + '   /   ' + (path ? art.Tag : tr('Ohne Bild')))
+    el('strong', card, art.Name)
+    el('span', card, tr('Neuer Entwurf') + '  →')
+  })
+  if (missing) note(box, tr('Fehlende Motive kannst du unter Medien ergänzen.'))
+  const legacy = fold(box, tr('Klassische Vorlagen'))
+  const buttons = row(legacy)
+  for (const original of D.Legacy) {
+    btn(buttons, original.Name, () => {
+      if (!discard()) return
+      const x = oriented(original, p.C.orientation)
+      x.ID = 'user-' + crypto.randomUUID().slice(0,12)
+      x.Name += ' · Classic'
+      box.close()
+      choose(x)
+      mark()
+    })
+  }
+  box.showModal()
+  box.scrollTop = 0
 }

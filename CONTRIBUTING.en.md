@@ -24,3 +24,7 @@ With a C compiler on Linux run `go test -race ./...` and `bash linux/build.sh`. 
 ## Before merging
 
 Repeat the relevant [checks](docs/TESTING.en.md). Distinguish simulations from physical hardware results. Test units, missing values, 0 RPM, global and local mappings. Check test, windows and linux jobs. Stable releases use main and prereleases use develop. A tag can [publish immediately](docs/RELEASE.en.md).
+
+## Atlas
+
+Check new templates in both orientations using both German and English. Document the source of new media and permission to redistribute it. [Atlas and upgrades](docs/ATLAS.en.md)

@@ -20,3 +20,7 @@ Trofeo Studio wird unter GPL-3.0-or-later bereitgestellt. Der vollständige Lize
 ## Weitere Komponenten
 
 Studio verwendet die Go-Standardbibliothek. Die Go-Lizenz liegt dem Windows-Paket unter `source/GO-LICENSE.txt` bei. [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), [PawnIO](https://github.com/namazso/PawnIO) und [FFmpeg](https://ffmpeg.org/) werden separat bezogen. Studio liest LHM über dessen lokale HTTP-Schnittstelle. Es bindet keine LHM-Bibliothek ein.
+
+## Atlas
+
+Die GIFs in `BG/Atlas` sind Medien für die mitgelieferten Profile. Vor einer separaten Weitergabe sind die Rechte an den jeweiligen Motiven, Logos und Marken zu prüfen.

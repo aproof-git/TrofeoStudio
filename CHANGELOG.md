@@ -2,9 +2,10 @@
 
 # Änderungsverlauf
 
-## Trofeo Studio 1.6.0-dev
+## Trofeo Studio 1.6.0 · Atlas Edition
 
-- Vorlagenschema mit zweisprachigem Aurora-Beispiel. Bestehende Profile werden nicht automatisch migriert.
+- Atlas ergänzt 13 editierbare Vorlagen mit eigenen Hoch- und Querformaten. Das vollständige Grafikpaket lädt automatisch und wechselt das GIF mit der Ausrichtung.
+- Vorlagenschema mit zweisprachigem Aurora-Beispiel. Vor der automatischen Erweiterung sichert Studio die bisherige Bibliothek.
 - Spektrum-Ebenen lassen sich pro Profil einblenden. Beim Ausblenden bleiben beide Layouts erhalten.
 - Die Kopfzeile passt sich schmalen Fenstern an. Der Tastaturfokus ist deutlicher erkennbar und Schalter verwenden die gewählte Sprache.
 

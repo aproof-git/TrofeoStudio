@@ -6,7 +6,7 @@
 
 ## Vom ersten Profil zum globalen Standard
 
-1. **Horizon Pro → Sensoren** öffnen. Unter Windows in LibreHardwareMonitor den Remote Web Server starten und in Studio `http://127.0.0.1:8085` eintragen. Unter Linux **Linux-Sensoren verwenden** wählen.
+1. **Horizon Pro · Classic → Sensoren** öffnen. Unter Windows in LibreHardwareMonitor den Remote Web Server starten und in Studio `http://127.0.0.1:8085` eintragen. Unter Linux **Linux-Sensoren verwenden** wählen.
 2. **Sensoren zuordnen · je Profil → Lokale Sensoren laden** öffnen. Gerät, Einheit und Live-Wert vergleichen. Die laufende Anzeige bei Lastwechsel prüfen.
 3. Fehlende Messpunkte zuweisen. Für die Kacheln in Thermal auch die Lüfternamen oben eintragen. Eine Markierung wegen Mehrfachbelegung zeigt, dass mehrere Rollen denselben Messpunkt nutzen.
 4. **Als globalen Standard speichern** speichert auch die übrigen Änderungen am Entwurf. Alle Profile mit derselben Quelladresse erben die Zuordnung und Aktivierung. Eigene Zuweisungen bleiben erhalten.
@@ -50,7 +50,7 @@ Bei Lüftern die Verkabelung prüfen. Auf dem Testgerät waren Fan #1 der Radiat
 
 **Was hilft bei einer Fehlermeldung?** Quelle, Profil, Betriebssystem und Studio-Version festhalten. Nach dem Laden der Sensoren **Diagnose exportieren** wählen. Vor dem Teilen die Sensornamen auf persönliche Angaben prüfen.
 
-## Intel und Radeon in 1.5
+## Intel und Radeon in 1.6
 
 Verfügbar in Studio, freie Layouts und CSV. Die integrierten Renderer-Kacheln verwenden eigene Datenquellen.
 
@@ -61,3 +61,7 @@ Verfügbar in Studio, freie Layouts und CSV. Die integrierten Renderer-Kacheln v
 Zur Abnahme unter Last Kerntemperaturen, Takt, Speicher, Drehzahlen und Leistung mit der jeweiligen Quelle vergleichen. CPU_MAX ist der heißeste aktuell gemeldete Kern, kein Sitzungsmaximum. GPU_PPT_W zeigt nur einen ausdrücklich gemeldeten PPT-Wert. Fehlende Messwerte bleiben leer. Die vier neuen CSV-Spalten stehen am Ende der bisherigen Spaltenfolge.
 
 Bei der automatischen Zuordnung zählt die Reihenfolge der erkannten DIMM-Temperaturen, auch bei Lücken wie #1 und #3. Für SSDs berücksichtigt Studio unter LHM „Composite Temperature“ und unter Linux den ersten NVMe-Temperaturkanal. Feste Zuordnungen haben Vorrang. Prüfe bei mehreren Laufwerken die Gerätekennung. Lüfterkanäle am Mainboard bitte anhand der Verkabelung zuordnen.
+
+## Atlas
+
+Prüfe bei einer neuen Vorlage die globalen Zuordnungen und mögliche Ausnahmen im Profil. Beim Drehen bleiben die Sensorzuordnungen erhalten. [Atlas und Update](ATLAS.md)

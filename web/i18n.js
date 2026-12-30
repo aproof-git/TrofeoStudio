@@ -1,5 +1,13 @@
 'use strict'
 const english = {
+  "Klassische Vorlagen":"Classic templates",
+  "Vorlagen":"Templates",
+  "Vorlage als neues Profil öffnen":"Open template as a new profile",
+  "Beide Ausrichtungen sind enthalten. Deine Profile bleiben erhalten.":"Both orientations are included. Your profiles are preserved.",
+  "Ohne Bild":"No artwork",
+  "Neuer Entwurf":"New draft",
+  "Schließen":"Close",
+  "Fehlende Motive kannst du unter Medien ergänzen.":"Add missing artwork under Media.",
   'Ein':'On',
   'Aus':'Off',
   'Audiospektrum anzeigen':'Show audio spectrum',

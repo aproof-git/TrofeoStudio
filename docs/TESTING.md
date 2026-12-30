@@ -2,9 +2,13 @@
 
 # Tests und Abnahme
 
+## 1.6 · Atlas
+
+Entpacke das Paket in einen neuen Ordner. Prüfe mit einem leeren Datenverzeichnis alle 13 Motive in beiden Ausrichtungen und beiden Sprachen. Wechsle zwischen Bild und eigenem Medium. Prüfe mit einer Kopie der alten Bibliothek die Sicherung und starte zweimal, um doppelte Profile zu erkennen. Vergleiche Vorschau, PNG und echtes LCD getrennt.
+
 ## 1.6 · Audiospektrum
 
-In einer neuen Bibliothek startet Horizon Pro ohne sichtbares Spektrum. Nach dem Einschalten, Drehen und Speichern bleibt die Einstellung beim erneuten Öffnen erhalten. Nach dem Ausblenden und Anwenden verschwinden die Balken aus der Ausgabe. Die Ebene bleibt im Editor erhalten. Vorschau, Renderer-PNG und physisches LCD getrennt vergleichen. Ein Standbild belegt weder Audioreaktion noch USB-Ausgabe.
+In einer neuen Bibliothek startet Horizon ohne sichtbares Spektrum. Nach dem Einschalten, Drehen und Speichern bleibt die Einstellung beim erneuten Öffnen erhalten. Nach dem Ausblenden und Anwenden verschwinden die Balken aus der Ausgabe. Die Ebene bleibt im Editor erhalten. Vorschau, Renderer-PNG und physisches LCD getrennt vergleichen. Ein Standbild belegt weder Audioreaktion noch USB-Ausgabe.
 
 ## Abnahme für 1.5 · Windows und Linux
 

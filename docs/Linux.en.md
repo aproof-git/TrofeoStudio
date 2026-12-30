@@ -1,10 +1,10 @@
 [Deutsch](Linux.md) · **English**
 
-# Trofeo Studio on Linux · 1.5
+# Trofeo Studio on Linux · 1.6
 
 Manage autostart under [System](SYSTEM.en.md).
 
-The 1.5.0 binaries target x86_64 with glibc 2.39 or later. Check with `ldd --version`. Build locally for older libraries. Use a graphical session with logind. For audio use PulseAudio or the PulseAudio interface of PipeWire. FFmpeg handles video and playerctl supplies optional media information.
+The 1.6.0 binaries target x86_64 with glibc 2.39 or later. Check with `ldd --version`. Build locally for older libraries. Use a graphical session with logind. For audio use PulseAudio or the PulseAudio interface of PipeWire. FFmpeg handles video and playerctl supplies optional media information.
 
 ## Start
 
@@ -13,7 +13,7 @@ On Debian-based systems install the runtime libraries and extract the package. V
 ```bash
 sudo apt install libudev1 libpulse0 xdg-utils
 mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.5.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.6.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
 cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ./trofeo-studio
@@ -106,3 +106,7 @@ MangoHud logs every 500 ms. Files include system information and grow during pla
 ### External file
 
 An explicit `TROFEO_FPS_FILE` takes precedence. Otherwise the renderer checks `$XDG_RUNTIME_DIR/trofeo.fps` for one fresh number before checking MangoHud. An external application must update the file during play.
+
+## Atlas
+
+[Atlas and upgrades](ATLAS.en.md) · Extract the entire `BG/Atlas` folder. Before upgrading, back up your complete data directory including media.
