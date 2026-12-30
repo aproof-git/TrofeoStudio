@@ -344,8 +344,26 @@ func persist(p Profile, op string) error {
 		d.Profiles = slices.Delete(d.Profiles, i, i+1)
 		return save(d)
 	}
-	if e := validate(p); e != nil {
+	if p.C == nil {
+		return fmt.Errorf("Profilkonfiguration fehlt")
+	}
+	if op == "global" || op == "clearGlobal" {
+		if op == "global" {
+			p = d.promote(p)
+		} else {
+			d.Defaults = maps.Clone(d.Defaults)
+			delete(d.Defaults, p.C["lhm_url"])
+		}
+		op = "save"
+	}
+	effective := d.resolveSensors(p)
+	if e := validate(effective); e != nil {
 		return e
+	}
+	// A logger must keep its source enabled after the shared default is removed.
+	if p.Log && effective.C["lhm"] == "true" {
+		p.C = maps.Clone(p.C)
+		p.C["lhm"] = "true"
 	}
 	if i < 0 {
 		d.Profiles = append(d.Profiles, p)
@@ -355,6 +373,7 @@ func persist(p Profile, op string) error {
 	if op == "save" {
 		return save(d)
 	}
+	p = effective
 	if !offline {
 		if e := checkOutput(); e != nil {
 			return e
@@ -421,9 +440,13 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 	defer mu.Unlock()
 	p := q.P
 	switch op {
+	case "validate", "preview", "inspect", "scan", "live":
+		p = db.resolveSensors(p)
+	}
+	switch op {
 	case "state":
 		return map[string]any{"FPSLaunch": fpsLaunch, "Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Factory": factory(), "Log": logfile}, nil
-	case "save", "apply", "delete":
+	case "save", "apply", "delete", "global", "clearGlobal":
 		if q.Version != db.Version {
 			return nil, fmt.Errorf("In anderem Fenster geändert · neu laden")
 		}

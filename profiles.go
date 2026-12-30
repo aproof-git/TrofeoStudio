@@ -21,8 +21,10 @@ type Profile struct {
 	Log                   bool
 	Warn                  values
 	Other                 *Variant
+	LocalActivation       bool `json:",omitempty"`
 }
 type DB struct {
+	Defaults map[string]SensorDefaults `json:",omitempty"`
 	Profiles []Profile
 	Active   *Profile
 	Hash     string
@@ -93,7 +95,7 @@ perf_log=false`)
 			c["lhm"] = "true"
 			c["lhm_url"] = "hwmon"
 		}
-		list = append(list, Profile{id, []string{"Duel", "Apex", "Prism", "Focus", "Original", "Mood Gaming", "Mood Focus", "Thermal", "Horizon Pro", "Neon"}[i], l, "", c, map[string]string{}, false, opt.WarnC, wide(id)})
+		list = append(list, Profile{id, []string{"Duel", "Apex", "Prism", "Focus", "Original", "Mood Gaming", "Mood Focus", "Thermal", "Horizon Pro", "Neon"}[i], l, "", c, map[string]string{}, false, opt.WarnC, wide(id), false})
 	}
 	return list
 }
