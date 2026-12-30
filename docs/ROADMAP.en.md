@@ -17,6 +17,14 @@ Validate [Setup and System](SYSTEM.en.md) on both platforms. Test autostart afte
 
 ## Future plans
 
-1.6 focuses on templates and media. From 1.7 we plan to evaluate direct USB communication using HID or WinUSB on Windows and a suitable Linux interface. 1.8 targets rendering and sensors, followed by standalone operation and hardening in 1.9. The goal for 2.0 is independent operation after hardware testing.
+| Version | Planned focus |
+|---|---|
+| 1.6 | Rework ten distinct templates, animated GIF backgrounds, configurable colour themes and more dynamic editor fields. |
+| 1.7 | Evaluate native USB communication through HID or WinUSB on Windows and a suitable Linux interface. |
+| 1.8 | Develop rendering and sensor integration. |
+| 1.9 | Standalone operation, hardening and integration tests. |
+| 2.0 | Independent operation on Windows and Linux after hardware validation; target Windows code signing. |
 
-[Report an issue](https://github.com/aproof-git/TrofeoStudio/issues/new/choose) · [Contribute](../CONTRIBUTING.en.md)
+These are planning targets, not released features. USB backend selection and signing feasibility remain subject to validation.
+
+Reports with OS, driver version, hardware and reproducible steps help with validation. [Report an issue](https://github.com/aproof-git/TrofeoStudio/issues/new/choose) · [Contribute](../CONTRIBUTING.en.md)

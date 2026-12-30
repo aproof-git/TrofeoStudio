@@ -2,13 +2,36 @@
 
 # Trofeo Studio 1.5.0
 
+![Trofeo Studio — designed for Thermalright Trofeo Vision 9.16](docs/branding/banner.svg)
+
 [![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
 [![CI](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-GPL--3.0--or--later-blue)](LICENSE)
-![Platforms](https://img.shields.io/badge/Windows_x64_%C2%B7_Linux_x86__64-1.5.0-16766b)
+![Platforms](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux%20x86__64-16766b)
+![Vendor: Thermalright](https://img.shields.io/badge/vendor-Thermalright-7863ef)
 
 Design dashboards for the Thermalright Trofeo Vision 9.16 in a local browser. Arrange temperatures, fan speeds and game FPS in portrait or landscape, save profiles and send a dashboard to the display over USB.
+
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [New in 1.5](#new-in-15)
+- [Stable downloads · 1.5.0](#stable-downloads--150)
+- [Quick start](#quick-start)
+- [Compatibility](#compatibility)
+- [Profiles](#profiles)
+- [Updates and backup](#updates-and-backup)
+- [Editor](#editor)
+- [Media](#media)
+- [Sensors](#sensors)
+- [Parameters and logs](#parameters-and-logs)
+- [Autostart](#autostart)
+- [Troubleshooting](#troubleshooting)
+- [Development](#development)
+- [Credits and licence](#credits-and-licence)
+
+</details>
 
 ## New in 1.5
 
@@ -35,7 +58,7 @@ Choose **Deutsch** or **English** in the header. After setup Studio stores the l
 | Windows x64 | [ZIP](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/TrofeoStudio-1.5.0-Windows-x64.zip) | [Windows](#windows) |
 | Linux x86_64 | [TAR.GZ](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/TrofeoStudio-1.5.0-Linux-x86_64.tar.gz) | [Linux](#linux) |
 
-[SHA-256 checksums](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/SHA256SUMS.txt) · [All releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Changes](CHANGELOG.en.md) · [Roadmap](docs/ROADMAP.en.md)
+[SHA-256 checksums](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/SHA256SUMS.txt) · [All releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Changes](CHANGELOG.en.md) · [Roadmap](docs/ROADMAP.en.md) · [Contributing](CONTRIBUTING.en.md) · [Builds and releases](docs/RELEASE.en.md)
 
 ![Horizon Pro in portrait mode](docs/screenshots/overview-en.png)
 
@@ -47,11 +70,13 @@ Extract the complete package to a permanent writable folder. Keep Studio and its
 
 ### Windows
 
+The Windows executable is unsigned and requests administrator privileges. Extract it into a writable directory where only trusted users can modify files.
+
 On Windows 11 x64, verify the [package hashes](docs/RELEASE.en.md), then start `TrofeoStudio.exe`. The browser opens locally. Keep `trofeo_lcd.exe` beside Studio. For hardware readings, enable the local web server in [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor). Close other software controlling the display.
 
 ### Linux
 
-Use a graphical session with glibc 2.39 or newer. See the [Linux guide](docs/Linux.en.md) for libraries, USB permissions, systemd and Steam.
+Use a graphical session with glibc 2.39 or newer, libudev and libpulse. See the [Linux guide](docs/Linux.en.md) for libraries, USB permissions, systemd and Steam.
 
 ```bash
 mkdir -p "$HOME/.local/opt"
@@ -60,7 +85,7 @@ cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ```
 
-Check that every file passes verification. Run `./trofeo-studio` as your normal user. The terminal prints the session URL. Studio uses hwmon by default.
+Check that every file passes verification. Run `./trofeo-studio` as your normal user. The terminal prints the session URL. Studio uses hwmon by default. Configure [USB permissions](docs/Linux.en.md) before using the physical display.
 
 ### First dashboard
 
@@ -70,6 +95,15 @@ Check that every file passes verification. Run `./trofeo-studio` as your normal 
 4. Choose **Apply to LCD**. Studio validates the profile and backs up the configuration before activation. Check the physical display. Later edits remain drafts until applied.
 
 ## Compatibility
+
+| Device specification | Value |
+|---|---|
+| Target device | Thermalright Trofeo Vision 9.16 |
+| USB ID | `0416:5408` |
+| Resolution | 1920 × 462 landscape; 462 × 1920 portrait |
+| Built-in profiles | 10, each with both orientations |
+
+The upstream renderer also supports the Trofeo Vision 11.3 and 6.86. Studio layouts and previews target the 9.16; other panel sizes may require adjustments. Practical tests used AMD Ryzen and NVIDIA GeForce. Intel and Radeon hardware validation remains open; see the [roadmap](docs/ROADMAP.en.md).
 
 | Component | Windows x64 | Linux x86_64 |
 |---|---|---|
@@ -81,6 +115,22 @@ Check that every file passes verification. Run `./trofeo-studio` as your normal 
 | Audio | Windows audio | PulseAudio or PipeWire with PulseAudio support |
 
 Studio manages profiles, media, sensor assignments and logging. The renderer draws frames and drives USB. Hardware, permissions and drivers determine which readings are available. The target resolution is 462 × 1920 or 1920 × 462.
+
+### Component responsibilities
+
+Studio runs on `127.0.0.1` with a varying local port. Both packages include Studio and the renderer. Normal startup does not require Python or Node.js; the optional Linux power service uses Python.
+
+| Component | Purpose |
+|---|---|
+| Linux hwmon | Default local sensor source |
+| NVML / nvidia-smi | NVIDIA-specific readings |
+| [Linux power service and MangoHud](docs/Linux.en.md) | CPU package power when RAPL cannot be read, and game FPS |
+| [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases) | Additional temperatures, RPM, live values, peaks and CSV; recommended for Thermal and Horizon Pro |
+| [PawnIO](https://github.com/namazso/PawnIO) | Direct renderer readings for supported AMD Ryzen CPUs; LHM can provide missing CPU readings |
+| Vendor GPU drivers | GPU load, clocks, temperature and power, depending on hardware |
+| [FFmpeg](https://ffmpeg.org/download.html) | Video backgrounds; not required for images or animated GIFs |
+
+Weather and other online renderer features may contact external services. Defaults contain no weather location or personal sensor mappings; LHM and both logging options are disabled.
 
 ## Profiles
 
@@ -101,7 +151,7 @@ Studio manages profiles, media, sensor assignments and logging. The renderer dra
 
 ![Landscape preview](docs/screenshots/landscape-en.png)
 
-Choose portrait or landscape before arranging elements. Each orientation has its own layout. Check both versions before applying. Use **Rotate 180°** for an upside-down display.
+Choose portrait or landscape before arranging elements. Each orientation stores its own layout, layers, tile arrangement, background scaling, position and offsets. Media, sensor mappings and logging are shared. Thermal arranges its 16 tiles in two rows in landscape; Horizon Pro places CPU, GPU, cooling and memory temperatures side by side. Use **Trofeo PNG** to check the selected orientation with the renderer before applying. Check both versions before applying. Use **Rotate 180°** for an upside-down display.
 
 ## Updates and backup
 
@@ -158,9 +208,11 @@ text x=5 y=10 w=90 anchor=l size=4 color=@COLORCPU@ text="CPU @CPU@ C   MAX @MAX
 
 ![Parameter search](docs/screenshots/parameters-en.png)
 
-Search by key or description and hover for help. Blank fields use renderer defaults. ↻ calls for a renderer restart. Expert mode exposes raw settings. For example, `layout = default:30, weather:5` alternates 30 seconds of the default screen with five seconds of weather. Use `layout = custom` for editor layers. Configuration may contain plain-text credentials.
+The parameter catalogue contains 389 fields from the Trofeo 3.20.0 schema. Search by key, category or description and hover for help. Blank fields use renderer defaults. ↻ calls for a renderer restart. Expert mode exposes raw settings. For example, `layout = default:30, weather:5` alternates 30 seconds of the default screen with five seconds of weather. Use `layout = custom` for editor layers. Configuration may contain plain-text credentials.
 
 Enable sensors and **Sensor CSV** per profile, apply and wait for a full sample. Reset active peaks before benchmarking. Keep Studio running, then disable CSV and apply again. Logs in `StudioData/Logs/` contain timestamps with time zone, status and 29 readings (25 in 1.3.0). CSV uses semicolons and decimal commas in both languages. Missing values stay empty. The separate `perf_log=true` option records rendering performance in `trofeo-perf.txt` about once a minute for the first display.
+
+Each application starts a new session. If neither dynamic Studio placeholders nor CSV logging are active, Studio does not collect peaks in the background. Logs remain until manually deleted. The snapshot retention limit is configured under **System**.
 
 ## Autostart
 
@@ -183,6 +235,8 @@ See [XDG autostart](docs/Linux.en.md#desktop-login) for removal and troubleshoot
 Use the [renderer instructions](https://github.com/haven80/trofeo-lcd-rs/blob/main/docs/AUTOSTART.md) for the LCD. Check the path of any existing `TrofeoLCD` task. For live placeholders and CSV, enable Studio autostart under **System**. This creates or updates the separate Studio task. **Remove Studio autostart** removes only that task. Arrange for LHM to start if you use it. **Quit Studio** stops logging and live readings. The Windows renderer may continue displaying other elements.
 
 ## Troubleshooting
+
+**Privacy:** Configuration and backups may contain locations, local paths and plain-text credentials. Share only the version, profile name, error message and anonymized excerpts. Keep the session URL and complete LHM data private.
 
 ![Checks and startup settings](docs/screenshots/checks-en.png)
 
@@ -223,7 +277,7 @@ go test ./...
 go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o .\dist\TrofeoStudio.exe .
 ```
 
-Copy the release renderer into `dist`. Studio checks its SHA-256 digest. A different build of the same version can have a different hash.
+Copy `trofeo_lcd.exe` from the Windows release into `dist`. The source archive contains no precompiled programs. Studio checks its SHA-256 digest. A different build of the same version can have a different hash.
 
 ```text
 8b9a3e93bd74926b9ff2e3f2ecb22e51be4930b39a295f4ff35414b8125cdf35
@@ -234,6 +288,8 @@ Get-FileHash .\dist\trofeo_lcd.exe -Algorithm SHA256
 ```
 
 ### Tests and documentation
+
+The [CI workflow](.github/workflows/ci.yml) tests Go on Windows and Linux, checks JavaScript, Rust and the Windows cross-build, and provides both packages as artifacts. The Linux job builds the native renderer and checks PNG output for all ten profiles in both orientations. Windows process startup, UAC, scheduled tasks and physical USB output require separate target-system tests.
 
 ```bash
 go vet ./...
@@ -262,3 +318,5 @@ CHROME=/usr/bin/chromium python tools/browser_test.py /tmp/trofeo-studio-test --
 ## Credits and licence
 
 Trofeo Studio is released under [GPL-3.0-or-later](LICENSE). It uses [trofeo-lcd-rs](https://github.com/haven80/trofeo-lcd-rs). See [third-party notices](THIRD_PARTY.en.md).
+
+Trofeo Studio is an independent open-source project targeting the Thermalright Trofeo Vision 9.16. It is not affiliated with, endorsed by, or sponsored by Thermalright.

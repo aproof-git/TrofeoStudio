@@ -1,12 +1,14 @@
 **Deutsch** · [English](CHANGELOG.en.md)
 
-# Trofeo Studio 1.5.0
+# Änderungsverlauf
+
+## Trofeo Studio 1.5.0
 
 - [Einrichtung und System](docs/SYSTEM.md) führen zum ersten Profil und prüfen USB, Renderer, Medien, Sensoren und Autostart. Der LCD-Renderer lässt sich separat stoppen.
 - Versionierte Sicherungen mit einstellbarem Limit und Rücksicherung. Medien separat sichern.
 - Studio und Anleitungen auf Deutsch und Englisch. Erweiterte Intel- und Radeon-Messwerte je nach Quelle, automatische DIMM- und NVMe-Zuordnung und gerundetes GPU-Delta in der Vorschau.
 
-# Trofeo Studio 1.3.0
+## Trofeo Studio 1.3.0
 
 - Windows x64 und Linux x86_64 erhalten gemeinsame Profile, Sensorverwaltung und automatisierte Release-Pakete.
 - Linux unterstützt den nativen USB-Renderer, hwmon, NVIDIA über NVML, optionale CPU-Paketleistung über RAPL und Spiel-FPS über MangoHud.
@@ -16,22 +18,22 @@
 
 Bekannte Einschränkungen betreffen Hintergrundeffekte in der Live-Vorschau und die Kombination aus Hintergrundbild und Effekt. Je nach Sensorbezeichnung ist eine manuelle Zuordnung erforderlich.
 
-# Trofeo Studio 1.3.0-beta.2
+## Trofeo Studio 1.3.0-beta.2
 
 - Gemeinsame Sensorzuordnung mit Live-Werten, technischen Details, Mehrfachbelegung und JSON-Diagnose.
 - Linux mit optionaler NVML-Abfrage für zwei Lüfterkanäle, CPU-Last und Package-Leistung. Der optionale Watt-Dienst ist in docs/Linux.md beschrieben.
 - Neue CSV- und Layoutfelder VRAM_USED, VRAM_TOTAL, BOARD und CHIPSET. Manuelle Zuordnungen bleiben erhalten.
 
-# Trofeo Studio 1.3.0-beta.1
+## Trofeo Studio 1.3.0-beta.1
 
 - Linux x86_64 mit nativem Renderer, USB-Berechtigungen über udev und Autostart über XDG.
 - Eigene Datenablage pro Benutzer und Linux-Sensorquellen über hwmon und optional nvidia-smi.
 - Optionale FPS-Datei für Linux und Vorschautest für beide Ausrichtungen aller zehn Profile.
 - Die Windows-Version 1.2.0 bleibt unverändert.
 
-# Trofeo Studio 1.2.0
+## Trofeo Studio 1.2.0
 
-## Querformat für das Trofeo Vision 9.16
+### Querformat für das Trofeo Vision 9.16
 
 Alle zehn Profile enthalten eigene Layouts für 1920 × 462 und 462 × 1920 Pixel. Damit entfällt die bisherige Übernahme der Hochformatpositionen in die Querformatansicht ([Issue #1](https://github.com/aproof-git/TrofeoStudio/issues/1)).
 
@@ -41,10 +43,10 @@ Alle zehn Profile enthalten eigene Layouts für 1920 × 462 und 462 × 1920 Pixe
 - Die Sammelprüfung berücksichtigt beide Ausrichtungen. Beim Rendern prüft Studio die PNG-Abmessungen für das 9.16.
 - Anwendung, Profile und Dokumentation verwenden den einheitlichen Produktnamen **Trofeo Studio**. Profil 10 heißt **Neon**.
 
-## Update
+### Update
 
 Beim ersten Start sichert Studio die Profilbibliothek aus Version 1.1.0 und ergänzt die zweite Ansicht. Eigene Layouts lassen sich anschließend für die neue Ausrichtung anpassen. Zur Aktivierung das gewünschte Profil erneut auf das LCD anwenden.
 
-## Plattform und Tests
+### Plattform und Tests
 
 Windows x64 mit trofeo-lcd-rs 3.20.0. Die Studio-EXE ist nicht digital signiert. Die automatisierten Tests decken die Profilverwaltung, die Migration und die Browseransicht ab. Die Prüfung mit Windows-Renderer und physischem Display steht noch aus.
