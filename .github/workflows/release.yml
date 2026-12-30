@@ -1,0 +1,62 @@
+name: Studio release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      channel: ${{ steps.guard.outputs.channel }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: guard
+        run: |
+          channel=$(python3 tools/ci_package.py channel)
+          git merge-base --is-ancestor HEAD "origin/$channel"
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+  build:
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+  publish:
+    needs: [validate, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: studio-*
+          merge-multiple: true
+          path: assets
+      - name: Verify tag and publish both packages
+        working-directory: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ needs.validate.outputs.channel }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          remote=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)
+          test "$remote" = "$GITHUB_SHA"
+          prefix="TrofeoStudio-${tag#v}"
+          win="$prefix-Windows-x64.zip"
+          linux="$prefix-Linux-x86_64.tar.gz"
+          unzip -tq "$win"
+          tar -tzf "$linux" >/dev/null
+          sha256sum "$win" "$linux" > SHA256SUMS.txt
+          flags=()
+          if [[ "$CHANNEL" == develop ]]; then flags+=(--prerelease --latest=false); fi
+          gh release create "$tag" "$win" "$linux" SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --title "Trofeo Studio ${tag#v}" "${flags[@]}"
