@@ -89,6 +89,10 @@ perf_log=false`)
 			}
 			c["layout"] = "tiles"
 		}
+		if nativeDefaults {
+			c["lhm"] = "true"
+			c["lhm_url"] = "hwmon"
+		}
 		list = append(list, Profile{id, []string{"Duel", "Apex", "Prism", "Focus", "Original", "Mood Gaming", "Mood Focus", "Thermal", "Horizon Pro", "Neon"}[i], l, "", c, map[string]string{}, false, opt.WarnC, wide(id)})
 	}
 	return list
@@ -126,7 +130,7 @@ func validate(p Profile) error {
 		return fmt.Errorf("Medium fehlt in BG · %s", c["background"])
 	}
 	a := addrRE.FindStringSubmatch(c["lhm_url"])
-	if len(a) < 3 || !inRange(a[2], 1, 65535) {
+	if !native(p) && (len(a) < 3 || !inRange(a[2], 1, 65535)) {
 		return fmt.Errorf("LHM lokal · http://127.0.0.1:8085")
 	}
 	if !inRange(c["lhm_interval"], 1, 60) {
@@ -238,6 +242,9 @@ func (p Profile) conf() string {
 	s := "# Trofeo Studio · " + p.ID + "\r\n"
 	for _, k := range keys {
 		v := p.C[k]
+		if k == "lhm_url" && native(p) {
+			v = bridgeURL
+		}
 		if k == "layout" && v == "custom" {
 			v = "xs-" + p.ID
 		}

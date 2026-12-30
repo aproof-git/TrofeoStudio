@@ -17,7 +17,7 @@ def shot(name):
 
 
 with sync_playwright() as pw:
-    server = subprocess.Popen([exe], stdout=subprocess.PIPE, text=True)
+    server = subprocess.Popen([exe,"--offline","--no-browser","--data-dir",str(root)], stdout=subprocess.PIPE, text=True)
     try:
         url = server.stdout.readline().strip()
         b = pw.chromium.launch(
@@ -187,11 +187,11 @@ with sync_playwright() as pw:
         f("#orientation").select_option("portrait")
         assert page.evaluate("p.Layout") == portrait
         f("#orientation").select_option("landscape")
-        click("Auf LCD anwenden ↗")
+        click("Offline übernehmen")
         page.wait_for_function("()=>!pending")
         assert "Testprofil" in f("#active").inner_text()
         f("#list button").nth(8).click()
-        click("Auf LCD anwenden ↗")
+        click("Offline übernehmen")
         page.wait_for_function("()=>!pending")
         click("Prüfung")
         click("Alle prüfen")

@@ -1,3 +1,16 @@
+# Prüfprotokoll · 1.3.0-beta.1
+
+Linux x86_64 mit Go 1.25.4, Rust 1.91.1 und Chromium. Die lokalen Go-Tests mit Race Detector, der Editorlauf im Browser und die JavaScript-Syntaxprüfung waren erfolgreich. Die Tests für Lüfter und NVIDIA verwenden simulierte Eingaben. Der Prozesslebenszyklus wurde mit einem Ersatzprozess getestet.
+
+`tools/linux_smoke.py` hat mit den Linux-Binärdateien alle zehn Profile in 462 × 1920 und 1920 × 462 als PNG ausgegeben. Der Test prüft außerdem den zweiten Programmstart, die Sensorabfrage, einen GIF-Pfad, unveränderte Konfiguration nach der Vorschau und das Beenden. Er prüft keine laufende Animation.
+
+## Abnahme auf dem Zielgerät
+
+- USB-Zugriff als normaler Desktop-Benutzer und Profilwechsel zwischen beiden Ausrichtungen prüfen.
+- Temperatur, Pumpen- und Lüfterwerte mit Referenzmessungen vergleichen. CSV-Aufzeichnung prüfen.
+- GIF-Schleife und Audioanalyse unter realer Last beobachten.
+- Nach erneuter Anmeldung das letzte angewendete Profil und die aktualisierten Sensorwerte prüfen.
+
 # Prüfprotokoll · 1.2.0
 
 ## Durchgeführte Prüfungen

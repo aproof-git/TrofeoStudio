@@ -471,3 +471,4 @@ aside {
   .landscape #stage {grid-area:2/1/3/4;min-height:0;margin:6px 0}
   .landscape #preview p {grid-column:1/-1;margin:0}
 }
+\n.brand { width:auto; white-space:nowrap }\n.brand small { font-size:11px; letter-spacing:0 }\n
