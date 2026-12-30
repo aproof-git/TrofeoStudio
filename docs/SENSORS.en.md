@@ -12,7 +12,7 @@
 4. Choose **Save as global defaults**. This saves the draft too. Profiles with the same source inherit activation, mappings and fan names. Existing overrides take precedence.
 5. Check **Global · On** in another profile. To opt out, choose **Off · this profile only** and disable sensor CSV. **Save** updates the draft. **Apply to LCD** updates the display.
 
-![Global activation with simulated Linux data](screenshots/global.png)
+![Global activation with simulated Linux data](screenshots/global-en.png)
 
 ## Overrides
 
@@ -46,7 +46,7 @@ For support, record the source, profile, OS and Studio version. Load sensors and
 
 ## Intel and Radeon
 
-The 1.4 development build extends Studio, custom layouts and CSV. Built-in renderer tiles have independent sources.
+Version 1.5 extends Studio, custom layouts and CSV. Built-in renderer tiles have independent sources.
 
 - **Windows** — Check Intel CPU Package, P/E cores, GPU Core, Hot Spot, memory and fans in LHM. Mark CCD as **Not installed** for Intel.
 - **Linux** — Use hwmon with coretemp and cpufreq for Intel. Radeon uses amdgpu and available DRM values. CPU package power requires a readable counter or the optional service.

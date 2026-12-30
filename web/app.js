@@ -26,7 +26,7 @@ function fold(a, t) {
   return d
 }
 const body = $('#body'),
-  tabs = ['Profil', 'Editor', 'Medien', 'Sensoren', 'Parameter', 'Prüfung'],
+  tabs = ['Profil', 'Editor', 'Medien', 'Sensoren', 'Parameter', 'Prüfung', 'System'],
   kinds = [
     'text',
     'rect',
@@ -181,7 +181,7 @@ function view() {
     ),
   )
   body.replaceChildren()
-  ;[home, editor, media, sensors, params, checks][tab]()
+  ;[home, editor, media, sensors, params, checks, systemCenter][tab]()
   paint()
 }
 function oriented(source, to) {
@@ -874,24 +874,7 @@ function checks() {
     D.Platform === 'linux' ? tr('XDG-Autostart öffnet Studio bei der Desktop-Anmeldung ohne Browser und startet den Treiber bei aktivem Profil und verbundenem Display. Programme am selben Ort belassen.') : tr('Den Treiber-Autostart separat einrichten. Für dynamische Sensoren und CSV kann die zusätzliche Studio-Aufgabe das Studio ohne Browser starten. Die EXE muss am selben Ort bleiben.'),
   )
   r = row(d)
-  for (let mode of ['on', 'off'])
-    btn(
-      r,
-      mode === 'on'
-        ? tr('Studio-Autostart einrichten')
-        : tr('Studio-Autostart entfernen'),
-      async () => {
-        if (
-          confirm(
-            tr('Studio-Aufgabe ') +
-              (mode === 'on' ? tr('einrichten oder ersetzen?') : tr('entfernen?')),
-          )
-        ) {
-          await api('login', { Mode: mode })
-          msg(tr('Autostart geändert'))
-        }
-      },
-    )
+  btn(r, 'System · Autostart', () => {tab=6;view()})
   note(
     d,
     D.Platform === 'linux' ? tr('Das Schließen des Tabs lässt Studio weiterlaufen. Ein erneuter Start öffnet die Oberfläche. Studio beenden stoppt auch den eigenen Treiber.') : tr('Fenster schließen lässt Studio weiterlaufen. Erneuter EXE-Start öffnet die Oberfläche. „Studio beenden“ stoppt den Hintergrunddienst.'),

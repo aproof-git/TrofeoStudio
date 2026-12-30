@@ -2,7 +2,7 @@
 
 # Roadmap
 
-## 1.4 · Windows and Linux
+## Windows and Linux · ongoing validation
 
 - Check Intel temperatures and load against a reference. Report package power only with a source.
 - Validate Radeon temperature, clocks, load, VRAM and fan RPM. Keep missing readings visible.
@@ -11,8 +11,12 @@
 - FX01 — Compare moving effects in the live preview with both LCD orientations.
 - FX02 — Keep effects visible over a background image across profile changes and restarts.
 
-## 1.5 · First-run setup (planned)
+## 1.5 · Regression tests
 
-Offer language, display detection, orientation and an offline path. Check LHM on Windows or hwmon on Linux. Suggest sensor mappings and ask users to confirm fan assignments. Preview a starter profile before applying it. Offer autostart as an explicit choice. Allow skipping and reopening setup without overwriting existing profiles.
+Validate [Setup and System](SYSTEM.en.md) on both platforms. Test autostart after signing in again, recovery with custom profiles and independent renderer shutdown. FX01 and FX02 remain open pending visual comparison.
 
-Timing depends on testing. [Report an issue](https://github.com/aproof-git/TrofeoStudio/issues/new/choose) with OS, driver, hardware and steps. [Contribute](../CONTRIBUTING.en.md)
+## Future plans
+
+1.6 focuses on templates and media. From 1.7 we plan to evaluate direct USB communication using HID or WinUSB on Windows and a suitable Linux interface. 1.8 targets rendering and sensors, followed by standalone operation and hardening in 1.9. The goal for 2.0 is independent operation after hardware testing.
+
+[Report an issue](https://github.com/aproof-git/TrofeoStudio/issues/new/choose) · [Contribute](../CONTRIBUTING.en.md)

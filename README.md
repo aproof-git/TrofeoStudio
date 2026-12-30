@@ -1,35 +1,43 @@
 **Deutsch** · [English](README.en.md)
 
-# Trofeo Studio
+# Trofeo Studio 1.5.0
 
 [![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
 [![CI](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml)
 [![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue)](LICENSE)
-![Plattformen](https://img.shields.io/badge/Windows_x64_%C2%B7_Linux_x86__64-1.3.0-16766b)
+![Plattformen](https://img.shields.io/badge/Windows_x64_%C2%B7_Linux_x86__64-1.5.0-16766b)
 
 **Gestalte dein Dashboard für das Thermalright Trofeo Vision 9.16 im lokalen Browser.** Platziere Temperaturen, Drehzahlen und Spiel-FPS im Hoch- oder Querformat. Speichere eigene Profile und übertrage das gewünschte Layout per USB auf das Display.
 
-### 1.5.0 · Testversion
+## Neu in 1.5
+
+**Windows x64 und Linux x86_64** · [Pakete und Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.5.0)
+
+[Einrichtung und System](docs/SYSTEM.md) · [Sensoren](docs/SENSORS.md) · [Linux](docs/Linux.md) · [Tests](docs/TESTING.md) · [Änderungen](CHANGELOG.md)
+
+**System** prüft USB, Renderer, Profile, Medien und Sensoren. Hier kannst du den Autostart verwalten, die Profilbibliothek sichern und einen früheren Stand wiederherstellen.
+
+![Systemzustand mit Beispieldaten](docs/screenshots/system-de.png)
 
 **Einrichtung** startet bei einer neuen Profilbibliothek. Bei bestehenden Installationen öffnest du den Assistenten links. Wähle Studio- und LCD-Sprache, Ausrichtung, Sensoren und Vorlage. Prüfe die Momentaufnahme und ordne Lüfter nach der Verkabelung zu. Ohne Quelle wähle **Später einrichten**. Eine PNG-Vorschau benötigt den passenden Renderer. Autostart bleibt ohne Zustimmung unverändert. Studio sichert die Profilbibliothek und speichert ein neues Profil. Erst **Auf LCD anwenden** ändert das Display.
 
 **trofeo_lcd.exe beenden** stoppt unter Windows den Renderer dieser Installation in derselben Sitzung. Bei älteren Instanzen kann eine zweite Bestätigung für erzwungenes Beenden erscheinen. Eine unterbrochene USB-Übertragung kann ein erneutes Verbinden erfordern. **LCD-Dienst stoppen** beendet unter Linux den von Studio gestarteten Renderer. Studio, der optionale Watt-Dienst und Autostart bleiben erhalten. Zum Neustart das Profil erneut anwenden.
 
-### Funktionen ab 1.4.0
+### Sprache und Hardware
 
-Wähle in der Kopfzeile **Deutsch** oder **English**. Studio merkt sich die Auswahl pro Datenordner nach der Einrichtung in `StudioData/profiles.json` und liest ältere Einstellungen aus `StudioData/language.txt`. Deine Entwürfe, die LCD-Sprache, Profilnamen, Sensor-IDs und Konfigurationsschlüssel bleiben erhalten. Die unten verlinkte stabile Version 1.3.0 hat diese Auswahl noch nicht.
+Wähle in der Kopfzeile **Deutsch** oder **English**. Studio merkt sich die Auswahl pro Datenordner nach der Einrichtung in `StudioData/profiles.json` und liest ältere Einstellungen aus `StudioData/language.txt`. Deine Entwürfe, die LCD-Sprache, Profilnamen, Sensor-IDs und Konfigurationsschlüssel bleiben erhalten.
 
-Der Entwicklungszweig erweitert die Sensorverwaltung für Intel-CPUs und AMD Radeon. Die [Testanleitung](docs/SENSORS.md#intel-und-radeon-in-140) beschreibt die neuen Rollen und die GPU-Auswahl. Hardwaretests sind noch offen. Die folgenden Downloads enthalten die stabile Version 1.3.0.
+Studio erweitert die Sensorverwaltung für Intel-CPUs und AMD Radeon. Die [Testanleitung](docs/SENSORS.md#intel-und-radeon-in-15) beschreibt die neuen Rollen und die GPU-Auswahl. Hardwaretests sind noch offen.
 
-### Downloads für 1.3.0
+## Stabile Downloads · 1.5.0
 
 | System | Paket | Einstieg |
 |---|---|---|
-| Windows x64 | [ZIP herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/TrofeoStudio-1.3.0-Windows-x64.zip) | [Windows starten](#windows-starten) |
-| Linux x86_64 | [TAR.GZ herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/TrofeoStudio-1.3.0-Linux-x86_64.tar.gz) | [Linux starten](#linux-starten) |
+| Windows x64 | [ZIP herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/TrofeoStudio-1.5.0-Windows-x64.zip) | [Windows starten](#windows-starten) |
+| Linux x86_64 | [TAR.GZ herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/TrofeoStudio-1.5.0-Linux-x86_64.tar.gz) | [Linux starten](#linux-starten) |
 
-Die Paketlinks und [SHA-256-Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/SHA256SUMS.txt) sind ab Veröffentlichung verfügbar. [Alle Releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Änderungen](CHANGELOG.md) · [Sensoren einrichten](docs/SENSORS.md) · [Roadmap](docs/ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [Builds und Releases](docs/RELEASE.md)
+[SHA-256-Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.5.0/SHA256SUMS.txt) für 1.5.0. [Alle Releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Änderungen](CHANGELOG.md) · [Sensoren einrichten](docs/SENSORS.md) · [Roadmap](docs/ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [Builds und Releases](docs/RELEASE.md)
 
 ![Trofeo Studio mit der Profilauswahl links, den Einstellungen in der Mitte und der Hochformatvorschau von Horizon Pro rechts](docs/screenshots/overview.png)
 
@@ -39,7 +47,7 @@ Die Paketlinks und [SHA-256-Prüfsummen](https://github.com/aproof-git/TrofeoStu
 
 ## Schnellstart
 
-Lade das Paket für dein System aus der Tabelle oben herunter. Entpacke das vollständige Archiv an einem dauerhaften Ort. Studio und der zugehörige Renderer müssen im selben Ordner bleiben. Für die erste Vorschau brauchst du einen Browser. Das LCD und zusätzliche Sensorquellen kannst du später einrichten.
+Wähle das Paket für dein Betriebssystem aus der Tabelle. Entpacke das vollständige Archiv an einem dauerhaften Ort. Studio und der zugehörige Renderer müssen im selben Ordner bleiben. Für die erste Vorschau brauchst du einen Browser. Das LCD und zusätzliche Sensorquellen kannst du später einrichten.
 
 ### Windows starten
 
@@ -53,7 +61,7 @@ Das x86_64-Paket benötigt glibc ab 2.39, libudev und libpulse. Öffne ein Termi
 
 ```bash
 mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.3.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.5.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
 cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ```
@@ -70,7 +78,7 @@ Wenn die Prüfsummen stimmen, starte Studio als normaler Benutzer mit `./trofeo-
 
 ## Kompatibilität
 
-| Merkmal | Stand der Version 1.3.0 |
+| Merkmal | Trofeo Vision 9.16 |
 |---|---|
 | Zielplattform | Windows 11 x64 oder Linux x86_64 mit lokalem Webbrowser |
 | Zielgerät | Thermalright Trofeo Vision 9.16, USB-ID `0416:5408` |
@@ -260,8 +268,8 @@ Die Auswahllisten filtern nach Einheit. Bei mehreren gleichnamigen Sensoren den 
 | `RAD`, `REAR`, `TOP`, `PUMP` | Drehzahlen der ausgewählten Lüfter und der Pumpe in RPM |
 | `GPU1`, `GPU2` | Drehzahlen der Grafikkartenlüfter |
 | `CPU_W`, `GPU_W` | Leistungsaufnahme in Watt |
-| `CPU_MAX`, `CPU_MHZ` | Ab 1.4 heißester gemeldeter Kern in °C und höchster gemeldeter CPU-Takt in MHz |
-| `GPU_MEM_MHZ`, `GPU_PPT_W` | Ab 1.4 Speichertakt in MHz und separat gemeldete GPU-PPT in Watt |
+| `CPU_MAX`, `CPU_MHZ` | Heißester gemeldeter Kern in °C und höchster gemeldeter CPU-Takt in MHz |
+| `GPU_MEM_MHZ`, `GPU_PPT_W` | Speichertakt in MHz und separat gemeldete GPU-PPT in Watt |
 | `GPU_MHZ` | GPU-Takt in MHz, bei LHM beispielsweise GPU Core in der Gruppe Clocks |
 | `CPU_LOAD`, `GPU_LOAD` | CPU- und GPU-Auslastung in Prozent |
 | `VRAM_USED`, `VRAM_TOTAL` | Belegter und gesamter Grafikspeicher in MiB |
@@ -340,16 +348,18 @@ Beide Optionen gelten pro Profil und werden beim Anwenden wirksam. Die CSV-Datei
 3. Studio während der Messung laufen lassen. Das Browserfenster kann geschlossen werden.
 4. Nach dem Benchmark Sensor-CSV deaktivieren und das Profil erneut anwenden. Die abgeschlossene Messreihe liegt unter `StudioData/Logs/`.
 
-Jedes erneute Anwenden beginnt eine neue Sitzung. Wenn weder dynamische Studio-Platzhalter noch die CSV-Aufzeichnung aktiv sind, sammelt Studio im Hintergrund keine Maxima. Protokolle und Sicherungen bleiben bis zur manuellen Löschung erhalten.
+Jedes erneute Anwenden beginnt eine neue Sitzung. Wenn weder dynamische Studio-Platzhalter noch die CSV-Aufzeichnung aktiv sind, sammelt Studio im Hintergrund keine Maxima. Protokolle bleiben bis zur manuellen Löschung erhalten. Für neue Sicherungspunkte gilt das Limit unter **System**.
 
 ## Autostart
+
+In 1.5 findest du den Status und die Schaltflächen unter **System**. In 1.3.0 liegen die Schaltflächen unter **Prüfung**.
 
 Wende das gewünschte Profil einmal mit **Auf LCD anwenden** an. Beim nächsten Anmelden soll die zuletzt angewendete Fassung erscheinen. Ein gespeicherter Entwurf allein genügt dafür nicht.
 
 ### Linux · Studio und LCD gemeinsam starten
 
 1. Starte `./trofeo-studio` im normalen Betrieb ohne `--offline`. Bei einem eigenen Datenordner gib ihn wie gewohnt mit `--data-dir` an.
-2. Öffne **Prüfung → Studio-Autostart einrichten** und bestätige. Studio legt im Benutzerkonto einen XDG-Autostarteintrag an. Die [Linux-Anleitung](docs/Linux.md#studio-bei-der-desktop-anmeldung-starten) beschreibt auch den Wechsel des Datenordners.
+2. Öffne **System → Studio-Autostart einrichten** und bestätige. Studio legt im Benutzerkonto einen XDG-Autostarteintrag an. Die [Linux-Anleitung](docs/Linux.md#studio-bei-der-desktop-anmeldung-starten) beschreibt auch den Wechsel des Datenordners.
 3. Melde dich vom grafischen Desktop ab und wieder an. Studio startet im Hintergrund ohne Browserfenster. Bei aktivem Profil und zugänglichem USB-Display startet Studio den Renderer selbst.
 4. Zum Bearbeiten starte Studio mit demselben Datenordner erneut. Dadurch öffnet sich die laufende Sitzung im Browser.
 
@@ -359,7 +369,7 @@ Der Eintrag liegt normalerweise unter `~/.config/autostart/trofeo-studio.desktop
 grep '^Exec=' "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/trofeo-studio.desktop"
 ```
 
-Die Zeile enthält den Programmpfad, `--silent` und `--data-dir`. Nach einem Umzug richte den Autostart aus dem neuen Ordner erneut ein. **Prüfung → Studio-Autostart entfernen** löscht den Eintrag. **Studio beenden** stoppt die aktuelle Sitzung samt dem von Studio gestarteten Renderer. Das Schließen des Browser-Tabs lässt beide weiterlaufen.
+Die Zeile enthält den Programmpfad, `--silent` und `--data-dir`. Nach einem Umzug richte den Autostart aus dem neuen Ordner erneut ein. **System → Studio-Autostart entfernen** löscht den Eintrag. **Studio beenden** stoppt die aktuelle Sitzung samt dem von Studio gestarteten Renderer. Das Schließen des Browser-Tabs lässt beide weiterlaufen.
 
 Wenn das Display nach der Anmeldung dunkel bleibt, prüfe [USB-Rechte](docs/Linux.md#usb-ausgabe), aktives Profil und den Pfad in der Exec-Zeile. Schließe ein verspätet erkanntes Display an und wende das Profil erneut an. Bei Rendererfehlern hilft `StudioData/renderer.log` im Datenordner.
 
@@ -370,7 +380,7 @@ Richte die benötigten Komponenten für die Windows-Anmeldung einzeln ein.
 | Komponente | Einrichtung |
 |---|---|
 | LCD-Treiber | Die [Autostart-Anleitung des Originalprojekts](https://github.com/haven80/trofeo-lcd-rs/blob/main/docs/AUTOSTART.md) verwenden. Eine vorhandene Aufgabe `TrofeoLCD` muss auf die richtige `trofeo_lcd.exe` zeigen. |
-| Studio | **Prüfung → Studio-Autostart einrichten** erstellt oder ersetzt nach Bestätigung die Aufgabe `TrofeoStudio`. Bei einem Upgrade wird eine bestehende Studio-Aufgabe unter ihrem bisherigen Namen weiterverwendet. Sie startet `TrofeoStudio.exe --silent` mit erhöhten Rechten und ohne Browserfenster. |
+| Studio | **System → Studio-Autostart einrichten** erstellt oder ersetzt nach Bestätigung die Aufgabe `TrofeoStudio`. Bei einem Upgrade wird eine bestehende Studio-Aufgabe unter ihrem bisherigen Namen weiterverwendet. Sie startet `TrofeoStudio.exe --silent` mit erhöhten Rechten und ohne Browserfenster. |
 | LibreHardwareMonitor | Für LHM-Profile den Start separat einrichten und nach der Anmeldung den lokalen Webserver prüfen. |
 
 Die Studio-Aufgabe allein startet den LCD-Treiber nicht. **Studio-Autostart entfernen** löscht ausschließlich die Studio-Aufgabe.
@@ -379,7 +389,7 @@ Das Schließen des Browsers lässt Studio weiterlaufen. Ein erneuter Start der E
 
 ## Fehlersuche
 
-**Warum fehlt ein Hintergrundeffekt?** In 1.3.0 kann die Live-Vorschau Effekte auslassen. Auch ein Hintergrundbild kann den Effekt verdecken. Zum Eingrenzen das Bild im Entwurf entfernen und den Effekt auf dem LCD testen.
+**Warum fehlt ein Hintergrundeffekt?** Die Live-Vorschau kann Effekte auslassen. Auch ein Hintergrundbild kann den Effekt verdecken. Zum Eingrenzen das Bild im Entwurf entfernen und den Effekt auf dem LCD testen.
 
 **Warum erscheinen Striche statt Messwerten?** Quelle und Aktivierung prüfen. Unter **Sensoren zuordnen** die lokalen Sensoren laden und den Gerätepfad kontrollieren. Weitere Hinweise zu [FPS, Drehzahl und Leistung](docs/SENSORS.md).
 
@@ -432,7 +442,7 @@ Alle relativen Datenpfade in dieser Anleitung beziehen sich auf den jeweiligen D
 | `StudioData/session` | Lokale Sitzungsadresse während der Laufzeit |
 | `BG/` | Eigene Medien, separat zu sichern |
 
-Vor jedem Anwenden sichert Studio die Konfiguration und die Profilbibliothek mit demselben Zeitstempel. Zur Wiederherstellung Studio beenden und das gewünschte Dateipaar als `trofeo.conf` und `StudioData/profiles.json` zurückkopieren. Anschließend Studio starten und das Profil erneut anwenden.
+Nutze **System → Wiederherstellen** für [Sicherungen aus 1.5](docs/SYSTEM.md#profilbibliothek-wiederherstellen). Nur bei alten Dateipaaren ohne Versionsrahmen kannst du nach Beenden von Studio und Renderer die zugehörigen Originaldateien zurückkopieren.
 
 **Datenschutz bei Supportanfragen**
 
@@ -496,6 +506,8 @@ go test -race -count=1 -v ./...
 node --check web/i18n.js
 node --check web/app.js
 node --check web/editor.js
+node --check web/setup.js
+node --check web/system.js
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o TrofeoStudio.exe .
 ```

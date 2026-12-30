@@ -79,6 +79,9 @@ func load() error {
 			return e
 		}
 	}
+	if e := rollbackRestore(); e != nil {
+		return e
+	}
 	if _, e := os.Stat("trofeo.conf"); os.IsNotExist(e) {
 		if e := write("trofeo.conf", "panel = trofeo-9.16\r\norientation = portrait\r\nlayout = default\r\nperf_log = false\r\n"); e != nil {
 			return e
@@ -389,11 +392,10 @@ func persist(p Profile, op string) error {
 	if e != nil {
 		return e
 	}
-	stem := data + "Backup/" + time.Now().Format("20060102-150405.000000000")
-	if e = write(stem+".conf", string(old)); e != nil {
+	if e = checkpoint("apply"); e != nil {
 		return e
 	}
-	if e = write(stem+".json", contents(dbfile)); e != nil {
+	if e = trimPoints(); e != nil {
 		return e
 	}
 	file := p.layoutFile()
@@ -439,6 +441,13 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 	if e := json.NewDecoder(http.MaxBytesReader(w, r.Body, 5<<20)).Decode(&q); e != nil {
 		return nil, e
 	}
+	if op == "loginStatus" {
+		return startupState(), nil
+	}
+	var usb string
+	if op == "health" {
+		usb = displayState()
+	}
 	mu.Lock()
 	defer mu.Unlock()
 	p := q.P
@@ -447,6 +456,35 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		p = db.resolveSensors(p)
 	}
 	switch op {
+	case "health":
+		return health(db.resolveSensors(p), usb), nil
+	case "backups":
+		return backupList()
+	case "checkpoint", "restore", "retention":
+		if q.Version != db.Version {
+			return nil, fmt.Errorf("In anderem Fenster geändert · neu laden")
+		}
+		switch op {
+		case "checkpoint":
+			if err := checkpoint("manual"); err != nil {
+				return nil, err
+			}
+		case "retention":
+			n, err := strconv.Atoi(q.Mode)
+			if err != nil || n < 3 || n > 50 {
+				return nil, fmt.Errorf("3–50")
+			}
+			if err = write(retentionFile, strconv.Itoa(n)); err != nil {
+				return nil, err
+			}
+		case "restore":
+			return nil, restorePoint(q.Mode)
+		}
+		if err := trimPoints(); err != nil {
+			return nil, err
+		}
+		return backupList()
+
 	case "stopDriver":
 		if q.Mode != "stop" && q.Mode != "force" {
 			return nil, fmt.Errorf("Invalid stop mode")
@@ -483,7 +521,10 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 			if err := validate(d.resolveSensors(p)); err != nil {
 				return nil, err
 			}
-			if err := write(data+"Backup/"+time.Now().Format("20060102-150405.000000000")+"-setup.json", contents(dbfile)); err != nil {
+			if err := checkpoint("setup"); err != nil {
+				return nil, err
+			}
+			if err := trimPoints(); err != nil {
 				return nil, err
 			}
 			d.Profiles = append(slices.Clone(d.Profiles), p)
@@ -551,7 +592,25 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		}
 		return nil, nil
 	case "login":
-		return nil, login(q.Mode == "on")
+		if offline || (q.Mode != "on" && q.Mode != "off") {
+			return nil, fmt.Errorf("startup.invalid")
+		}
+		want := q.Mode
+		before := startupState()
+		if before == want {
+			return want, nil
+		}
+		if before == "unknown" || before == "multiple" {
+			return nil, fmt.Errorf("startup.unknown")
+		}
+		if err := login(want == "on"); err != nil {
+			return nil, err
+		}
+		after := startupState()
+		if after != want {
+			return nil, fmt.Errorf("startup.verify")
+		}
+		return after, nil
 	}
 	return nil, fmt.Errorf("Unbekannte Aktion")
 }

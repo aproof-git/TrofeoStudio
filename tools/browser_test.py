@@ -5,6 +5,7 @@ from pathlib import Path
 # Never open the server in a user's installation.
 work = tempfile.TemporaryDirectory()
 root = Path(work.name)
+os.environ["XDG_CONFIG_HOME"] = str(root / "xdg")
 exe = shutil.copy2(sys.argv[1], root / "server")
 shots = Path(__file__).resolve().parents[1] / "docs/screenshots"
 
@@ -288,6 +289,16 @@ with sync_playwright() as pw:
         page.reload()
         f("html[lang=en]").wait_for()
         assert not f("#wizard").is_visible()
+        assert not errors, errors
+        click("System")
+        f("#health-results .health-line").first.wait_for()
+        f("#startup-state .health-line").first.wait_for()
+        f("#backup-now").click()
+        page.wait_for_function("()=>!pending && document.querySelector('.recovery-entry')?.innerText.includes('Manual')")
+        version = page.evaluate("D.DB.Version")
+        f(".recovery-entry button").first.click()
+        page.wait_for_function("()=>!pending && document.querySelector('.recovery-entry')?.innerText.includes('Before restore')")
+        assert page.evaluate("D.DB.Version") == version + 1
         assert not errors, errors
         print("Browser PASS")
         b.close()

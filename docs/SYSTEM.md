@@ -1,0 +1,49 @@
+**Deutsch** · [English](SYSTEM.en.md)
+
+# System und Einrichtung in Trofeo Studio 1.5
+
+[Startseite](../README.md) · [Sensoren](SENSORS.md) · [Linux](Linux.md) · [Testanleitung](TESTING.md)
+
+## Erstes Profil anlegen
+
+![Erste Seite der Einrichtung auf Deutsch](screenshots/setup-de.png)
+
+1. Öffne **Einrichtung** in der Seitenleiste. Bei einer neuen Bibliothek startet der Assistent von selbst. **Überspringen** lässt die bisherige Anzeige unverändert.
+2. Wähle die Sprache für Studio und das LCD getrennt. Richte das Profil passend zur Montage aus.
+3. Prüfe unter Windows die lokale LHM-Quelle und unter Linux hwmon. Ohne Messwerte kannst du die [Zuordnung](SENSORS.md) später nachholen. Vergleiche die Lüfterkanäle mit der Verkabelung.
+4. Vergib einen Namen und prüfe das Startprofil. Aktiviere Autostart nur, wenn Studio bei der Anmeldung starten soll.
+5. Schließe die Einrichtung ab. Prüfe den neuen Entwurf und wähle **Auf LCD anwenden**, sobald er die aktuelle Anzeige ersetzen soll.
+
+## Systemzustand prüfen
+
+![Systemzustand mit simulierten Messwerten](screenshots/system-de.png)
+
+Die Abbildung zeigt Beispieldaten. Öffne **System** und wähle nach einer Änderung **Erneut prüfen**.
+
+| Anzeige | Was du prüfen kannst |
+|---|---|
+| USB und Renderer | USB-Erkennung und laufender Prozess sind getrennte Signale. Modell und Ausrichtung stammen aus dem aktiven Profil. Kontrolliere die Bildausgabe am Panel. |
+| Konfiguration und Medien | Prüfe externe Änderungen an `trofeo.conf`, beide Profilausrichtungen und fehlende Mediendateien. |
+| Sensoren und Zuordnung | Die Abfrage nutzt den gewählten Entwurf. Zeit und Dauer beziehen sich auf die Abfrage. Das Alter einzelner Hardwarewerte kann unbekannt sein. Fehlende oder doppelte Rollen unter **Sensoren** kontrollieren. |
+| Leistung | Bei aktivem Performance-Log liest Studio die letzte passende Zeile eines höchstens zwei Minuten alten Logs. FPS beziehen sich auf das LCD. Spiel-FPS werden separat erfasst. |
+
+## Autostart verwalten
+
+Unter **System → Studio-Autostart** prüft Studio den aktuellen Eintrag. Nach einem Umzug den Pfad kontrollieren und den Eintrag bei Bedarf ersetzen. Testinstallationen können denselben Eintrag verwenden. Änderungen im Offline-Modus sind gesperrt.
+
+- **Windows** prüft die Aufgaben `TrofeoStudio` und `TrofeoStudioX3D`. Bei zwei Treffern beide in der Aufgabenplanung prüfen. Die LCD-Aufgabe bleibt unabhängig.
+- **Linux** prüft den [XDG-Eintrag](Linux.md#daten-und-autostart) mit Programm- und Datenpfad. Der optionale Watt-Dienst bleibt unabhängig.
+
+Das Entfernen wirkt ab der nächsten Anmeldung. Mit **trofeo_lcd.exe beenden** bzw. **LCD-Dienst stoppen** stoppst du den laufenden Renderer. Zum Neustart das Profil anwenden.
+
+## Profilbibliothek wiederherstellen
+
+1. Speichere offene Entwürfe. Wähle **System → Jetzt sichern**. Vor dem Anwenden, beim Abschluss der Einrichtung und vor dem Wiederherstellen sichert Studio den bisherigen Stand auch automatisch.
+2. Stoppe den LCD-Renderer. Sichere externe Änderungen an `trofeo.conf` separat. Stelle fehlende Medien bereit.
+3. Wähle unter **System** den Zeitpunkt und prüfe Profilanzahl und aktives Profil. **Wiederherstellen** ersetzt die gesamte Bibliothek einschließlich Zuordnungen und gespeicherter Einstellungen.
+4. Studio prüft Prüfsumme, Format und Profile. Bei einem aktiven Profil erstellt es die LCD-Konfiguration neu. Ohne aktives Profil bleibt `trofeo.conf` unverändert. Prüfe das Ergebnis und wende dein Profil erneut an.
+5. Für einen Rückweg wähle **Vor Wiederherstellung**. Nach einem Abbruch versucht Studio beim nächsten Start den vorherigen Stand wiederherzustellen. Bei einem Fehler den gesamten Datenordner samt `StudioData/restore.pending` erhalten.
+
+**Aufbewahrung** gilt für 3 bis 50 Sicherungspunkte unter `StudioData/Backup/`, standardmäßig 15. Ein kleineres Limit kann ältere Punkte sofort löschen. Frühere Dateisicherungen bleiben erhalten. Die neuen JSON-Dateien enthalten einen Versionsrahmen und eignen sich nicht als direkter Ersatz für `profiles.json`.
+
+**Vor einem Update** Studio und Renderer beenden und den vollständigen Datenordner separat kopieren. Medien, Logs, Autostart und Aufbewahrungslimit werden vom Wiederherstellungspunkt nicht zurückgesetzt. Die gleichnamige `.conf` ist eine separate Referenzkopie. Sichere Dateien vertraulich, da sie Zugangsdaten enthalten können.

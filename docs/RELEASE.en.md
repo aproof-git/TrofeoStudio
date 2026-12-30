@@ -2,6 +2,8 @@
 
 # Builds and releases
 
+**1.5.0** · Check new text, instructions and screenshots in both languages. Complete [acceptance testing](TESTING.en.md) on Windows and Linux before release. Only link published downloads.
+
 ## Test builds
 
 Download studio-windows and studio-linux from Studio checks within 14 days. Extract the GitHub artifact, then the ZIP or TAR.GZ inside. The interface displays `dev-<commit>`. Pull requests, pushes to main and develop, and manual runs trigger checks. A newer commit can supersede an earlier PR run.
