@@ -1,14 +1,21 @@
 # Trofeo Studio
 
-[![CI · main](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml) · [Builds und Releases](docs/RELEASE.md)
+[![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
+[![CI](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml)
+[![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue)](LICENSE)
+![Plattformen](https://img.shields.io/badge/Windows_x64_%C2%B7_Linux_x86__64-1.3.0-16766b)
 
-**Dashboard-Editor für das Thermalright Trofeo Vision 9.16**
+**Gestalte dein Dashboard für das Thermalright Trofeo Vision 9.16 im lokalen Browser.** Platziere Temperaturen, Drehzahlen und Spiel-FPS im Hoch- oder Querformat. Speichere eigene Profile und übertrage das gewünschte Layout per USB auf das Display.
 
-1.3.0 · Linux x86_64 · Windows x64 · Deutsch · [GPL-3.0-or-later](LICENSE)
+### Downloads für 1.3.0
 
-Das **Thermalright Trofeo Vision 9.16** ist ein 9,16-Zoll-LCD, das per USB mit dem PC verbunden wird. Im PC-Gehäuse montiert, zeigt es beispielsweise die Bildrate eines Spiels, die Temperaturen von CPU und GPU oder die Drehzahl einer Kühlmittelpumpe an. So bleiben die Messwerte auch bei Vollbildanwendungen sichtbar.
+| System | Paket | Einstieg |
+|---|---|---|
+| Windows x64 | [ZIP herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/TrofeoStudio-1.3.0-Windows-x64.zip) | [Windows-Schnellstart](#schnellstart) |
+| Linux x86_64 | [TAR.GZ herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/TrofeoStudio-1.3.0-Linux-x86_64.tar.gz) | [Installation und USB-Zugriff](docs/Linux.md) |
 
-Mit **Trofeo Studio** lassen sich diese Anzeigen im lokalen Webbrowser gestalten, als Profile speichern und auf das LCD übertragen. Ein Profil kombiniert Layout, Datenquellen und Hintergrund. Für Benchmarks kann Studio zusätzlich Spitzenwerte erfassen und Messreihen als CSV aufzeichnen.
+Die Paketlinks und [SHA-256-Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/SHA256SUMS.txt) sind ab Veröffentlichung verfügbar. [Alle Releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Änderungen](CHANGELOG.md) · [Sensoren einrichten](docs/SENSORS.md) · [Roadmap](docs/ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [Builds und Releases](docs/RELEASE.md)
 
 ![Trofeo Studio mit der Profilauswahl links, den Einstellungen in der Mitte und der Hochformatvorschau von Horizon Pro rechts](docs/screenshots/overview.png)
 
@@ -48,6 +55,19 @@ Für den ersten Funktionstest reichen das Windows-Paket und ein aktueller Browse
 | Treiber | [haven80/trofeo-lcd-rs](https://github.com/haven80/trofeo-lcd-rs), mitgelieferter Build 3.20.0 |
 
 Der Treiber unterstützt auch die Modelle Trofeo Vision 11.3 und 6.86. Ihre Auflösungen und Seitenverhältnisse unterscheiden sich vom 9.16. Die mitgelieferten Layouts und die Entwurfsvorschau sind auf das 9.16 abgestimmt. Bei anderen Panelgrößen können Anpassungen erforderlich sein.
+
+### Funktionen und Hardware
+
+| Funktion | Windows x64 | Linux x86_64 |
+|---|---|---|
+| Editor, zehn Profile, Hoch- und Querformat | Ja | Ja |
+| Sensorquelle für Studio | LibreHardwareMonitor (LHM) | hwmon oder lokales LHM |
+| NVIDIA GeForce RTX 4080 SUPER | LHM | NVML, eingeschränkter Ersatz über nvidia-smi |
+| CPU-Leistung im Ryzen-Testsystem | LHM, Messpunkt Package | RAPL, optionaler Watt-Dienst |
+| Spiel-FPS | Windows-Renderer mit ETW | MangoHud oder externe FPS-Datei |
+| Autostart | Aufgabenplanung | XDG |
+
+Die Praxistests erfolgten mit AMD Ryzen und NVIDIA GeForce. Verfügbare Messpunkte hängen von Hardware und Treiber ab. Angaben zu Intel-CPUs und AMD-GPUs stehen in der [Roadmap](docs/ROADMAP.md).
 
 ### Aufgaben der Komponenten
 
@@ -152,14 +172,14 @@ Bei zu dunklen Motiven zuerst `background_dim` reduzieren. Im Profil Thermal zus
 
 ## Sensoren
 
-**Thermal** und **Horizon Pro** verwenden unterschiedliche Datenwege. Für die Kacheln von Thermal wertet der Trofeo-Treiber die eingetragenen Lüfternamen aus. Für Horizon Pro und die Sensor-CSV liest Studio einzelne Messpunkte aus LibreHardwareMonitor. Bei Verwendung beider Profile lohnt es sich, die Zuordnung für beide Ansichten zu überprüfen.
+**Thermal** und **Horizon Pro** verwenden unterschiedliche Datenwege. Für die Kacheln von Thermal wertet der Trofeo-Treiber die eingetragenen Lüfternamen aus. Für Horizon Pro und die Sensor-CSV liest Studio die gewählte Quelle. [Anleitung mit Beispielen für Windows und Linux](docs/SENSORS.md). Bei Verwendung beider Profile lohnt es sich, die Zuordnung für beide Ansichten zu überprüfen.
 
 ### LibreHardwareMonitor verbinden
 
 1. LibreHardwareMonitor als Administrator starten und **Options → Remote Web Server → Run** aktivieren. Der Standardport ist `8085`.
-2. In Studio das gewünschte Profil auswählen und unter **Sensoren** die Option **LHM aktiv** auf `true` setzen.
+2. In Studio das gewünschte Profil auswählen und unter **Sensoren** **LHM aktiv** auf `true` setzen oder **Global · Ein** beibehalten.
 3. Als Adresse `http://127.0.0.1:8085` ohne den Zusatz `/data.json` eintragen. Das voreingestellte Messintervall beträgt zwei Sekunden.
-4. **Sensoren zuordnen · je Profil → Lokale Sensoren laden** öffnen. Dieser Befehl ruft die Messpunkte auch dann einmalig ab, wenn der laufende Abruf deaktiviert ist.
+4. **Sensoren zuordnen · je Profil → Lokale Sensoren laden** öffnen. Dieser Befehl lädt die Messpunkte für die Vorschau auch dann, wenn der laufende Abruf deaktiviert ist.
 
 Für den Betrieb auf demselben PC genügt der lokale Zugriff. Eine Portweiterleitung ist nicht erforderlich. Die lokale Adresse in Studio begrenzt nur das Ziel der Abfrage. Die Erreichbarkeit des LHM-Webservers im Netzwerk hängt von dessen Einstellungen und der Firewall ab.
 
@@ -185,7 +205,7 @@ Im Namensfeld den in LHM angezeigten Namen eintragen, beispielsweise `Fan #2`. S
 
 ### Messpunkte je Profil auswählen
 
-![Zuordnung von Messpunkten mit einer simulierten Pumpe aus LibreHardwareMonitor](docs/screenshots/sensors.png)
+![Zuordnung von Messpunkten mit einer simulierten Pumpe im Offline-Test](docs/screenshots/sensors.png)
 
 Die Auswahllisten filtern nach Einheit. Bei mehreren gleichnamigen Sensoren den vollständigen Gerätepfad prüfen. Für ein Laufwerk beispielsweise die aktuelle Temperatur auswählen. Ein ebenfalls in °C angegebener Warn- oder Grenzwert würde eine konstante Zahl liefern.
 
@@ -292,6 +312,11 @@ Die Studio-Aufgabe allein startet den LCD-Treiber nicht. **Studio-Autostart entf
 Das Schließen des Browsers lässt Studio weiterlaufen. Ein erneuter Start der EXE öffnet die Oberfläche wieder. **Studio beenden** stoppt die Aufzeichnung und setzt dynamische Messwerte auf Striche. Der Treiber kann die übrigen Elemente weiterhin anzeigen.
 
 ## Fehlersuche
+
+**Warum fehlt ein Hintergrundeffekt?** In 1.3.0 kann die Live-Vorschau Effekte auslassen. Auch ein Hintergrundbild kann den Effekt verdecken. Zum Eingrenzen das Bild im Entwurf entfernen und den Effekt auf dem LCD testen.
+
+**Warum erscheinen Striche statt Messwerten?** Quelle und Aktivierung prüfen. Unter **Sensoren zuordnen** die lokalen Sensoren laden und den Gerätepfad kontrollieren. Weitere Hinweise zu [FPS, Drehzahl und Leistung](docs/SENSORS.md).
+
 
 ![Profilprüfung mit Ergebnissen für die zehn Vorlagen und Optionen zum Autostart](docs/screenshots/checks.png)
 
