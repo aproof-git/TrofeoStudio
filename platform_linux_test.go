@@ -115,6 +115,15 @@ func TestLinuxDriverLifecycle(t *testing.T) {
 	if !running() || !strings.Contains(contents("args"), "--config") {
 		t.Fatal("start")
 	}
+	if force, err := stopRenderer(false); force || err != nil || running() {
+		t.Fatal("stop renderer", force, err)
+	}
+	if force, err := stopRenderer(false); force || err != nil {
+		t.Fatal("repeat stop", err)
+	}
+	if err := startDriver(); err != nil || !running() {
+		t.Fatal("restart", err)
+	}
 	linuxStop()
 	if running() {
 		t.Fatal("stop")

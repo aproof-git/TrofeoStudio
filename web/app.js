@@ -101,8 +101,32 @@ async function init(id, t = 0) {
     t,
   )
   if (D.Issue) msg(localMessage(D.Issue), true)
+  $('#setup').disabled = false
+  if (D.DB.Setup === 'pending' && !id && !D.DB.Active) openSetup()
 }
-function render() {
+$('#stop-driver').onclick = async () => {
+  if (pending || !confirm(tr('LCD-Treiber stoppen? Studio und Autostart bleiben unverändert.'))) return
+  const stop = $('#stop-driver')
+  stop.disabled = pending = true
+  msg(tr('LCD-Treiber wird gestoppt …'))
+  try {
+    let result = await api('stopDriver',{Mode:'stop'})
+    if (result.ForceRequired && result.Driver &&
+        confirm(tr('Der LCD-Treiber antwortet nicht auf die Stopp-Anfrage. Erzwungenes Beenden kann die USB-Übertragung unterbrechen. Trotzdem beenden?'))) {
+      result = await api('stopDriver',{Mode:'force'})
+    }
+    D.Driver = result.Driver
+    D.PlatformInfo = result.PlatformInfo
+    updateDriverStatus()
+    msg(result.Driver ? tr('LCD-Treiber läuft noch.') : tr('LCD-Treiber gestoppt. Zum Starten Profil erneut anwenden.'),result.Driver)
+  } finally {
+    pending = false
+    stop.disabled = !D.Driver
+  }
+}
+function updateDriverStatus() {
+  $('#stop-driver').textContent = D.Platform === 'linux' ? tr('LCD-Dienst stoppen') : tr('trofeo_lcd.exe beenden')
+  $('#stop-driver').disabled = !D.Driver
   let act = D.DB.Active
   if (D.Platform === 'linux') {
     $('#active').title = localMessage(D.PlatformInfo)
@@ -116,6 +140,10 @@ function render() {
     (act
       ? act.Name + (act.C.orientation === 'landscape' ? tr(' · Querformat') : tr(' · Hochformat')) + (act.Log ? tr(' · CSV an') : '')
       : tr('Noch kein Studio-Profil aktiv'))
+}
+function render() {
+  const act = D.DB.Active
+  updateDriverStatus()
   $('#name').value = p.Name
   $('#dirty').textContent = dirty ? '●' : ''
   $('#del').hidden = D.Factory.some((x) => x.ID === p.ID) || p.ID === act?.ID
@@ -501,6 +529,9 @@ function media() {
   search.oninput = list
   list()
 }
+const unitOf = k => ['RAD','REAR','TOP','PUMP','GPU1','GPU2'].includes(k) ? 'RPM'
+    : k.startsWith('VRAM_') ? 'MiB' : k.endsWith('_W') ? 'W'
+    : k.endsWith('LOAD') ? '%' : k.endsWith('MHZ') ? 'MHz' : k === 'DELTA' ? 'K' : '°C'
 function sensors() {
   const linux = D.Platform === 'linux'
   let d = card(linux ? tr('Linux-Sensoren') : 'LibreHardwareMonitor')
@@ -577,9 +608,6 @@ function sensors() {
   note(mapping,tr('Mehrere GPUs? Wähle bei GPU die Kerntemperatur der gewünschten Karte. Die Automatik verwendet dann deren Sensoren. CPU_MAX zeigt den heißesten erkannten Kern, CPU_MHZ den höchsten gemeldeten Kerntakt. GPU_PPT_W bleibt getrennt von GPU_W.'))
   const controls = row(mapping), fields = el('div', mapping, null, 'sensorMap')
   const summary = el('p', mapping, '', 'mapInfo')
-  const unitOf = k => ['RAD','REAR','TOP','PUMP','GPU1','GPU2'].includes(k) ? 'RPM'
-    : k.startsWith('VRAM_') ? 'MiB' : k.endsWith('_W') ? 'W'
-    : k.endsWith('LOAD') ? '%' : k.endsWith('MHZ') ? 'MHz' : k === 'DELTA' ? 'K' : '°C'
   const short = i => {
     const path = i.Label.split(' / '), chip = path.find(x => x.includes(' · '))
     if (!chip) return [path.length > 2 ? path.at(-3) : '', i.Name].filter(Boolean).join(' · ')

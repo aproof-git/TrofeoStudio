@@ -1,5 +1,15 @@
 'use strict'
 const english = {
+  'Einrichtung': 'Setup',
+  'LCD stoppen': 'Stop LCD',
+  'LCD-Dienst stoppen': 'Stop LCD service',
+  'trofeo_lcd.exe beenden': 'Stop trofeo_lcd.exe',
+  'Entwurf zuerst speichern.': 'Save the draft first.',
+  'LCD-Treiber stoppen? Studio und Autostart bleiben unverändert.': 'Stop the LCD driver? Studio and startup settings will stay unchanged.',
+  'Der LCD-Treiber antwortet nicht auf die Stopp-Anfrage. Erzwungenes Beenden kann die USB-Übertragung unterbrechen. Trotzdem beenden?': 'The LCD driver did not respond to the stop request. Forcing it to exit may interrupt USB transfer. Force quit?',
+  'LCD-Treiber gestoppt. Zum Starten Profil erneut anwenden.': 'LCD driver stopped. Apply a profile to start it again.',
+  'LCD-Treiber läuft noch.': 'LCD driver is still running.',
+  'LCD-Treiber wird gestoppt …': 'Stopping LCD driver …',
   "Profil": "Profile",
   "Medien": "Media",
   "Sensoren": "Sensors",
@@ -497,6 +507,7 @@ const germanHelp = {
   "fps_source": "auto = die Frames, die durch Windows-Ereignisse gezählt werden (wie PresentMon), sonst die Radeon-Treiberfigur; etw = nur die erste; Treiber = nur die Radeon-Treiber (exklusive Vollbildspiele). Wenn die Zahl falsch ist, führen Sie trofeo_lcd.exe --fps-diag als Administrator aus, während das Spiel vorne ist und senden Sie die Ausgabe"
 }
 const messages = {
+  'Mehrere LCD-Prozesse dieser Installation aktiv. Bitte einzeln prüfen.':'Multiple LCD processes from this installation are running. Check each separately.',
   'In anderem Fenster geändert · neu laden':'Changed in another window · reload Studio',
   'Format ungültig':'Invalid format','Datei leer oder größer als 256 MiB':'File empty or larger than 256 MiB',
   'Keine Bild- oder Videodatei':'Expected an image or video file',

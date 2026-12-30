@@ -10,9 +10,15 @@
 
 Design dashboards for the Thermalright Trofeo Vision 9.16 in a local browser. Arrange temperatures, fan speeds and game FPS in portrait or landscape, save profiles and send a dashboard to the display over USB.
 
-## Development version 1.4.0
+## 1.5.0 development build
 
-Choose **Deutsch** or **English** in the header. Studio saves your choice in `StudioData/language.txt` for this data folder. Changing the interface language leaves your draft, LCD language, profile names, sensor IDs and configuration keys intact. See [Intel and Radeon testing](docs/SENSORS.en.md#intel-and-radeon) for hardware checks still pending. The downloads below are for 1.3.0. Screenshots show German controls and sample data.
+**Setup** opens automatically for a new profile library. Existing users can open it in the sidebar. Choose Studio and LCD languages, orientation, sensor source and starter profile. Review the snapshot and check fan wiring. Choose **Set up later** to continue without sensors. PNG preview requires the matching renderer. Autostart changes only on request. Studio backs up the library and saves a new profile. Choose **Apply to LCD** to update the display.
+
+**Stop trofeo_lcd.exe** targets the renderer in this Windows installation and session. Older processes may require separate confirmation to force quit. Interrupted USB transfers can require reconnecting the panel. **Stop LCD service** stops the Linux renderer launched by Studio. Studio, the optional power service and startup settings stay intact. Apply a profile again to restart.
+
+## Features from 1.4.0
+
+Choose **Deutsch** or **English** in the header. After setup Studio stores the language in `StudioData/profiles.json`. Earlier installations use `StudioData/language.txt`. Changing the interface language leaves your draft, LCD language, profile names, sensor IDs and configuration keys intact. See [Intel and Radeon testing](docs/SENSORS.en.md#intel-and-radeon) for hardware checks still pending. The downloads below are for 1.3.0. Screenshots show German controls and sample data.
 
 ## Stable downloads · 1.3.0
 

@@ -10,9 +10,15 @@
 
 **Gestalte dein Dashboard für das Thermalright Trofeo Vision 9.16 im lokalen Browser.** Platziere Temperaturen, Drehzahlen und Spiel-FPS im Hoch- oder Querformat. Speichere eigene Profile und übertrage das gewünschte Layout per USB auf das Display.
 
-### Entwicklungsversion 1.4.0
+### 1.5.0 · Testversion
 
-Wähle in der Kopfzeile **Deutsch** oder **English**. Studio merkt sich die Auswahl pro Datenordner in `StudioData/language.txt`. Deine Entwürfe, die LCD-Sprache, Profilnamen, Sensor-IDs und Konfigurationsschlüssel bleiben erhalten. Die unten verlinkte stabile Version 1.3.0 hat diese Auswahl noch nicht.
+**Einrichtung** startet bei einer neuen Profilbibliothek. Bei bestehenden Installationen öffnest du den Assistenten links. Wähle Studio- und LCD-Sprache, Ausrichtung, Sensoren und Vorlage. Prüfe die Momentaufnahme und ordne Lüfter nach der Verkabelung zu. Ohne Quelle wähle **Später einrichten**. Eine PNG-Vorschau benötigt den passenden Renderer. Autostart bleibt ohne Zustimmung unverändert. Studio sichert die Profilbibliothek und speichert ein neues Profil. Erst **Auf LCD anwenden** ändert das Display.
+
+**trofeo_lcd.exe beenden** stoppt unter Windows den Renderer dieser Installation in derselben Sitzung. Bei älteren Instanzen kann eine zweite Bestätigung für erzwungenes Beenden erscheinen. Eine unterbrochene USB-Übertragung kann ein erneutes Verbinden erfordern. **LCD-Dienst stoppen** beendet unter Linux den von Studio gestarteten Renderer. Studio, der optionale Watt-Dienst und Autostart bleiben erhalten. Zum Neustart das Profil erneut anwenden.
+
+### Funktionen ab 1.4.0
+
+Wähle in der Kopfzeile **Deutsch** oder **English**. Studio merkt sich die Auswahl pro Datenordner nach der Einrichtung in `StudioData/profiles.json` und liest ältere Einstellungen aus `StudioData/language.txt`. Deine Entwürfe, die LCD-Sprache, Profilnamen, Sensor-IDs und Konfigurationsschlüssel bleiben erhalten. Die unten verlinkte stabile Version 1.3.0 hat diese Auswahl noch nicht.
 
 Der Entwicklungszweig erweitert die Sensorverwaltung für Intel-CPUs und AMD Radeon. Die [Testanleitung](docs/SENSORS.md#intel-und-radeon-in-140) beschreibt die neuen Rollen und die GPU-Auswahl. Hardwaretests sind noch offen. Die folgenden Downloads enthalten die stabile Version 1.3.0.
 
