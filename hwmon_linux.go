@@ -83,7 +83,9 @@ func hwmon(root string) []device {
 				}
 				if kind == "cpu" {
 					switch strings.ToLower(name) {
-					case "tctl", "package id 0", "cpu_thermal":
+					case "package id 0":
+						name = "CPU Package"
+					case "tctl", "cpu_thermal":
 						name = "Core (Tctl/Tdie)"
 					case "tccd1":
 						name = "CCD1 (Tdie)"
@@ -106,6 +108,9 @@ func hwmon(root string) []device {
 					name = "GPU package"
 				}
 			case "freq":
+				if chip == "amdgpu" && m[2] == "2" {
+					name = "GPU Memory"
+				}
 				value /= 1e6
 				unit, typ = "MHz", "Clock"
 				if kind == "gpu" && m[2] == "1" {
@@ -119,6 +124,9 @@ func hwmon(root string) []device {
 			}
 			id := "/hwmon/" + chip + "/" + digest(bus)[:16] + "/" + key
 			d.Children = append(d.Children, node{Text: name, Type: typ, Value: strconv.FormatFloat(value, 'f', 2, 64) + " " + unit, SensorId: id})
+		}
+		if chip == "amdgpu" {
+			radeonMetrics(dir, "/hwmon/amdgpu/"+digest(bus)[:16]+"/", &d)
 		}
 		if len(d.Children) > 0 {
 			devices = append(devices, d)
@@ -245,6 +253,10 @@ func linuxRead() ([]byte, error) {
 		return hwCache.b, nil
 	}
 	devs := hwmon("/sys/class/hwmon")
+	clocks := coreClocks("/sys/devices/system/cpu/cpufreq")
+	if len(clocks.Children) > 0 {
+		devs = append(devs, clocks)
+	}
 	cpu, info := cpuRead()
 	if len(cpu.Children) > 0 {
 		devs = append(devs, cpu)

@@ -31,7 +31,7 @@ func TestNativeSensors(t *testing.T) {
 	p.C["lhm_pump"] = "fan6"
 	p.C["lhm_cpu_fan"] = "fan1"
 	v, list, e := extract(b, p)
-	if e != nil || len(list) != 9 || v["CPU"] != 53.5 || v["GPU"] != 46 || v["GPU_MHZ"] != 2595 || v["GPU_LOAD"] != 70 || v["PUMP"] != 3358 || val(v, "RAD") != "0" || v["HOT"] != 67 {
+	if e != nil || len(list) != 9 || v["CPU"] != 53.5 || val(v, "GPU") != "--" || v["PUMP"] != 3358 || val(v, "RAD") != "0" || val(v, "HOT") != "--" {
 		t.Fatalf("%v %v %v", v, list, e)
 	}
 }
@@ -143,5 +143,38 @@ func TestPowerDelta(t *testing.T) {
 	}
 	if _, ok := p.watts(now.Add(2*time.Second), 1, 0); ok {
 		t.Fatal("reset")
+	}
+}
+
+func TestCoretempRadeon(t *testing.T) {
+	root := t.TempDir()
+	for path, s := range map[string]string{
+		"hwmon0/name": "coretemp", "hwmon0/temp1_input": "61000", "hwmon0/temp1_label": "Package id 0",
+		"hwmon0/temp2_label": "Core 1", "hwmon0/temp2_input": "56000",
+		"hwmon1/name": "amdgpu", "hwmon1/temp1_input": "60000", "hwmon1/temp1_label": "edge",
+		"hwmon1/temp2_input": "80000", "hwmon1/temp2_label": "junction",
+		"hwmon1/temp3_input": "68000", "hwmon1/temp3_label": "mem", "hwmon1/power1_average": "132500000",
+		"hwmon1/device/gpu_busy_percent": "95", "hwmon1/device/mem_info_vram_used": "1073741824",
+		"hwmon1/device/mem_info_vram_total": "8589934592", "hwmon1/fan1_input": "830",
+		"hwmon1/device/pp_dpm_sclk": "0: 40Mhz\n1: 2305Mhz *", "hwmon1/freq2_input": "2200000000",
+		"policy0/scaling_cur_freq": "4800000",
+	} {
+		f := filepath.Join(root, path)
+		if e := os.MkdirAll(filepath.Dir(f), 0700); e != nil {
+			t.Fatal(e)
+		}
+		if e := write(f, s); e != nil {
+			t.Fatal(e)
+		}
+	}
+	raw, _ := json.Marshal(map[string]any{"Children": append(hwmon(root), coreClocks(root))})
+	v, _, e := extract(raw, Profile{})
+	if e != nil {
+		t.Fatal(e)
+	}
+	for k, w := range (values{"CPU": 61, "CPU_MAX": 56, "CPU_MHZ": 4800, "GPU": 60, "HOT": 80, "VRAM": 68, "GPU_W": 132.5, "GPU_LOAD": 95, "GPU_MHZ": 2305, "GPU_MEM_MHZ": 2200, "VRAM_USED": 1024, "VRAM_TOTAL": 8192, "GPU1": 830}) {
+		if v[k] != w {
+			t.Errorf("%s: %v", k, v)
+		}
 	}
 }

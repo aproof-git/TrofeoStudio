@@ -99,7 +99,7 @@ with sync_playwright() as pw:
         page.get_by_text("Sensoren zuordnen · je Profil").click()
         click("Lokale Sensoren laden")
         page.wait_for_function(
-            "()=>document.querySelectorAll('#body details select').length===24"
+            "()=>document.querySelectorAll('#body details select').length===28"
         )
         field = (
             page.locator("#body details select")

@@ -573,6 +573,7 @@ function sensors() {
     mapping,
     'Messpunkte der ausgewählten Quelle zuordnen. Die automatische Zuordnung verwendet die eingetragenen Namen und bekannte Sensorbezeichnungen. Ohne eindeutigen Treffer bleibt der Wert leer.',
   )
+  note(mapping,'Mehrere GPUs? Wähle bei GPU die Kerntemperatur der gewünschten Karte. Die Automatik verwendet dann deren Sensoren. CPU_MAX zeigt den heißesten erkannten Kern, CPU_MHZ den höchsten gemeldeten Kerntakt. GPU_PPT_W bleibt getrennt von GPU_W.')
   const controls = row(mapping), fields = el('div', mapping, null, 'sensorMap')
   const summary = el('p', mapping, '', 'mapInfo')
   const unitOf = k => ['RAD','REAR','TOP','PUMP','GPU1','GPU2'].includes(k) ? 'RPM'
@@ -582,7 +583,7 @@ function sensors() {
     const path = i.Label.split(' / '), chip = path.find(x => x.includes(' · '))
     if (!chip) return [path.length > 2 ? path.at(-3) : '', i.Name].filter(Boolean).join(' · ')
     const [kind, bus, model] = chip.split(' · ')
-    const device = model || ({k10temp:'AMD',coretemp:'Intel',spd5118:'DDR5 '+bus})[kind] || kind
+    const device = model || (kind === 'amdgpu' ? 'Radeon '+bus : '') || ({k10temp:'AMD',coretemp:'Intel',spd5118:'DDR5 '+bus})[kind] || kind
     return device + ' · ' + (i.Name === 'Core (Tctl/Tdie)' ? 'Tctl/Tdie' : i.Name)
   }
   let loaded = false, snapshot, generation = 0
