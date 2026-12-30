@@ -1,3 +1,11 @@
+**Deutsch** · [English](CHANGELOG.en.md)
+
+# Trofeo Studio 1.5.0
+
+- [Einrichtung und System](docs/SYSTEM.md) führen zum ersten Profil und prüfen USB, Renderer, Medien, Sensoren und Autostart. Der LCD-Renderer lässt sich separat stoppen.
+- Versionierte Sicherungen mit einstellbarem Limit und Rücksicherung. Medien separat sichern.
+- Studio und Anleitungen auf Deutsch und Englisch. Erweiterte Intel- und Radeon-Messwerte je nach Quelle, automatische DIMM- und NVMe-Zuordnung und gerundetes GPU-Delta in der Vorschau.
+
 # Trofeo Studio 1.3.0
 
 - Windows x64 und Linux x86_64 erhalten gemeinsame Profile, Sensorverwaltung und automatisierte Release-Pakete.

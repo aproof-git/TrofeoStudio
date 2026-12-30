@@ -1,6 +1,12 @@
+**Deutsch** · [English](CONTRIBUTING.en.md)
+
 # An Trofeo Studio mitarbeiten
 
+**1.5.0** · Neue Texte, Anleitungen und Screenshots in beiden Sprachen prüfen. Vor der Veröffentlichung die [Abnahme](docs/TESTING.md) auf Windows und Linux durchführen. Downloadlinks auf veröffentlichte Pakete beschränken.
+
 Neue Funktionen und Fehlerkorrekturen beginnen auf einem eigenen Branch ab `develop`. Pull Requests gegen `develop` beschreiben die Änderung, die geprüften Plattformen und offene Hardwaretests. Bei Änderungen der Oberfläche gern einen Screenshot mit Beispieldaten beilegen.
+
+Oberfläche und Dokumentation bei Änderungen auf Deutsch und Englisch pflegen. Technische Schlüssel und Einheiten beibehalten.
 
 ## Lokal prüfen
 
@@ -9,8 +15,11 @@ Go gemäß [go.mod](go.mod), Node.js und Python 3 verwenden. Unter Linux zusätz
 ```sh
 go vet ./...
 go test -count=1 ./...
+node --check web/i18n.js
 node --check web/app.js
 node --check web/editor.js
+node --check web/setup.js
+node --check web/system.js
 python3 tools/ci_package.py test
 ```
 

@@ -33,7 +33,7 @@ hidapi = "2"
 rusb = { version = "0.9", features = ["vendored"] }
 rustfft = "6.4.1"
 sysinfo = { version = "0.30", default-features = false }
-thiserror = "1.0"
+thiserror = "2.0"
 tokio = { version = "1", features = ["rt", "net", "time"] }
 ureq = { version = "2", default-features = false, features = ["tls"] }
 

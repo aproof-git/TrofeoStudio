@@ -5,6 +5,7 @@ from pathlib import Path
 # Never open the server in a user's installation.
 work = tempfile.TemporaryDirectory()
 root = Path(work.name)
+os.environ["XDG_CONFIG_HOME"] = str(root / "xdg")
 exe = shutil.copy2(sys.argv[1], root / "server")
 shots = Path(__file__).resolve().parents[1] / "docs/screenshots"
 
@@ -31,9 +32,32 @@ with sync_playwright() as pw:
         page.goto(url)
         f = page.locator
         f("#list button").first.wait_for()
+        f("#wizard[open]").wait_for()
+        f("#cancel-setup").click()
+        f("#setup").click()
+        f("#skip-setup").click()
+        page.wait_for_function("()=>D.DB.Setup==='skipped'")
+        page.reload()
+        f("#list button").first.wait_for()
+        assert not f("#wizard").is_visible()
+        assert f("#stop-driver").is_disabled()
         page.wait_for_timeout(400)
         f("#list button").nth(8).click()
         shot("overview")
+        before = page.evaluate("JSON.stringify(p)")
+        f("#ui-language").select_option("en")
+        f("html[lang=en]").wait_for()
+        assert f("#save").inner_text() == "Save"
+        assert page.evaluate("JSON.stringify(p)") == before
+        page.reload()
+        f("html[lang=en]").wait_for()
+        for label in ["Media", "Editor", "Parameters", "Checks", "Sensors"]:
+            page.get_by_role("button", name=label, exact=True).click()
+        f("#name").fill("Sensoren")
+        f("#ui-language").select_option("de")
+        f("html[lang=de]").wait_for()
+        assert f("#name").input_value() == "Sensoren" and page.evaluate("dirty")
+        page.evaluate("choose(D.DB.Profiles[8])")
 
         def click(t):
             page.get_by_role("button", name=t, exact=True).click()
@@ -72,7 +96,7 @@ with sync_playwright() as pw:
             "**/api/live",
             lambda route: route.fulfill(
                 json={
-                    "V": {"CPU": 54, "GPU": 46, "PUMP": 1920},
+                    "V": {"CPU": 54, "GPU": 50, "HOT": 61.1, "DELTA": 61.1 - 50, "PUMP": 1920},
                     "Status": "TEILWEISE",
                     "Max": {},
                     "Issue": "",
@@ -81,6 +105,17 @@ with sync_playwright() as pw:
             ),
         )
         click("Sensoren")
+        for lang, number in [("de", "11,1"), ("en", "11.1")]:
+            f("#ui-language").select_option(lang)
+            f("html[lang=" + lang + "]").wait_for()
+            for orientation, prefix in [("landscape", "D "), ("portrait", "DELTA ")]:
+                f("#orientation").select_option(orientation)
+                page.wait_for_function(
+                    "expected => document.querySelector('#layers').textContent.includes(expected)",
+                    arg=prefix + number + " K",
+                )
+        f("#ui-language").select_option("de")
+        f("html[lang=de]").wait_for()
         page.locator("#body select").first.select_option("true")
         page.route(
             "**/api/inspect",
@@ -99,7 +134,7 @@ with sync_playwright() as pw:
         page.get_by_text("Sensoren zuordnen · je Profil").click()
         click("Lokale Sensoren laden")
         page.wait_for_function(
-            "()=>document.querySelectorAll('#body details select').length===24"
+            "()=>document.querySelectorAll('#body details select').length===28"
         )
         field = (
             page.locator("#body details select")
@@ -221,6 +256,49 @@ with sync_playwright() as pw:
         click("Löschen")
         page.wait_for_function("()=>!pending")
         assert f("#list button").count() == 10
+        # Stop leaves the editor and its unsaved draft intact.
+        page.route("**/api/stopDriver", lambda route: route.fulfill(json={"Driver":False,"ForceRequired":False}))
+        page.evaluate("()=>{D.Driver=true;updateDriverStatus()}")
+        f("#name").fill("Unsaved")
+        f("#stop-driver").click()
+        page.wait_for_function("()=>!pending && !D.Driver")
+        assert f("#name").input_value()=="Unsaved" and page.evaluate("dirty")
+        page.evaluate("choose(D.DB.Profiles[0])")
+        # Wizard saves a separate profile without changing the active one.
+        previous = page.evaluate("JSON.stringify(D.DB.Active)")
+        f("#setup").click()
+        f("#wizard select").first.select_option("en")
+        f("#next-setup").click()
+        f("#wizard select").first.select_option("landscape")
+        f("#next-setup").click()
+        page.unroute("**/api/inspect")
+        page.route("**/api/inspect", lambda route: route.fulfill(json={"List":[
+            {"ID":"fan6","Unit":"RPM","Label":"Board / Fan #6","Name":"Fan #6","Value":3300}
+        ]}))
+        f("#scan-setup").click()
+        f("#setup-PUMP").select_option("fan6")
+        page.wait_for_function("()=>document.querySelector('#setup-PUMP')?.value==='fan6' && !document.querySelector('#next-setup').disabled")
+        f("#wizard select").first.select_option("")
+        f("#next-setup").click()
+        f("#wizard input").fill("Starter 15")
+        for _ in range(3):
+            f("#next-setup").click()
+        page.wait_for_function("()=>D.DB.Setup==='completed'")
+        assert page.evaluate("JSON.stringify(D.DB.Active)") == previous
+        assert page.evaluate("p.Name==='Starter 15' && p.C.orientation==='landscape' && p.C.lhm==='false'")
+        page.reload()
+        f("html[lang=en]").wait_for()
+        assert not f("#wizard").is_visible()
+        assert not errors, errors
+        click("System")
+        f("#health-results .health-line").first.wait_for()
+        f("#startup-state .health-line").first.wait_for()
+        f("#backup-now").click()
+        page.wait_for_function("()=>!pending && document.querySelector('.recovery-entry')?.innerText.includes('Manual')")
+        version = page.evaluate("D.DB.Version")
+        f(".recovery-entry button").first.click()
+        page.wait_for_function("()=>!pending && document.querySelector('.recovery-entry')?.innerText.includes('Before restore')")
+        assert page.evaluate("D.DB.Version") == version + 1
         assert not errors, errors
         print("Browser PASS")
         b.close()

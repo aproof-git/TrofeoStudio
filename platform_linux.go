@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -251,17 +252,41 @@ func linuxStop() {
 	if cleanupSignals != nil {
 		cleanupSignals()
 	}
+	if force, err := stopRenderer(false); force || err != nil {
+		_, _ = stopRenderer(true)
+	}
+}
+
+// Stopping the display must not cancel the Studio signal handler.
+func stopRenderer(force bool) (bool, error) {
 	driverMu.Lock()
 	cmd, done := child, childDone
 	driverMu.Unlock()
-	if cmd != nil {
-		cmd.Process.Signal(syscall.SIGTERM)
-		select {
-		case <-done:
-		case <-time.After(3 * time.Second):
-			cmd.Process.Kill()
-			<-done
+	if cmd == nil {
+		return false, nil
+	}
+	var err error
+	if force {
+		err = cmd.Process.Kill()
+	} else {
+		err = cmd.Process.Signal(syscall.SIGTERM)
+	}
+	if err != nil && !errors.Is(err, os.ErrProcessDone) {
+		return false, err
+	}
+	select {
+	case <-done:
+		driverMu.Lock()
+		if childDone == done {
+			stopped = ""
 		}
+		driverMu.Unlock()
+		return false, nil
+	case <-time.After(5 * time.Second):
+		if force {
+			return false, fmt.Errorf("Renderer timeout")
+		}
+		return true, nil
 	}
 }
 func desktopArg(s string) (string, error) {
@@ -298,4 +323,43 @@ func login(enable bool) error {
 		return e
 	}
 	return write(file, "[Desktop Entry]\nType=Application\nName=Trofeo Studio\nExec="+exe+" --silent --data-dir "+dir+"\nTerminal=false\n")
+}
+
+func startupState() string {
+	root, e := os.UserConfigDir()
+	if e != nil {
+		return "unknown"
+	}
+	b, e := os.ReadFile(filepath.Join(root, "autostart/trofeo-studio.desktop"))
+	if os.IsNotExist(e) {
+		return "off"
+	}
+	if e != nil {
+		return "unknown"
+	}
+	exe, e := desktopArg(studioPath)
+	if e != nil {
+		return "unknown"
+	}
+	dir, e := desktopArg(workPath)
+	if e != nil {
+		return "unknown"
+	}
+	expected := "[Desktop Entry]\nType=Application\nName=Trofeo Studio\nExec=" + exe + " --silent --data-dir " + dir + "\nTerminal=false\n"
+	if string(b) == expected {
+		return "on"
+	}
+	return "mismatch"
+}
+func displayState() string {
+	if offline {
+		return "unknown"
+	}
+	if e := usbCheck(); e != nil {
+		if strings.Contains(e.Error(), "udev") {
+			return "permission"
+		}
+		return "missing"
+	}
+	return "connected"
 }

@@ -1,4 +1,8 @@
+**Deutsch** · [English](RELEASE.en.md)
+
 # Builds und Releases ab 1.3
+
+**1.5.0** · Neue Texte, Anleitungen und Screenshots in beiden Sprachen prüfen. Vor der Veröffentlichung die [Abnahme](TESTING.md) auf Windows und Linux durchführen. Downloadlinks auf veröffentlichte Pakete beschränken.
 
 ## Testpakete
 
@@ -48,4 +52,4 @@ Die Werte müssen mit den Einträgen für die jeweiligen Dateinamen übereinstim
 
 **Prüfung → Alle prüfen** validiert die gespeicherten Varianten. **Alle rendern** benötigt den Windows-Renderer und funktioniert ohne USB-Verbindung. Für die visuelle Kontrolle eines einzelnen Profils steht **Trofeo-PNG** bereit.
 
-[Änderungen in 1.2.0](../CHANGELOG.md) · [Prüfumfang](TESTING.md) · [Installation](../README.md#schnellstart)
+[Änderungsprotokoll](../CHANGELOG.md) · [Prüfumfang](TESTING.md) · [Installation](../README.md#schnellstart)

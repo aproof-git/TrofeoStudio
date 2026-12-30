@@ -1,11 +1,14 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"syscall"
+	"time"
 	"unsafe"
 )
 
@@ -38,8 +41,9 @@ func startDriver() error {
 		return nil
 	}
 	path, _ := filepath.Abs(driver)
-	cmd := exec.Command(path, "--hide-console")
-	hide(cmd)
+	// Keep a hidden console for targeted CTRL_BREAK. --hide-console detaches it.
+	cmd := exec.Command(path)
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: syscall.CREATE_NEW_PROCESS_GROUP}
 	if e := cmd.Start(); e != nil {
 		return fmt.Errorf("Profil installiert, Treiberstart fehlgeschlagen · %w", e)
 	}
@@ -65,4 +69,42 @@ func login(enable bool) error {
 		return fmt.Errorf("%v · %s", e, out)
 	}
 	return nil
+}
+
+// Query fixed task names via the scheduler API, independent of OS display language.
+// No user-supplied values are evaluated as PowerShell code.
+func systemProbe(script string) string {
+	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe"), "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", "$ErrorActionPreference='Stop'; "+script)
+	exe, e := os.Executable()
+	if e != nil {
+		return "unknown"
+	}
+	cmd.Env = append(os.Environ(), "TROFEO_EXPECTED_EXE="+exe)
+	hide(cmd)
+	out, e := cmd.Output()
+	if e != nil {
+		return "unknown"
+	}
+	return strings.TrimSpace(string(out))
+}
+func startupState() string {
+	return systemProbe(`
+ $s=New-Object -ComObject 'Schedule.Service'
+ $s.Connect()
+ $t=@($s.GetFolder('\').GetTasks(1) | Where-Object { $_.Name -in @('TrofeoStudio','TrofeoStudioX3D') })
+ if($t.Count -eq 0){'off';exit}
+ if($t.Count -ne 1){'multiple';exit}
+ $d=$t[0].Definition
+ $a=$d.Actions.Item(1)
+ $triggers=@($d.Triggers | Where-Object { $_.Type -eq 9 -and $_.Enabled })
+ if($t[0].Enabled -and $triggers.Count -gt 0 -and $d.Actions.Count -eq 1 -and $a.Path.Trim('"') -eq $env:TROFEO_EXPECTED_EXE -and $a.Arguments.Trim() -eq '--silent'){'on'}else{'mismatch'}
+ `)
+}
+func displayState() string {
+	return systemProbe(`
+ $usb=@(Get-CimInstance Win32_PnPEntity -Filter "DeviceID LIKE 'USB%VID_0416%'" | Where-Object { $_.DeviceID -match 'VID_0416&PID_(5408|5409|5302)' -and $_.Present })
+ if($usb.Count -eq 0){'missing'}elseif($usb[0].ConfigManagerErrorCode -eq 0){'connected'}else{'permission'}
+ `)
 }

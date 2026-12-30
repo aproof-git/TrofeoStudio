@@ -481,3 +481,31 @@ aside {
 .mapBox.duplicate {border-color:#e4a048}
 .mapBox.duplicate small {color:#ffbf69}
 .mapInfo {font-variant-numeric:tabular-nums}
+
+#ui-language { width: auto; flex: 0 0 auto; }
+header .brand { width: auto; flex-shrink: 0; white-space: nowrap; }
+header #active { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+#wizard { width: min(590px,90vw); padding: 26px; color: #e7f2ff; }
+#wizard h2 { margin: 8px 0; }
+#wizard progress { width: 100%; height: 6px; accent-color: #63f5d1; }
+.setup-content { max-height: 53vh; overflow-y: auto; margin: 20px 0; overflow-wrap: anywhere; }
+.setup-content label { display: grid; grid-template-columns: 32% minmax(0,1fr); align-items: center; margin: 10px 0; }
+.setup-content select,.setup-content input { width: 100%; min-width: 0; }
+.setup-content img { max-width: 100%; max-height: 30vh; }
+.setup-content img[hidden] { display: none; }
+#wizard [role=alert] { color: #ffa584; }
+
+.health-line,.recovery-entry { display:grid; align-items:center; gap:12px; padding:11px 0; border-top:1px solid var(--b); overflow-wrap:anywhere; }
+.health-line { grid-template-columns:92px minmax(100px,20%) 1fr; }
+.health-flag { font-size:12px; font-weight:650; }
+.health-flag.error { color:#ff8585; }
+.health-flag.unknown { color:var(--m); }
+.recovery-entry { grid-template-columns:1fr auto; }
+.recovery-entry div div { color:var(--m); font-size:12px; }
+.recovery-list { max-height:350px; overflow:auto; }
+#backup-list input { width:80px; }
+@media(max-width:1050px) {
+  .health-line { grid-template-columns:90px 1fr; }
+  .health-line span:last-child { grid-column:1/-1; }
+}

@@ -1,3 +1,16 @@
+**Deutsch** · [English](TESTING.en.md)
+
+# Abnahme für 1.5 · Windows und Linux
+
+1. [Einrichtung](SYSTEM.md) in einem leeren Testordner überspringen, erneut öffnen und ein Profil anlegen. Beim Neustart müssen Sprache und Entwurf erhalten bleiben.
+2. Unter **System** ohne und mit Display prüfen. Sensorquelle deaktivieren und erneut prüfen. LCD-FPS und Spiel-FPS getrennt vergleichen.
+3. Sichern, eine Zuordnung ändern, speichern, Renderer stoppen und wiederherstellen. Beide Ausrichtungen und die Rücksicherung prüfen.
+4. Autostart einrichten, erneut anmelden und Startpfad prüfen. Autostart entfernen und die nächste Anmeldung testen.
+
+## Sprachtest
+
+Unter Windows und Linux auf Englisch wechseln, alle Reiter aufrufen, neu laden und die Sprache prüfen. Profil bearbeiten und zurück auf Deutsch wechseln. Entwurf, LCD-Sprache, Sensor-IDs und Konfigurationsschlüssel vergleichen.
+
 # Prüfprotokoll · 1.3.0
 
 ## Automatisierte Tests

@@ -26,7 +26,7 @@ function fold(a, t) {
   return d
 }
 const body = $('#body'),
-  tabs = ['Profil', 'Editor', 'Medien', 'Sensoren', 'Parameter', 'Prüfung'],
+  tabs = ['Profil', 'Editor', 'Medien', 'Sensoren', 'Parameter', 'Prüfung', 'System'],
   kinds = [
     'text',
     'rect',
@@ -69,7 +69,7 @@ async function api(k, q = {}, file) {
     headers: { 'X-Studio': '1' },
     body: file || JSON.stringify(q),
   })
-  if (!r.ok) throw Error(await r.text())
+  if (!r.ok) throw Error(localMessage((await r.text()).trim()))
   return k === 'preview' ? r.blob() : r.json()
 }
 function mark() {
@@ -78,7 +78,7 @@ function mark() {
   paint()
 }
 function discard() {
-  return !dirty || confirm('Ungespeicherte Änderungen verwerfen?')
+  return !dirty || confirm(tr('Ungespeicherte Änderungen verwerfen?'))
 }
 window.onbeforeunload = (e) => {
   if (dirty) e.returnValue = true
@@ -93,28 +93,57 @@ function choose(x, t = 0) {
 }
 async function init(id, t = 0) {
   D = await api('state')
+  setLanguage(D.UILanguage)
   choose(
     D.DB.Profiles.find(
       (x) => x.ID === (id || D.DB.Active?.ID || 'duel'),
     ) || D.DB.Profiles[0],
     t,
   )
-  if (D.Issue) msg(D.Issue, true)
+  if (D.Issue) msg(localMessage(D.Issue), true)
+  $('#setup').disabled = false
+  if (D.DB.Setup === 'pending' && !id && !D.DB.Active) openSetup()
 }
-function render() {
+$('#stop-driver').onclick = async () => {
+  if (pending || !confirm(tr('LCD-Treiber stoppen? Studio und Autostart bleiben unverändert.'))) return
+  const stop = $('#stop-driver')
+  stop.disabled = pending = true
+  msg(tr('LCD-Treiber wird gestoppt …'))
+  try {
+    let result = await api('stopDriver',{Mode:'stop'})
+    if (result.ForceRequired && result.Driver &&
+        confirm(tr('Der LCD-Treiber antwortet nicht auf die Stopp-Anfrage. Erzwungenes Beenden kann die USB-Übertragung unterbrechen. Trotzdem beenden?'))) {
+      result = await api('stopDriver',{Mode:'force'})
+    }
+    D.Driver = result.Driver
+    D.PlatformInfo = result.PlatformInfo
+    updateDriverStatus()
+    msg(result.Driver ? tr('LCD-Treiber läuft noch.') : tr('LCD-Treiber gestoppt. Zum Starten Profil erneut anwenden.'),result.Driver)
+  } finally {
+    pending = false
+    stop.disabled = !D.Driver
+  }
+}
+function updateDriverStatus() {
+  $('#stop-driver').textContent = D.Platform === 'linux' ? tr('LCD-Dienst stoppen') : tr('trofeo_lcd.exe beenden')
+  $('#stop-driver').disabled = !D.Driver
   let act = D.DB.Active
   if (D.Platform === 'linux') {
-    $('#active').title = D.PlatformInfo
-    $('#apply').textContent = D.Offline ? 'Offline übernehmen' : 'Auf LCD anwenden ↗'
-    labels.lhm = 'Sensoren aktiv'
-    labels.lhm_url = 'Quelle · hwmon oder lokale LHM-Adresse'
+    $('#active').title = localMessage(D.PlatformInfo)
+    $('#apply').textContent = D.Offline ? tr('Offline übernehmen') : tr('Auf LCD anwenden ↗')
+    labels.lhm = tr('Sensoren aktiv')
+    labels.lhm_url = tr('Quelle · hwmon oder lokale LHM-Adresse')
   }
   $('#active').textContent =
-    (D.Platform === 'linux' ? 'Linux · ' : '') + (D.Offline ? 'Offline' : D.Driver ? 'Treiber läuft' : 'Treiber inaktiv') +
+    (D.Platform === 'linux' ? 'Linux · ' : '') + (D.Offline ? 'Offline' : D.Driver ? tr('Treiber läuft') : tr('Treiber inaktiv')) +
     '   /   ' +
     (act
-      ? act.Name + (act.C.orientation === 'landscape' ? ' · Querformat' : ' · Hochformat') + (act.Log ? ' · CSV an' : '')
-      : 'Noch kein Studio-Profil aktiv')
+      ? act.Name + (act.C.orientation === 'landscape' ? tr(' · Querformat') : tr(' · Hochformat')) + (act.Log ? tr(' · CSV an') : '')
+      : tr('Noch kein Studio-Profil aktiv'))
+}
+function render() {
+  const act = D.DB.Active
+  updateDriverStatus()
   $('#name').value = p.Name
   $('#dirty').textContent = dirty ? '●' : ''
   $('#del').hidden = D.Factory.some((x) => x.ID === p.ID) || p.ID === act?.ID
@@ -142,9 +171,9 @@ function view() {
   tabs.forEach((v, i) =>
     btn(
       $('#tabs'),
-      v,
+      tr(v),
       () => {
-        if (rawBad) return msg('Konfiguration erst korrigieren.', true)
+        if (rawBad) return msg(tr('Konfiguration erst korrigieren.'), true)
         tab = i
         view()
       },
@@ -152,7 +181,7 @@ function view() {
     ),
   )
   body.replaceChildren()
-  ;[home, editor, media, sensors, params, checks][tab]()
+  ;[home, editor, media, sensors, params, checks, systemCenter][tab]()
   paint()
 }
 function oriented(source, to) {
@@ -173,7 +202,7 @@ function oriented(source, to) {
 function switchOrientation(to) {
   if (rawBad) {
     $('#orientation').value = p.C.orientation
-    return msg('Konfiguration erst korrigieren.', true)
+    return msg(tr('Konfiguration erst korrigieren.'), true)
   }
   p = oriented(p, to)
   sel = -1
@@ -186,7 +215,7 @@ function both() {
 }
 function make(copy) {
   if (!discard()) return
-  let name = prompt('Profilname', copy ? p.Name + ' Kopie' : 'Mein Dashboard')
+  let name = prompt(tr('Profilname'), copy ? p.Name + tr(' Kopie') : tr('Mein Dashboard'))
   if (!name?.trim()) return
   let x = structuredClone(copy ? p : D.Factory[0])
   x.Name = name
@@ -209,29 +238,29 @@ $('#name').oninput = (e) => {
   mark()
 }
 $('#restore').onclick = () => {
-  if (confirm('Beide Ausrichtungen auf die Originalvorlage zurücksetzen?')) {
+  if (confirm(tr('Beide Ausrichtungen auf die Originalvorlage zurücksetzen?'))) {
     choose(oriented(D.Factory.find((x) => x.ID === p.ID), p.C.orientation))
     mark()
   }
 }
 async function commit(k) {
   if (pending || rawBad)
-    return msg('Eingaben prüfen oder Vorgang abwarten.', true)
-  if (k === 'delete' && !confirm('Profil löschen?')) return
+    return msg(tr('Eingaben prüfen oder Vorgang abwarten.'), true)
+  if (k === 'delete' && !confirm(tr('Profil löschen?'))) return
   pending = true
   document.querySelector('main').inert = true
-  msg(k === 'apply' ? 'Renderer prüft das Profil …' : 'Bitte warten …')
+  msg(k === 'apply' ? tr('Renderer prüft das Profil …') : tr('Bitte warten …'))
   try {
     await api(k, { P: p, Version: D.DB.Version })
     await init(k === 'delete' ? '' : p.ID, tab)
     msg(
-      k === 'apply' && D.Offline ? 'Offline gespeichert · keine USB-Ausgabe' : k === 'apply'
-        ? 'Profil angewendet · Startparameter ggf. nach Treiberneustart aktiv.'
-        : k === 'global' ? 'Globaler Standard und Entwurf gespeichert.'
-        : k === 'clearGlobal' ? 'Globaler Standard entfernt.'
+      k === 'apply' && D.Offline ? tr('Offline gespeichert · keine USB-Ausgabe') : k === 'apply'
+        ? tr('Profil angewendet · Startparameter ggf. nach Treiberneustart aktiv.')
+        : k === 'global' ? tr('Globaler Standard und Entwurf gespeichert.')
+        : k === 'clearGlobal' ? tr('Globaler Standard entfernt.')
         : k === 'save'
-          ? 'Entwurf gespeichert.'
-          : 'Profil gelöscht.',
+          ? tr('Entwurf gespeichert.')
+          : tr('Profil gelöscht.'),
     )
   } finally {
     pending = false
@@ -245,13 +274,13 @@ $('#quit').onclick = async () => {
   if (
     discard() &&
     confirm(
-      D.Platform === 'linux' ? 'Studio und den von Studio gestarteten LCD-Treiber beenden?' : 'Studio beenden? CSV und Live-Platzhalter stoppen. Trofeo läuft weiter.',
+      D.Platform === 'linux' ? tr('Studio und den von Studio gestarteten LCD-Treiber beenden?') : tr('Studio beenden? CSV und Live-Platzhalter stoppen. Trofeo läuft weiter.'),
     )
   ) {
     await api('quit')
     dirty = false
     document.body.textContent =
-      'Studio beendet. Das Fenster kann geschlossen werden.'
+      tr('Studio beendet. Das Fenster kann geschlossen werden.')
   }
 }
 function showDialog() {
@@ -270,7 +299,7 @@ $('#render').onclick = async () => {
 function select(a, choices, v, fn) {
   let n = el('select', a)
   ;[...new Set(choices)].forEach((k) => {
-    let o = el('option', n, k || '— Standard —')
+    let o = el('option', n, k || tr('— Standard —'))
     o.value = k
   })
   n.value = v
@@ -325,12 +354,12 @@ const labels = {
 function cfg(a, k, raw = false) {
   if (k === 'lhm' && (D.DB.Defaults?.[p.C.lhm_url] || p.LocalActivation)) {
     const shared = !!D.DB.Defaults?.[p.C.lhm_url]
-    const n = field(a, raw ? k : labels.lhm, shared && !p.LocalActivation ? 'global' : p.C.lhm || 'false', x => {
+    const n = field(a, raw ? k : tr(labels.lhm), shared && !p.LocalActivation ? 'global' : p.C.lhm || 'false', x => {
       p.LocalActivation = x !== 'global'
       if (p.LocalActivation) p.C.lhm = x
       mark()
     }, shared ? ['global','true','false'] : ['true','false'])
-    for (const option of n.options) option.text = {global:'Global · Ein',true:'Ein · nur dieses Profil',false:'Aus · nur dieses Profil'}[option.value]
+    for (const option of n.options) option.text = {global:tr('Global · Ein'),true:tr('Ein · nur dieses Profil'),false:tr('Aus · nur dieses Profil')}[option.value]
     return n
   }
   let f = S.fields[k] || {},
@@ -339,10 +368,10 @@ function cfg(a, k, raw = false) {
   if (f.t === 'Multi' || (raw && ['layout', 'theme'].includes(k))) choices = []
   if (!raw && k === 'layout') choices = ['custom', ...S.layouts]
   if (k === 'background') choices = D.Media
-  let h = f.h || k
+  let h = helpText(k, f) || k
   let n = field(
     a,
-    (raw ? k : labels[k] || k) + (f.r ? ' ↻' : ''),
+    (raw ? k : tr(labels[k]) || k) + (f.r ? ' ↻' : ''),
     v,
     (x) => {
       if (k === 'orientation') return switchOrientation(x)
@@ -382,11 +411,11 @@ function group(a, keys) {
   return d
 }
 function logging(a) {
-  let d = card('Logging pro Profil', a),
+  let d = card(tr('Logging pro Profil'), a),
     g = grid(d)
   field(
     g,
-    'Sensor-CSV',
+    tr('Sensor-CSV'),
     String(p.Log),
     (x) => {
       p.Log = x === 'true'
@@ -397,36 +426,36 @@ function logging(a) {
   cfg(g, 'perf_log')
   note(
     d,
-    'CSV ab Anwendung in StudioData/Logs · Performance-Log über Trofeo. Neue Profile starten mit beiden Schaltern aus.',
+    tr('CSV ab Anwendung in StudioData/Logs · Performance-Log über Trofeo. Neue Profile starten mit beiden Schaltern aus.'),
   )
 }
 function home() {
-  let d = card('Display & Layout')
+  let d = card(tr('Display & Layout'))
   group(d, 'layout orientation weather_city flip')
   note(
     d,
-    'Das Layout custom verwendet die Ebenen aus dem Editor. Uhrzeit und Ort liefert der Treiber.',
+    tr('Das Layout custom verwendet die Ebenen aus dem Editor. Uhrzeit und Ort liefert der Treiber.'),
   )
-  d = card('Hintergrund')
+  d = card(tr('Hintergrund'))
   cfg(d, 'background')
   group(d, 'background_fit background_dim')
-  btn(row(d), 'Medien durchsuchen →', () => {
+  btn(row(d), tr('Medien durchsuchen →'), () => {
     tab = 2
     view()
   })
-  d = card('Leistung & Audio')
+  d = card(tr('Leistung & Audio'))
   group(
     d,
     'performance_max_fps performance_spectrum_fps performance_sensor_interval_ms fps_monitor music_screen gaming_screen',
   )
   note(
     d,
-    'Das Spektrum im freien Layout bleibt bei music_screen = false im Dashboard integriert. ↻ erfordert einen Treiberneustart.',
+    tr('Das Spektrum im freien Layout bleibt bei music_screen = false im Dashboard integriert. ↻ erfordert einen Treiberneustart.'),
   )
   logging(body)
 }
 function media() {
-  let d = card('Medienbibliothek')
+  let d = card(tr('Medienbibliothek'))
   cfg(d, 'background')
   group(
     d,
@@ -437,7 +466,7 @@ function media() {
   file.type = 'file'
   file.accept = '.gif,.png,.jpg,.jpeg,.mp4,.webp,.bmp'
   file.hidden = true
-  btn(r, '＋ Importieren', () => file.click(), 'primary')
+  btn(r, tr('＋ Importieren'), () => file.click(), 'primary')
   file.onchange = async () => {
     let f = file.files[0]
     if (!f) return
@@ -448,31 +477,31 @@ function media() {
     mark()
     view()
   }
-  btn(r, 'Zufälliges Mood-GIF', () => {
+  btn(r, tr('Zufälliges Mood-GIF'), () => {
     let l = D.Media.filter(
       (x) => /^BG\/Mood\/.*\.gif$/i.test(x) && x !== p.C.background,
     )
-    if (!l.length) return msg('Keine weiteren Mood-GIFs')
+    if (!l.length) return msg(tr('Keine weiteren Mood-GIFs'))
     p.C.background = l[Math.floor(Math.random() * l.length)]
     p.C.background_fit = 'contain'
     mark()
     view()
   })
-  btn(r, 'Aktualisieren', async () => {
+  btn(r, tr('Aktualisieren'), async () => {
     D.Media = (await api('state')).Media
     view()
   })
   note(
     d,
-    'Import kopiert nach BG/Studio. Für die Zufallsauswahl GIFs in BG/Mood ablegen. MP4 benötigt FFmpeg. GIFs in der Galerie per Klick auswählen.',
+    tr('Import kopiert nach BG/Studio. Für die Zufallsauswahl GIFs in BG/Mood ablegen. MP4 benötigt FFmpeg. GIFs in der Galerie per Klick auswählen.'),
   )
   if (!D.Media.length)
     note(
       d,
-      'Noch keine Medien. Importiere ein Bild oder GIF, um die Galerie zu füllen.',
+      tr('Noch keine Medien. Importiere ein Bild oder GIF, um die Galerie zu füllen.'),
     )
   let search = el('input', body, null, 'wide')
-  search.placeholder = 'Dateien filtern …'
+  search.placeholder = tr('Dateien filtern …')
   let g = el('div', body, null, 'gallery')
   function list() {
     g.replaceChildren()
@@ -500,29 +529,32 @@ function media() {
   search.oninput = list
   list()
 }
+const unitOf = k => ['RAD','REAR','TOP','PUMP','GPU1','GPU2'].includes(k) ? 'RPM'
+    : k.startsWith('VRAM_') ? 'MiB' : k.endsWith('_W') ? 'W'
+    : k.endsWith('LOAD') ? '%' : k.endsWith('MHZ') ? 'MHz' : k === 'DELTA' ? 'K' : '°C'
 function sensors() {
   const linux = D.Platform === 'linux'
-  let d = card(linux ? 'Linux-Sensoren' : 'LibreHardwareMonitor')
+  let d = card(linux ? tr('Linux-Sensoren') : 'LibreHardwareMonitor')
   if (linux) {
-    note(d, 'hwmon liest Linux-Sensoren und bei installiertem NVIDIA-Treiber zusätzlich NVML oder nvidia-smi. Für eine lokale LHM-Quelle die HTTP-Adresse eintragen.')
-    const game = fold(d, 'Spiele-FPS unter Linux · MangoHud')
-    note(game, 'FPS-Monitor im Profil einschalten und Studio vor dem Spiel starten. Die Spiel-FPS kommen aus MangoHud. Ohne aktuelle Quelle zeigt das LCD einen Strich. Die Live-View im Editor verwendet Beispielwerte.')
+    note(d, tr('hwmon liest Linux-Sensoren und bei installiertem NVIDIA-Treiber zusätzlich NVML oder nvidia-smi. Für eine lokale LHM-Quelle die HTTP-Adresse eintragen.'))
+    const game = fold(d, tr('Spiele-FPS unter Linux · MangoHud'))
+    note(game, tr('FPS-Monitor im Profil einschalten und Studio vor dem Spiel starten. Die Spiel-FPS kommen aus MangoHud. Ohne aktuelle Quelle zeigt das LCD einen Strich. Die Live-View im Editor verwendet Beispielwerte.'))
     if (D.FPSLaunch) {
-      note(game, 'Steam · Eigenschaften → Startoptionen. MangoHud muss installiert sein. Diese Option schreibt alle 500 ms lokale CSV-Messwerte in den Sitzungsordner. Vorhandene Startoptionen beim Einrichten berücksichtigen.')
+      note(game, tr('Steam · Eigenschaften → Startoptionen. MangoHud muss installiert sein. Diese Option schreibt alle 500 ms lokale CSV-Messwerte in den Sitzungsordner. Vorhandene Startoptionen beim Einrichten berücksichtigen.'))
       const line = el('input', game)
       line.readOnly = true
       line.value = D.FPSLaunch
-      line.setAttribute('aria-label', 'Steam-Startoption für MangoHud')
+      line.setAttribute('aria-label', tr('Steam-Startoption für MangoHud'))
       line.onclick = () => line.select()
-      btn(game, 'Startoption kopieren', async () => {
+      btn(game, tr('Startoption kopieren'), async () => {
         line.select()
         try {
           await navigator.clipboard.writeText(line.value)
-          msg('Startoption kopiert')
-        } catch { msg('Markierten Text mit Strg+C kopieren') }
+          msg(tr('Startoption kopiert'))
+        } catch { msg(tr('Markierten Text mit Strg+C kopieren')) }
       })
-    } else note(game, 'Für externe FPS-Quellen siehe Linux.md. Eine gesetzte Variable TROFEO_FPS_FILE hat Vorrang.')
-    btn(d, 'Linux-Sensoren verwenden', () => {
+    } else note(game, tr('Für externe FPS-Quellen siehe Linux.md. Eine gesetzte Variable TROFEO_FPS_FILE hat Vorrang.'))
+    btn(d, tr('Linux-Sensoren verwenden'), () => {
       p.C.lhm = 'true'
       p.C.lhm_url = 'hwmon'
       p.LocalActivation = false
@@ -540,18 +572,18 @@ function sensors() {
     const input=cfg(g,name)
     if (defaults()?.Pins[k]) input.placeholder='Global · '+defaults().Pins[k]
   }
-  field(g, 'Oberer Lüfter · Name', p.Top, (x) => {
+  field(g, tr('Oberer Lüfter · Name'), p.Top, (x) => {
     p.Top = x
     mark()
   }, [], 'text', defaults()?.Pins.TOP ? 'Global · '+defaults().Pins.TOP : '')
-  note(d, defaults() ? 'Globaler Standard aktiv · '+p.C.lhm_url : 'Noch kein globaler Standard für diese Quelle.')
+  note(d, defaults() ? tr('Globaler Standard aktiv · ')+p.C.lhm_url : tr('Noch kein globaler Standard für diese Quelle.'))
   const bar=row(d)
-  btn(bar,'Als globalen Standard speichern',()=>{
-    if (confirm('Entwurf speichern und Sensoren für alle Profile dieser Quelle einschalten? Zuordnungen und Lüfternamen werden zum Standard. Eigene Zuordnungen anderer Profile bleiben erhalten.')) commit('global')
+  btn(bar,tr('Als globalen Standard speichern'),()=>{
+    if (confirm(tr('Entwurf speichern und Sensoren für alle Profile dieser Quelle einschalten? Zuordnungen und Lüfternamen werden zum Standard. Eigene Zuordnungen anderer Profile bleiben erhalten.'))) commit('global')
   })
   if (defaults()) {
-    btn(bar,'Profil auf Standard zurücksetzen',()=>{
-      if (!confirm('Aktivierung, Zuordnungen und Lüfternamen dieses Entwurfs auf den globalen Standard zurücksetzen?')) return
+    btn(bar,tr('Profil auf Standard zurücksetzen'),()=>{
+      if (!confirm(tr('Aktivierung, Zuordnungen und Lüfternamen dieses Entwurfs auf den globalen Standard zurücksetzen?'))) return
       p.Bindings={}
       p.LocalActivation=false
       for(const field of Object.values(fans)) delete p.C[field]
@@ -559,30 +591,28 @@ function sensors() {
       mark()
       view()
     })
-    btn(bar,'Globalen Standard entfernen',()=>{
-      if(confirm('Entwurf speichern und den globalen Standard für diese Quelle entfernen? Profile ohne eigene Zuordnung verwenden wieder die Automatik.')) commit('clearGlobal')
+    btn(bar,tr('Globalen Standard entfernen'),()=>{
+      if(confirm(tr('Entwurf speichern und den globalen Standard für diese Quelle entfernen? Profile ohne eigene Zuordnung verwenden wieder die Automatik.'))) commit('clearGlobal')
     })
   }
-  note(d,'Eigene Zuweisungen haben Vorrang. „Global · Ein“ aktiviert die Sensoren automatisch. „Aus · nur dieses Profil“ setzt eine Ausnahme. Änderungen erreichen das LCD erst über „Auf LCD anwenden“.')
+  note(d,tr('Eigene Zuweisungen haben Vorrang. „Global · Ein“ aktiviert die Sensoren automatisch. „Aus · nur dieses Profil“ setzt eine Ausnahme. Änderungen erreichen das LCD erst über „Auf LCD anwenden“.'))
   note(
     d,
-    linux ? 'Für Thermal den exakten Lüfternamen eintragen. Für Horizon Pro und CSV die Messpunkte unten auswählen. Kanalnummern vor der Zuordnung am Mainboard prüfen.' : 'LHM als Administrator starten und Remote Web Server lokal aktivieren. Zuordnung im BIOS prüfen. Namen exakt eingeben, z. B. Fan #1. Die Zuordnung unten gilt für Studio und CSV. Für die Treiber-Kacheln gelten die Namen oben.',
+    linux ? tr('Für Thermal den exakten Lüfternamen eintragen. Für Horizon Pro und CSV die Messpunkte unten auswählen. Kanalnummern vor der Zuordnung am Mainboard prüfen.') : tr('LHM als Administrator starten und Remote Web Server lokal aktivieren. Zuordnung im BIOS prüfen. Namen exakt eingeben, z. B. Fan #1. Die Zuordnung unten gilt für Studio und CSV. Für die Treiber-Kacheln gelten die Namen oben.'),
   )
-  let mapping = fold(d, 'Sensoren zuordnen · je Profil')
+  let mapping = fold(d, tr('Sensoren zuordnen · je Profil'))
   note(
     mapping,
-    'Messpunkte der ausgewählten Quelle zuordnen. Die automatische Zuordnung verwendet die eingetragenen Namen und bekannte Sensorbezeichnungen. Ohne eindeutigen Treffer bleibt der Wert leer.',
+    tr('Messpunkte der ausgewählten Quelle zuordnen. Die automatische Zuordnung verwendet die eingetragenen Namen und bekannte Sensorbezeichnungen. Ohne eindeutigen Treffer bleibt der Wert leer.'),
   )
+  note(mapping,tr('Mehrere GPUs? Wähle bei GPU die Kerntemperatur der gewünschten Karte. Die Automatik verwendet dann deren Sensoren. CPU_MAX zeigt den heißesten erkannten Kern, CPU_MHZ den höchsten gemeldeten Kerntakt. GPU_PPT_W bleibt getrennt von GPU_W.'))
   const controls = row(mapping), fields = el('div', mapping, null, 'sensorMap')
   const summary = el('p', mapping, '', 'mapInfo')
-  const unitOf = k => ['RAD','REAR','TOP','PUMP','GPU1','GPU2'].includes(k) ? 'RPM'
-    : k.startsWith('VRAM_') ? 'MiB' : k.endsWith('_W') ? 'W'
-    : k.endsWith('LOAD') ? '%' : k.endsWith('MHZ') ? 'MHz' : k === 'DELTA' ? 'K' : '°C'
   const short = i => {
     const path = i.Label.split(' / '), chip = path.find(x => x.includes(' · '))
     if (!chip) return [path.length > 2 ? path.at(-3) : '', i.Name].filter(Boolean).join(' · ')
     const [kind, bus, model] = chip.split(' · ')
-    const device = model || ({k10temp:'AMD',coretemp:'Intel',spd5118:'DDR5 '+bus})[kind] || kind
+    const device = model || (kind === 'amdgpu' ? 'Radeon '+bus : '') || ({k10temp:'AMD',coretemp:'Intel',spd5118:'DDR5 '+bus})[kind] || kind
     return device + ' · ' + (i.Name === 'Core (Tctl/Tdie)' ? 'Tctl/Tdie' : i.Name)
   }
   let loaded = false, snapshot, generation = 0
@@ -620,31 +650,31 @@ function sensors() {
       const signature = JSON.stringify([bind,inherited,ownName,options.map(i=>[i.ID,i.Label])])
       if (signature !== select.dataset.signature) {
         select.dataset.signature = signature
-        const caption = defaults() && !ownName ? 'Global · '+(inherited==='off'?'Nicht verbaut':inherited?'Zuordnung':defaults().Pins[k]||'Automatisch') : 'Automatisch'
-        select.replaceChildren(new Option(caption,''),new Option('Nicht verbaut','off'))
+        const caption = defaults() && !ownName ? 'Global · '+(inherited==='off'?tr('Nicht verbaut'):inherited?tr('Zuordnung'):defaults().Pins[k]||tr('Automatisch')) : tr('Automatisch')
+        select.replaceChildren(new Option(caption,''),new Option(tr('Nicht verbaut'),'off'))
         options.forEach((i,j)=>{
           const o = new Option(names.indexOf(names[j]) === names.lastIndexOf(names[j]) ? names[j] : i.Label,i.ID)
           o.title = i.Label+' · '+i.ID
           select.add(o)
         })
-        if (defaults() || bind==='@auto') select.add(new Option('Automatisch im Profil','@auto'))
-        if (bind && bind !== 'off' && bind!=='@auto' && !item) select.add(new Option('Nicht erreichbar',bind))
+        if (defaults() || bind==='@auto') select.add(new Option(tr('Automatisch im Profil'),'@auto'))
+        if (bind && bind !== 'off' && bind!=='@auto' && !item) select.add(new Option(tr('Nicht erreichbar'),bind))
         select.value = bind
       }
       // Keep selection and focus intact while refreshing the visible readings.
       options.forEach((i,j) => {
         const option = select.options[j+2]
         const name = names.indexOf(names[j]) === names.lastIndexOf(names[j]) ? names[j] : i.Label
-        const caption = i.Value.toLocaleString('de-DE',{maximumFractionDigits:2})+' '+unit+' · '+name
+        const caption = i.Value.toLocaleString(tr('de-DE'),{maximumFractionDigits:2})+' '+unit+' · '+name
         if (option.text !== caption) option.text = caption
         option.title = caption+' · '+i.Label+' · '+i.ID
       })
-      select.title = item ? item.Label+' · '+item.ID : bind || 'Automatisch'
+      select.title = item ? item.Label+' · '+item.ID : bind || tr('Automatisch')
       const v = item?.Value
-      value.textContent = v == null ? '—' : v.toLocaleString('de-DE',{maximumFractionDigits:1})+' '+unit
+      value.textContent = v == null ? '—' : v.toLocaleString(tr('de-DE'),{maximumFractionDigits:1})+' '+unit
       value.className = v == null ? '' : p.Warn[k]>0 && v>=p.Warn[k] ? 'warn' : 'ok'
-      status.textContent = (bind || ownName ? 'Profil · ' : defaults() ? 'Global · ' : '') +
-        (effective === 'off' ? 'Deaktiviert' : item ? short(item) : effective && effective!=='@auto' ? 'Quelle fehlt' : 'Kein eindeutiger Wert')
+      status.textContent = (bind || ownName ? tr('Profil · ') : defaults() ? 'Global · ' : '') +
+        (effective === 'off' ? tr('Deaktiviert') : item ? short(item) : effective && effective!=='@auto' ? tr('Quelle fehlt') : tr('Kein eindeutiger Wert'))
       box.classList.remove('duplicate')
       if (item) {
         if (!used.has(item.ID)) used.set(item.ID,[])
@@ -654,31 +684,31 @@ function sensors() {
     for (const keys of used.values()) if (keys.length>1) for (const k of keys) {
       const r=rows.get(k)
       r.box.classList.add('duplicate')
-      r.status.textContent = 'Auch für '+keys.filter(x=>x!==k).join(', ')
+      r.status.textContent = tr('Auch für ')+keys.filter(x=>x!==k).join(', ')
     }
-    summary.textContent = [x.Info, list.length+' Messpunkte', x.Status==='AUS'?'Nur Vorschau · Sensoren im Profil deaktiviert':''].filter(Boolean).join(' · ')
+    summary.textContent = [localMessage(x.Info), list.length+tr(' Messpunkte'), x.Status==='AUS'?tr('Nur Vorschau · Sensoren im Profil deaktiviert'):''].filter(Boolean).join(' · ')
   }
   function reload() {
     loaded=true
     clearTimeout(poll)
     run()
   }
-  btn(controls, 'Lokale Sensoren laden', reload)
-  btn(controls, 'Diagnose exportieren', () => {
-    if (!snapshot) return msg('Zuerst Sensoren laden.',true)
+  btn(controls, tr('Lokale Sensoren laden'), reload)
+  btn(controls, tr('Diagnose exportieren'), () => {
+    if (!snapshot) return msg(tr('Zuerst Sensoren laden.'),true)
     const data={platform:D.Platform,info:snapshot.Info,sensors:snapshot.List.map(({Name,Unit,Value,Matched})=>({Name,Unit,Value,Matched}))}
     const a=document.createElement('a')
     a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
-    a.download='Trofeo-Sensoren.json'
+    a.download=tr('Trofeo-Sensoren.json')
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   })
-  let title = el('h3', d, 'Verbindung wird geprüft …'),
+  let title = el('h3', d, tr('Verbindung wird geprüft …')),
     table = el('div', d),
     info = note(d, '')
-  btn(d, 'Aktive Maxima zurücksetzen', async () => {
+  btn(d, tr('Aktive Maxima zurücksetzen'), async () => {
     await api('reset')
-    msg('Neue Messreihe gestartet')
+    msg(tr('Neue Messreihe gestartet'))
   })
   let id = seq
   async function run() {
@@ -688,7 +718,7 @@ function sensors() {
       if (id !== seq || token !== generation) return
       if (loaded) refresh(x)
       live = x.V
-      title.textContent = 'Sensoren ' + x.Status
+      title.textContent = tr('Sensoren ') + tr(x.Status)
       title.className = x.Status === 'OK' ? 'ok' : 'warn'
       table.replaceChildren()
       D.Columns.forEach((k) => {
@@ -700,26 +730,26 @@ function sensors() {
           r,
           {
             RAD: 'Radiator',
-            REAR: 'Heck',
-            TOP: 'Oben hinten',
-            PUMP: 'Pumpe',
+            REAR: tr('Heck'),
+            TOP: tr('Oben hinten'),
+            PUMP: tr('Pumpe'),
             HOT: 'GPU Hotspot',
           }[k] || k,
         )
         el(
           'b',
           r,
-          (v == null ? '--' : v.toLocaleString('de-DE',{maximumFractionDigits:2})) + unit,
+          (v == null ? '--' : v.toLocaleString(tr('de-DE'),{maximumFractionDigits:2})) + unit,
           v >= p.Warn[k] && p.Warn[k] > 0 ? 'warn' : '',
         )
-        if (p.ID === D.DB.Active?.ID) el('span', r, 'Max ' + (x.Max[k]?.toLocaleString('de-DE',{maximumFractionDigits:2}) ?? '–'))
+        if (p.ID === D.DB.Active?.ID) el('span', r, 'Max ' + (x.Max[k]?.toLocaleString(tr('de-DE'),{maximumFractionDigits:2}) ?? '–'))
       })
       info.textContent =
-        x.Issue || x.Log || 'Maxima laufen bei aktivem CSV oder Live-Layout.'
+        localMessage(x.Issue) || x.Log || tr('Maxima laufen bei aktivem CSV oder Live-Layout.')
       paint()
     } catch (e) {
       if (id !== seq || token !== generation) return
-      if (loaded) {refresh({List:[],Info:'Quelle nicht erreichbar'});snapshot=null}
+      if (loaded) {refresh({List:[],Info:tr('Quelle nicht erreichbar')});snapshot=null}
       table.replaceChildren()
       title.textContent = e.message
     }
@@ -727,7 +757,7 @@ function sensors() {
       poll = setTimeout(run, Math.max(1, +p.C.lhm_interval || 2) * 1000)
   }
   run()
-  let w = grid(fold(body, 'Warnwerte für @COLOR…@ · 0 deaktiviert'))
+  let w = grid(fold(body, tr('Warnwerte für @COLOR…@ · 0 deaktiviert')))
   D.Columns.forEach((k) =>
     field(
       w,
@@ -744,20 +774,20 @@ function sensors() {
   logging(body)
 }
 function params() {
-  let d = card('Trofeo 3.20 · ' + Object.keys(S.fields).length + ' Felder')
+  let d = card('Trofeo 3.20 · ' + Object.keys(S.fields).length + tr(' Felder'))
   note(
     d,
-    'Layout-Rotation z. B. default:30, weather:5. Leere Felder verwenden den Treiberstandard. Hinweise per Mauszeiger · ↻ Neustart · Mehrfachwerte mit Komma. Zugangsdaten stehen lokal im Klartext.',
+    tr('Layout-Rotation z. B. default:30, weather:5. Leere Felder verwenden den Treiberstandard. Hinweise per Mauszeiger · ↻ Neustart · Mehrfachwerte mit Komma. Zugangsdaten stehen lokal im Klartext.'),
   )
   let input = el('input', d, null, 'wide')
-  input.placeholder = 'Parameter oder Beschreibung suchen …'
+  input.placeholder = tr('Parameter oder Beschreibung suchen …')
   let a = el('div', body)
   function list() {
     a.replaceChildren()
     let gs = {}
     for (let [k, f] of Object.entries(S.fields)) {
       if (
-        !(k + ' ' + f.g + ' ' + f.h + ' ' + labels[k])
+        !(k + ' ' + f.g + ' ' + helpText(k, f) + ' ' + tr(labels[k]))
           .toLowerCase()
           .includes(input.value.toLowerCase())
       )
@@ -772,7 +802,7 @@ function params() {
   }
   input.oninput = list
   list()
-  let b = fold(body, 'Expertenmodus · alle Schlüssel als Text')
+  let b = fold(body, tr('Expertenmodus · alle Schlüssel als Text'))
   let text = el('textarea', b)
   text.rows = 16
   b.ontoggle = () => {
@@ -809,23 +839,23 @@ function params() {
       }
     }
     err.textContent = rawBad
-      ? 'Ausrichtung, Gleichheitszeichen und doppelte Schlüssel prüfen'
-      : 'Übernommen'
+      ? tr('Ausrichtung, Gleichheitszeichen und doppelte Schlüssel prüfen')
+      : tr('Übernommen')
     mark()
   }
 }
 function checks() {
-  let d = card('Profilprüfung')
+  let d = card(tr('Profilprüfung'))
   note(
     d,
-    'Prüft den aktuellen Entwurf oder beide Ausrichtungen aller gespeicherten Profile. Der Rendertest ruft den Renderer für jedes Profil ohne LCD-Zugriff auf.',
+    tr('Prüft den aktuellen Entwurf oder beide Ausrichtungen aller gespeicherten Profile. Der Rendertest ruft den Renderer für jedes Profil ohne LCD-Zugriff auf.'),
   )
   let r = row(d),
     out = el('pre', d)
   async function check(batch, real) {
     out.textContent = ''
     for (let x of batch) {
-      out.textContent += x.Name + (x.C.orientation === 'portrait' ? ' · Hochformat' : ' · Querformat') + ' … '
+      out.textContent += x.Name + (x.C.orientation === 'portrait' ? tr(' · Hochformat') : tr(' · Querformat')) + ' … '
       try {
         await api(real ? 'preview' : 'validate', { P: x })
         out.textContent += 'OK\n'
@@ -834,36 +864,19 @@ function checks() {
       }
     }
   }
-  btn(r, 'Entwurf prüfen', () => check([p], false))
-  btn(r, 'Alle prüfen', () => check(both(), false))
-  btn(r, 'Alle rendern', () => check(both(), true))
-  d = card('Anmeldung & Betrieb')
-  if (D.PlatformInfo) note(d, D.PlatformInfo)
+  btn(r, tr('Entwurf prüfen'), () => check([p], false))
+  btn(r, tr('Alle prüfen'), () => check(both(), false))
+  btn(r, tr('Alle rendern'), () => check(both(), true))
+  d = card(tr('Anmeldung & Betrieb'))
+  if (localMessage(D.PlatformInfo)) note(d, localMessage(D.PlatformInfo))
   note(
     d,
-    D.Platform === 'linux' ? 'XDG-Autostart öffnet Studio bei der Desktop-Anmeldung ohne Browser und startet den Treiber bei aktivem Profil und verbundenem Display. Programme am selben Ort belassen.' : 'Den Treiber-Autostart separat einrichten. Für dynamische Sensoren und CSV kann die zusätzliche Studio-Aufgabe das Studio ohne Browser starten. Die EXE muss am selben Ort bleiben.',
+    D.Platform === 'linux' ? tr('XDG-Autostart öffnet Studio bei der Desktop-Anmeldung ohne Browser und startet den Treiber bei aktivem Profil und verbundenem Display. Programme am selben Ort belassen.') : tr('Den Treiber-Autostart separat einrichten. Für dynamische Sensoren und CSV kann die zusätzliche Studio-Aufgabe das Studio ohne Browser starten. Die EXE muss am selben Ort bleiben.'),
   )
   r = row(d)
-  for (let mode of ['on', 'off'])
-    btn(
-      r,
-      mode === 'on'
-        ? 'Studio-Autostart einrichten'
-        : 'Studio-Autostart entfernen',
-      async () => {
-        if (
-          confirm(
-            'Studio-Aufgabe ' +
-              (mode === 'on' ? 'einrichten oder ersetzen?' : 'entfernen?'),
-          )
-        ) {
-          await api('login', { Mode: mode })
-          msg('Autostart geändert')
-        }
-      },
-    )
+  btn(r, 'System · Autostart', () => {tab=6;view()})
   note(
     d,
-    D.Platform === 'linux' ? 'Das Schließen des Tabs lässt Studio weiterlaufen. Ein erneuter Start öffnet die Oberfläche. Studio beenden stoppt auch den eigenen Treiber.' : 'Fenster schließen lässt Studio weiterlaufen. Erneuter EXE-Start öffnet die Oberfläche. „Studio beenden“ stoppt den Hintergrunddienst.',
+    D.Platform === 'linux' ? tr('Das Schließen des Tabs lässt Studio weiterlaufen. Ein erneuter Start öffnet die Oberfläche. Studio beenden stoppt auch den eigenen Treiber.') : tr('Fenster schließen lässt Studio weiterlaufen. Erneuter EXE-Start öffnet die Oberfläche. „Studio beenden“ stoppt den Hintergrunddienst.'),
   )
 }
