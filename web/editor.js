@@ -125,6 +125,7 @@ function editor() {
     )
     return
   }
+  spectrumControl(d)
   let list = elements()
   if (!list.some((e) => e.i === sel)) sel = list[0]?.i ?? -1
   let r = row(d),
@@ -135,6 +136,7 @@ function editor() {
     tr('＋ Ebene'),
     () => {
       let k = kind.value
+      if (k === "spectrum") p.ShowSpectrum = true
       p.Layout =
         p.Layout.trimEnd() +
         '\n' +
@@ -429,6 +431,7 @@ function paint() {
     return
   }
   for (let e of elements()) {
+    if (e.kind === "spectrum" && !p.ShowSpectrum) continue
     let v = e.obj,
       a = v.anchor || (e.kind === 'ring' ? 'c' : 'tl'),
       x = a.includes('r') ? 100 : a.includes('l') ? 0 : 50,
@@ -440,6 +443,7 @@ function paint() {
         'layer' + (tab === 1 && sel === e.i ? ' selected' : ''),
       ),
       col = v.color?.startsWith('#') ? v.color : '#eff6ff'
+    box.dataset.kind = e.kind
     let width = ((+v.w || 20) * w) / 100,
       ht = ((+v.h || 4) * h) / 100
     Object.assign(box.style, {

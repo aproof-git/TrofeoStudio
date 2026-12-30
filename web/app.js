@@ -158,6 +158,7 @@ function render() {
       },
       v.ID === p.ID ? 'on' : '',
     )
+    if (v.ID === p.ID) b.setAttribute('aria-current','true')
     el('span', b, (i + 1 + '').padStart(2, '0'))
     b.append(v.Name)
     if (v.ID === act?.ID) el('i', b, '●')
@@ -176,10 +177,13 @@ function view() {
         if (rawBad) return msg(tr('Konfiguration erst korrigieren.'), true)
         tab = i
         view()
+        $('#work').scrollTop = 0
+        $('#tabs .on').focus({preventScroll:true})
       },
       tab === i ? 'on' : '',
     ),
   )
+  $('#tabs .on').setAttribute('aria-current','page')
   body.replaceChildren()
   ;[home, editor, media, sensors, params, checks, systemCenter][tab]()
   paint()
@@ -299,7 +303,8 @@ $('#render').onclick = async () => {
 function select(a, choices, v, fn) {
   let n = el('select', a)
   ;[...new Set(choices)].forEach((k) => {
-    let o = el('option', n, k || tr('— Standard —'))
+    const caption = k === 'true' ? tr('Ein') : k === 'false' ? tr('Aus') : k
+    let o = el('option', n, caption || tr('— Standard —'))
     o.value = k
   })
   n.value = v
@@ -309,11 +314,13 @@ function select(a, choices, v, fn) {
 function field(a, title, v, fn, c = [], type = 'text', ph = '', help = '') {
   let d = el('div', a, null, 'cell')
   d.title = help
-  el('label', d, title)
+  const caption = el('label', d, title)
   let line = row(d)
   line.className = 'row'
-  if (c.length) return select(line, c, v, fn)
-  let n = el('input', line)
+  let n = c.length ? select(line, c, v, fn) : el('input', line)
+  n.setAttribute('aria-label', title)
+  caption.onclick = () => n.focus()
+  if (c.length) return n
   n.type = type
   n.value = v ?? ''
   n.placeholder = ph
@@ -429,6 +436,19 @@ function logging(a) {
     tr('CSV ab Anwendung in StudioData/Logs · Performance-Log über Trofeo. Neue Profile starten mit beiden Schaltern aus.'),
   )
 }
+function spectrumControl(parent) {
+  if (p.C.layout !== 'custom' || !elements().some(e => e.kind === 'spectrum')) return
+  const label = el('label', parent, null, 'audio-toggle')
+  const toggle = el('input', label)
+  toggle.id = 'show-spectrum'
+  toggle.type = 'checkbox'
+  toggle.checked = !!p.ShowSpectrum
+  el('span', label, tr('Audiospektrum anzeigen'))
+  toggle.onchange = () => {
+    p.ShowSpectrum = toggle.checked
+    mark()
+  }
+}
 function home() {
   let d = card(tr('Display & Layout'))
   group(d, 'layout orientation weather_city flip')
@@ -444,13 +464,14 @@ function home() {
     view()
   })
   d = card(tr('Leistung & Audio'))
+  spectrumControl(d)
   group(
     d,
     'performance_max_fps performance_spectrum_fps performance_sensor_interval_ms fps_monitor music_screen gaming_screen',
   )
   note(
     d,
-    tr('Das Spektrum im freien Layout bleibt bei music_screen = false im Dashboard integriert. ↻ erfordert einen Treiberneustart.'),
+    tr('Das Spektrum ist pro Profil optional. Der Musikbildschirm wird separat gesteuert. ↻ erfordert einen Treiberneustart.'),
   )
   logging(body)
 }

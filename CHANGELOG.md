@@ -2,6 +2,12 @@
 
 # Änderungsverlauf
 
+## Trofeo Studio 1.6.0-dev
+
+- Vorlagenschema mit zweisprachigem Aurora-Beispiel. Bestehende Profile werden nicht automatisch migriert.
+- Spektrum-Ebenen lassen sich pro Profil einblenden. Beim Ausblenden bleiben beide Layouts erhalten.
+- Die Kopfzeile passt sich schmalen Fenstern an. Der Tastaturfokus ist deutlicher erkennbar und Schalter verwenden die gewählte Sprache.
+
 ## Trofeo Studio 1.5.0
 
 - [Einrichtung und System](docs/SYSTEM.md) führen zum ersten Profil und prüfen USB, Renderer, Medien, Sensoren und Autostart. Der LCD-Renderer lässt sich separat stoppen.

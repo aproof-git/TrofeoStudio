@@ -283,6 +283,9 @@ func preview(p Profile, mode string) ([]byte, error) {
 	if e := rendererCheck(); e != nil {
 		return nil, e
 	}
+	if e := p.checkOutputLayers(); e != nil {
+		return nil, e
+	}
 	d, e := os.MkdirTemp("", "Trofeo-")
 	if e != nil {
 		return nil, e
@@ -295,7 +298,7 @@ func preview(p Profile, mode string) ([]byte, error) {
 	if e = write(conf, p.conf()); e != nil {
 		return nil, e
 	}
-	layout := draw(p.Layout, live, high, p.Warn, status)
+	layout := draw(p.outputLayout(), live, high, p.Warn, status)
 	root, _ := os.Getwd()
 	layout = strings.ReplaceAll(layout, `file="BG/`, `file="`+filepath.ToSlash(root)+"/BG/")
 	if e = write(filepath.Join(d, p.layoutFile()), layout); e != nil {
@@ -339,6 +342,18 @@ func checkPNG(c Config, b []byte) error {
 	}
 	return nil
 }
+func (p Profile) checkOutputLayers() error {
+	if p.C["layout"] != "custom" || p.ShowSpectrum {
+		return nil
+	}
+	for _, line := range strings.Split(p.outputLayout(), "\n") {
+		s := strings.TrimSpace(line)
+		if s != "" && !strings.HasPrefix(s, "#") {
+			return nil
+		}
+	}
+	return fmt.Errorf("Spektrum einschalten oder eine sichtbare Ebene hinzufügen.")
+}
 func persist(p Profile, op string) error {
 	d := db
 	d.Profiles = slices.Clone(db.Profiles)
@@ -380,6 +395,10 @@ func persist(p Profile, op string) error {
 		return save(d)
 	}
 	p = effective
+	if e := p.checkOutputLayers(); e != nil {
+		return e
+	}
+	p.Layout = p.outputLayout()
 	if !offline {
 		if e := checkOutput(); e != nil {
 			return e

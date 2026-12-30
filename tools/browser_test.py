@@ -44,6 +44,20 @@ with sync_playwright() as pw:
         page.wait_for_timeout(400)
         f("#list button").nth(8).click()
         shot("overview")
+        viewport = page.viewport_size
+        page.set_viewport_size({"width":390, "height":844})
+        assert page.evaluate("['html','header','main','#work','#tabs','#preview'].every(s=>$(s).scrollWidth<=$(s).clientWidth+2)")
+        page.set_viewport_size(viewport)
+        bars = f("#layers [data-kind=spectrum]")
+        assert not f("#show-spectrum").is_checked() and bars.count() == 0
+        f("#show-spectrum").check()
+        assert bars.count() > 0
+        f("#orientation").select_option("landscape")
+        assert f("#show-spectrum").is_checked() and bars.count() > 0
+        f("#show-spectrum").uncheck()
+        f("#orientation").select_option("portrait")
+        assert bars.count() == 0
+        page.evaluate("choose(D.DB.Profiles[8])")
         before = page.evaluate("JSON.stringify(p)")
         f("#ui-language").select_option("en")
         f("html[lang=en]").wait_for()

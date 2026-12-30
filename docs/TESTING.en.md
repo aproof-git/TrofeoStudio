@@ -2,6 +2,10 @@
 
 # Testing and acceptance
 
+## 1.6 · Audio spectrum
+
+Horizon Pro starts with the spectrum hidden in a fresh library. Enable it, change orientation and save. Reopening retains the setting. Hiding it again and applying the profile removes the bars from the output while keeping the editor layer. Compare the preview, renderer PNG and physical LCD separately. A still image cannot confirm audio response or USB output.
+
 ## 1.5 acceptance on Windows and Linux
 
 1. Skip [Setup](SYSTEM.en.md) in an empty test directory, reopen it and create a profile. Restart and verify the language and draft.
@@ -29,7 +33,6 @@ Development checks used Ryzen and RTX 4080 SUPER with Windows LHM and CachyOS hw
 2. Save an override, restart and compare both profiles.
 3. Check both orientations on the panel. Compare idle and loaded fan RPM with a reference.
 4. Test a foreground game. Check the [Linux FPS source](Linux.en.md) and assess the browser separately.
-5. Record outstanding effects issues against the [roadmap](ROADMAP.en.md).
 
 ## 1.3.0-beta.1
 
@@ -40,9 +43,3 @@ Linux x86_64 with Go 1.25.4, Rust 1.91.1 and Chromium passed local race, editor 
 ### Completed checks
 
 Linux Go 1.25.4 race tests passed. Checks covered empty startup, ten profiles, 94 templates, migration, backups, PNG dimensions, landscape text, mock LHM and CSV, decimal parsing, stopped fans, duplicate names, IDs, missing hardware, temperature differences, invalid paths, origins and stale drafts. Chromium tested GIF import, mood selection, mapping, layer edits and profile changes. Go vet, JS syntax and Windows cross-build passed. Use the isolated [browser test](../README.en.md#tests-and-documentation) with --screenshots to refresh images.
-
-### Outstanding target-hardware checks
-
-Pending at that stage were Windows UAC and relaunch, native rendering, USB switching between Duel, Thermal and Horizon, animation, music, CPU load and login tasks. Compare LHM with wiring and --lhm-list. Stop LHM during capture, check status, then disable CSV and apply again to verify logging stops.
-
-The historical 1.2.0 test scope covered Linux and Chromium. Windows execution, physical USB output and CPU load on the target system were still open at that stage.

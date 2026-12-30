@@ -1,5 +1,9 @@
 'use strict'
 const english = {
+  'Ein':'On',
+  'Aus':'Off',
+  'Audiospektrum anzeigen':'Show audio spectrum',
+  'Das Spektrum ist pro Profil optional. Der Musikbildschirm wird separat gesteuert. ↻ erfordert einen Treiberneustart.':'The spectrum is optional per profile. The music screen is independent. ↻ requires a renderer restart.',
   'Einrichtung': 'Setup',
   'LCD stoppen': 'Stop LCD',
   'LCD-Dienst stoppen': 'Stop LCD service',
@@ -73,7 +77,6 @@ const english = {
   "Das Layout custom verwendet die Ebenen aus dem Editor. Uhrzeit und Ort liefert der Treiber.": "The custom layout uses editor layers. The driver supplies time and location.",
   "Medien durchsuchen →": "Browse media →",
   "Leistung & Audio": "Performance & audio",
-  "Das Spektrum im freien Layout bleibt bei music_screen = false im Dashboard integriert. ↻ erfordert einen Treiberneustart.": "Set music_screen = false to keep the spectrum in the custom dashboard. ↻ means you need to restart the driver.",
   "Medienbibliothek": "Media library",
   "＋ Importieren": "＋ Import",
   "Zufälliges Mood-GIF": "Random Mood GIF",
@@ -527,6 +530,7 @@ const messages = {
   ' · Bereich ':' · Range ','Für CSV bitte LHM einschalten':'Enable sensors for CSV',
   'Maximal 16 Kacheln':'Up to 16 tiles','Kachelstil ungültig':'Invalid tile style',
   'Kachel ungültig':'Invalid tile','Layout unbekannt':'Unknown layout',
+  'Spektrum einschalten oder eine sichtbare Ebene hinzufügen.':'Enable the spectrum or add a visible layer.',
   'Zeile ':'Line ','Element oder Anführungszeichen prüfen':'Check element or quotation marks',
   'max muss größer als min sein':'max must be greater than min','Bilddatei fehlt':'Missing image file',
   '1 bis 200 Elemente erlaubt':'Use 1 to 200 elements','Profil installiert, Treiberstart fehlgeschlagen':'Profile installed, driver failed to start',

@@ -2,31 +2,14 @@
 
 # Roadmap
 
-## Windows und Linux · laufende Abnahme
+[Einrichtung und Wiederherstellung](SYSTEM.md) gehören seit 1.5 zum Studio. Die nächsten Meilensteine beschreiben die Richtung für Windows und Linux. Umfang und Zeitplan können sich ändern.
 
-| Ziel | Abnahmekriterium unter Windows und Linux |
+| Version | Schwerpunkt |
 |---|---|
-| Intel-CPUs | Temperatur und Auslastung auf einem Intel-System mit Referenzwerten vergleichen. Paketleistung nur bei verfügbarer Quelle anzeigen. |
-| AMD-Grafikkarten | Temperatur, Takt, Last, VRAM und verfügbare Lüfterwerte auf einer Radeon prüfen. Fehlende Kanäle bleiben erkennbar. |
-| Automatische Zuordnung | CPU-Paketleistung, nicht fortlaufende DIMM-Plätze und mehrere NVMe-Laufwerke erkennen. Manuelle Auswahl respektieren. |
-| Deutsch und Englisch | Studio-Sprache wechseln, Entwurf erhalten und Auswahl nach einem Neustart prüfen. Beide Anleitungen aktuell halten. |
-| FX01 · Live-Vorschau | Ein gewählter Hintergrundeffekt bewegt sich in der Studio-Vorschau. Hoch- und Querformat mit der LCD-Ausgabe vergleichen. |
-| FX02 · Hintergrundbild und Effekt | Bei aktivem Bild bleibt der Effekt sichtbar. Nach Profilwechsel und Neustart bleiben Bild, Effekt und Vordergrund erhalten. |
+| 1.6 · Studio | Zehn eigenständige Vorlagen, Farbthemen, dynamische Felder und einfachere Bedienung. Optionales Audiospektrum, animierte GIFs und eine Live-Vorschau, die Effekte über Hintergrundbildern in beiden Ausrichtungen zeigt. |
+| 1.7 · Desktop | Eigenes Fenster mit System-WebView und optionalem Browserstart. Beide nutzen dieselben Profile und Sicherungen. |
+| 1.8 · Display | Direkte USB-Kommunikation mit dem Trofeo Vision 9.16 auf beiden Plattformen. |
+| 1.9 · Darstellung | Die neue Displayanbindung mit Bildaufbau und Sensoraktualisierung verbinden. |
+| 2.0 · Eigenständiger Betrieb | Nach Tests an echten Displays entfällt der separate Renderer. |
 
-## 1.5 · Regressionstests
-
-[Einrichtung und System](SYSTEM.md) auf beiden Plattformen abnehmen. Autostart nach erneuter Anmeldung, Wiederherstellung mit eigenen Profilen und getrennten Renderer-Stopp testen. FX01 und FX02 bleiben bis zum Bildvergleich offen.
-
-## Weitere Planung
-
-| Version | Geplanter Schwerpunkt |
-|---|---|
-| 1.6 | Zehn unterschiedliche Vorlagen überarbeiten, animierte GIF-Hintergründe, anpassbare Farbthemen und dynamischere Editor-Felder. |
-| 1.7 | Native USB-Kommunikation über HID oder WinUSB unter Windows und eine geeignete Linux-Schnittstelle evaluieren. |
-| 1.8 | Rendering und Sensorintegration entwickeln. |
-| 1.9 | Eigenständiger Betrieb, Härtung und Integrationstests. |
-| 2.0 | Unabhängiger Betrieb unter Windows und Linux nach Hardwarevalidierung; digitale Windows-Signierung angestrebt. |
-
-Dies sind Planungsziele, keine veröffentlichten Funktionen. Die Wahl der USB-Schnittstelle und die Machbarkeit der Signierung müssen noch validiert werden.
-
-Berichte mit Betriebssystem, Treiberversion, Hardware und reproduzierbaren Schritten helfen bei der Prüfung. [Fehler melden](https://github.com/aproof-git/TrofeoStudio/issues/new/choose) · [Mitmachen](../CONTRIBUTING.md)
+[Problem melden](https://github.com/aproof-git/TrofeoStudio/issues/new/choose) · [Mitmachen](../CONTRIBUTING.md)

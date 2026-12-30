@@ -509,3 +509,50 @@ header #active { min-width: 0; overflow: hidden; white-space: nowrap; text-overf
   .health-line { grid-template-columns:90px 1fr; }
   .health-line span:last-child { grid-column:1/-1; }
 }
+
+/* Studio 1.6 */
+html { --a:#36d9ef; --m:#b0bfd1; --b:#35455e; --c:#141e30 }
+body { background:#0b1019 }
+#tabs button.on { box-shadow:inset 0 -3px var(--a) }
+#list button.on { background:#102e3b; border-color:#287e92 }
+button.primary:hover {background:#9beef9}
+:where(button,select,input,textarea,summary,a):focus-visible {
+  outline:3px solid #b4a9ff; outline-offset:2px;
+}
+.audio-toggle {
+  display:flex; align-items:center; gap:10px; cursor:pointer;
+  padding:10px 0; min-height:44px; color:inherit; font-weight:600;
+}
+.audio-toggle input { accent-color:var(--a); width:20px; height:20px; margin:0 }
+#list button { overflow-wrap:anywhere }
+#preview, #work, #stage {min-width:0}
+#tabs {column-gap:clamp(10px,1vw,18px); row-gap:0}
+@media (max-width:850px) {
+  header {flex-wrap:wrap; height:auto; padding:10px 14px; gap:8px}
+  header .brand {font-size:18px}
+  header .brand svg {width:30px; height:30px}
+  #work {flex:1 0 100%; padding:16px}
+  #work,aside {border:0}
+  #list {padding:4px; gap:6px}
+  #list button {margin:0}
+  .card, details {padding:14px}
+  #name {font-size:20px}
+  #tabs button {min-height:44px}
+}
+@media (max-width:680px) {
+  header {display:grid;grid-template-columns: minmax(0,1fr) auto}
+  header .space {display:none}
+  header .brand {font-size:16px}
+  header .brand small {font-size:10px;letter-spacing:0}
+  header button {padding:9px 5px}
+  #apply {padding:9px}
+  #ui-language {justify-self:end}
+  #wizard {padding:16px; max-height:94dvh}
+  #wizard .setup-content label {grid-template-columns:1fr}
+  .sensorMap,.grid {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:370px) {
+  header .brand {flex-wrap:wrap}
+  header .brand small {width:100%}
+  #apply {font-size:12px}
+}

@@ -21,6 +21,7 @@ type Profile struct {
 	Log                   bool
 	Warn                  values
 	Other                 *Variant
+	ShowSpectrum          bool `json:",omitempty"`
 	LocalActivation       bool `json:",omitempty"`
 }
 type DB struct {
@@ -97,7 +98,7 @@ perf_log=false`)
 			c["lhm"] = "true"
 			c["lhm_url"] = "hwmon"
 		}
-		list = append(list, Profile{id, []string{"Duel", "Apex", "Prism", "Focus", "Original", "Mood Gaming", "Mood Focus", "Thermal", "Horizon Pro", "Neon"}[i], l, "", c, map[string]string{}, false, opt.WarnC, wide(id), false})
+		list = append(list, Profile{id, []string{"Duel", "Apex", "Prism", "Focus", "Original", "Mood Gaming", "Mood Focus", "Thermal", "Horizon Pro", "Neon"}[i], l, "", c, map[string]string{}, false, opt.WarnC, wide(id), false, false})
 	}
 	return list
 }
@@ -236,6 +237,22 @@ func validate(p Profile) error {
 		return fmt.Errorf("1 bis 200 Elemente erlaubt")
 	}
 	return nil
+}
+
+// The draft retains hidden layers. Freeze only the active copy so live
+// updates and recovery replay exactly what the user applied.
+func (p Profile) outputLayout() string {
+	if p.ShowSpectrum || p.C["layout"] != "custom" {
+		return p.Layout
+	}
+	lines := strings.Split(p.Layout, "\n")
+	for i, line := range lines {
+		words := strings.Fields(line)
+		if len(words) > 0 && words[0] == "spectrum" {
+			lines[i] = ""
+		}
+	}
+	return strings.Join(lines, "\n")
 }
 func (p Profile) conf() string {
 	keys := []string{}

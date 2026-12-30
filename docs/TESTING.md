@@ -2,6 +2,10 @@
 
 # Tests und Abnahme
 
+## 1.6 · Audiospektrum
+
+In einer neuen Bibliothek startet Horizon Pro ohne sichtbares Spektrum. Nach dem Einschalten, Drehen und Speichern bleibt die Einstellung beim erneuten Öffnen erhalten. Nach dem Ausblenden und Anwenden verschwinden die Balken aus der Ausgabe. Die Ebene bleibt im Editor erhalten. Vorschau, Renderer-PNG und physisches LCD getrennt vergleichen. Ein Standbild belegt weder Audioreaktion noch USB-Ausgabe.
+
 ## Abnahme für 1.5 · Windows und Linux
 
 1. [Einrichtung](SYSTEM.md) in einem leeren Testordner überspringen, erneut öffnen und ein Profil anlegen. Beim Neustart müssen Sprache und Entwurf erhalten bleiben.
@@ -36,7 +40,6 @@ Auf dem Ryzen-System mit GeForce RTX 4080 SUPER wurden unter Windows mit LHM und
 2. Eine lokale Ausnahme setzen, speichern, Studio neu starten und beide Profile vergleichen.
 3. Auf dem LCD beide Ausrichtungen prüfen. Lüfter im Leerlauf und unter Last mit einer Referenz vergleichen.
 4. Spiel im Vordergrund testen. Unter Linux die [FPS-Quelle](Linux.md) prüfen. Die Live-Vorschau separat beurteilen.
-5. Offene Punkte bei Hintergrundeffekten gemäß [Roadmap](ROADMAP.md) dokumentieren.
 
 ## Prüfprotokoll · 1.3.0-beta.1
 
@@ -69,14 +72,3 @@ Linux x86_64 mit Go 1.25.4, Rust 1.91.1 und Chromium. Die lokalen Go-Tests mit R
 | Build | Go vet für Linux und Windows, Syntaxprüfung der beiden JavaScript-Dateien und Cross-Build für Windows x64 | Bestanden |
 
 Der Browserlauf verwendet eine isolierte Kopie des Testservers. Die Screenshots entstehen mit der Option `--screenshots`. Die Schritte für den Eigenbau stehen in der [README](../README.md#entwicklung).
-
-### Noch auf der Zielhardware zu prüfen
-
-- [ ] Frisches Windows-Verzeichnis verwenden und UAC, Browserstart sowie erneutes Öffnen der Oberfläche testen.
-- [ ] Unter **Prüfung → Alle rendern** beide Ausrichtungen der zehn Profile mit dem Windows-Renderer rendern. Textbreiten, Kacheln und Spektrum visuell kontrollieren.
-- [ ] Auf dem USB-Panel zwischen Duel, Thermal und Horizon wechseln. GIF, Musik und Ausrichtung visuell prüfen.
-- [ ] LHM-Messpunkte mit den tatsächlichen Anschlüssen und `--lhm-list` abgleichen. Eine gestoppte GPU darf 0 RPM melden.
-- [ ] CSV aktivieren, mehrere Abfragen abwarten, LHM stoppen und Status prüfen. CSV abschalten, anwenden und prüfen, dass die Datei nicht mehr wächst.
-- [ ] Mit eingerichteten Aufgaben ab- und anmelden. Einmaligen Prozessstart und das letzte aktive Profil überprüfen.
-
-Der Prüfumfang umfasst Linux und Chromium. Die Windows-Ausführung, die tatsächliche USB-Ausgabe und die CPU-Last auf dem Zielsystem sind noch offen.

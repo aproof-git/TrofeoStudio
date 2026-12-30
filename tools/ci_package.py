@@ -118,6 +118,10 @@ def main(action):
     if action == "channel":
         print(channel(os.environ["GITHUB_REF_NAME"]))
     elif action == "test":
+        for page in [*Path(".").glob("*.md"), *Path("docs").rglob("*.md"), *Path(".github").rglob("*.md")]:
+            body = page.read_text(encoding="utf-8")
+            if re.search(r"(?im)\b(?:TODO|FIXME|TBD)\b|^\s*[-*+]\s+\[ \]", body):
+                raise ValueError(f"Internal task marker in {page}")
         for folder in (Path("."), Path("docs")):
             for page in folder.glob("*.md"):
                 base = page.name.removesuffix(".md").removesuffix(".en")
@@ -128,7 +132,7 @@ def main(action):
                 english = page.name.endswith(".en.md")
                 for link in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
                     path = link.split("#", 1)[0]
-                    if "://" in path or not path.endswith((".md", ".png")):
+                    if "://" in path or not path.endswith((".md", ".png", ".svg")):
                         continue
                     target = page.parent / path
                     if not target.is_file():

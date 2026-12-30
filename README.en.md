@@ -1,6 +1,6 @@
 [Deutsch](README.md) · **English**
 
-# Trofeo Studio 1.5.0
+# Trofeo Studio 1.6.0-dev
 
 ![Trofeo Studio — designed for Thermalright Trofeo Vision 9.16](docs/branding/banner.svg)
 
@@ -12,6 +12,10 @@
 ![Vendor: Thermalright](https://img.shields.io/badge/vendor-Thermalright-7863ef)
 
 Design dashboards for the Thermalright Trofeo Vision 9.16 in a local browser. Arrange temperatures, fan speeds and game FPS in portrait or landscape, save profiles and send a dashboard to the display over USB.
+
+**1.6.0-dev · Milestone preview** · The downloads below are the stable 1.5.0 release.
+
+In custom layouts with a spectrum layer, enable **Profile → Performance & audio → Show audio spectrum**. It starts off, including for earlier drafts. The setting covers both orientations of this profile. Adding a spectrum layer in the editor enables it. Hiding it keeps your layers intact. Apply the profile to change the LCD. The music screen has its own setting.
 
 <details>
 <summary><strong>Contents</strong></summary>
@@ -49,7 +53,7 @@ Design dashboards for the Thermalright Trofeo Vision 9.16 in a local browser. Ar
 
 ### Language and hardware
 
-Choose **Deutsch** or **English** in the header. After setup Studio stores the language in `StudioData/profiles.json`. Earlier installations use `StudioData/language.txt`. Changing the interface language leaves your draft, LCD language, profile names, sensor IDs and configuration keys intact. See [Intel and Radeon testing](docs/SENSORS.en.md#intel-and-radeon) for hardware checks still pending. Screenshots use sample data.
+Choose **Deutsch** or **English** in the header. After setup Studio stores the language in `StudioData/profiles.json`. Earlier installations use `StudioData/language.txt`. Changing the interface language leaves your draft, LCD language, profile names, sensor IDs and configuration keys intact. See [Intel and Radeon testing](docs/SENSORS.en.md#intel-and-radeon) for hardware-specific limitations. Screenshots use sample data.
 
 ## Stable downloads · 1.5.0
 
@@ -138,7 +142,7 @@ Weather and other online renderer features may contact external services. Defaul
 |---|---|
 | 01 Duel | Compare CPU and GPU temperatures and load alongside FPS |
 | 02 Apex | Large FPS readout with a colour scale |
-| 03 Prism | Gaming metrics and an audio spectrum |
+| 03 Prism | Gaming metrics and an optional audio spectrum |
 | 04 Focus | Clock, system load and disk activity |
 | 05 Original | Neon layout with CPU clock and GPU power |
 | 06 Mood Gaming | Compact game metrics over your artwork |

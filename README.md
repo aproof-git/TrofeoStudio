@@ -1,6 +1,6 @@
 **Deutsch** · [English](README.en.md)
 
-# Trofeo Studio 1.5.0
+# Trofeo Studio 1.6.0-dev
 
 ![Trofeo Studio — designed for Thermalright Trofeo Vision 9.16](docs/branding/banner.svg)
 
@@ -12,6 +12,10 @@
 ![Vendor: Thermalright](https://img.shields.io/badge/vendor-Thermalright-7863ef)
 
 **Gestalte dein Dashboard für das Thermalright Trofeo Vision 9.16 im lokalen Browser.** Platziere Temperaturen, Drehzahlen und Spiel-FPS im Hoch- oder Querformat. Speichere eigene Profile und übertrage das gewünschte Layout per USB auf das Display.
+
+**1.6.0-dev · Meilenstein-Vorschau** · Die Downloads unten gehören zur stabilen Version 1.5.0.
+
+Bei eigenen Layouts mit Spektrum-Ebene findest du **Profil → Leistung & Audio → Audiospektrum anzeigen**. Die Anzeige ist auch bei älteren Entwürfen zunächst aus. Die Einstellung gilt für beide Ausrichtungen des Profils. Wenn du im Editor eine Spektrum-Ebene hinzufügst, schaltet sich die Anzeige ein. Beim Ausblenden bleiben deine Ebenen erhalten. Erst beim Anwenden ändert sich das LCD. Der Musikbildschirm hat einen eigenen Schalter.
 
 <details>
 <summary><strong>Inhaltsverzeichnis</strong></summary>
@@ -53,7 +57,7 @@
 
 Wähle in der Kopfzeile **Deutsch** oder **English**. Studio merkt sich die Auswahl pro Datenordner nach der Einrichtung in `StudioData/profiles.json` und liest ältere Einstellungen aus `StudioData/language.txt`. Deine Entwürfe, die LCD-Sprache, Profilnamen, Sensor-IDs und Konfigurationsschlüssel bleiben erhalten.
 
-Studio erweitert die Sensorverwaltung für Intel-CPUs und AMD Radeon. Die [Testanleitung](docs/SENSORS.md#intel-und-radeon-in-15) beschreibt die neuen Rollen und die GPU-Auswahl. Hardwaretests sind noch offen.
+Studio erweitert die Sensorverwaltung für Intel-CPUs und AMD Radeon. Die [Testanleitung](docs/SENSORS.md#intel-und-radeon-in-15) beschreibt die neuen Rollen und die GPU-Auswahl. Die verfügbaren Messwerte hängen von Hardware und Treiber ab.
 
 ## Stabile Downloads · 1.5.0
 
@@ -148,7 +152,7 @@ Wetter und andere Onlinefunktionen des Treibers können auf externe Dienste zugr
 |---|---|
 | **01 Duel** | Bildrate, CPU- und GPU-Temperatur sowie Auslastung im direkten Vergleich |
 | **02 Apex** | Großes FPS-Feld mit farbiger Skala |
-| **03 Prism** | Gaming-Messwerte und integriertes Audiospektrum |
+| **03 Prism** | Gaming-Messwerte und optionales Audiospektrum |
 | **04 Focus** | Uhrzeit, Systemlast und Datenträgeraktivität |
 | **05 Original** | Neon-Layout mit CPU-Takt und GPU-Leistung |
 | **06 Mood Gaming** | Kompakte Spielstatistiken mit großer Fläche für eigene Motive |
@@ -215,7 +219,7 @@ spectrum x=5 y=85 w=90 h=8 style=mirror bars=48 sym=true color=#66F2D1 color2=#F
 text x=50 y=97 w=90 anchor=c size=3 color=#FFFFFF text="{song}"
 ```
 
-Mit `music_screen=false` bleibt das Spektrum bei der Musikwiedergabe im Dashboard sichtbar. Ob `{song}` einen Titel anzeigt, hängt von den verfügbaren Medieninformationen des Players ab.
+Mit `music_screen=false` bleibt das Dashboard bei Musikwiedergabe aktiv. Die Spektrum-Ebene lässt sich separat einblenden. Ob `{song}` einen Titel anzeigt, hängt von den verfügbaren Medieninformationen des Players ab.
 
 Freie Layouts unterstützen bis zu 200 Elemente. Spätere Zeilen werden über früheren Elementen gezeichnet. Der separate Kacheleditor für `tiles` unterstützt bis zu 16 Kacheln. In der Textdarstellung trennt ein Komma die Spalten und `|` die Zeilen.
 

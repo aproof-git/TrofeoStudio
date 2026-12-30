@@ -2,6 +2,12 @@
 
 # Changelog
 
+## Trofeo Studio 1.6.0-dev
+
+- Template schema with a bilingual Aurora example. Existing profiles are not migrated automatically.
+- Custom spectrum layers are optional per profile. Hiding them preserves both layouts.
+- The header adapts to narrow windows. Keyboard focus is easier to see and switches use the selected language.
+
 ## Trofeo Studio 1.5.0
 
 - [Setup and System](docs/SYSTEM.en.md) guide you through your first profile and check USB, renderer, media, sensors and autostart. Stop the LCD renderer independently.
@@ -28,4 +34,4 @@ All ten profiles now have individual 1920 × 462 and 462 × 1920 layouts ([issue
 
 Thermal uses two rows of eight tiles. Horizon Pro groups readings into four sections. Batch validation covers both orientations and checks PNG dimensions. Branding is now Trofeo Studio. Profile 10 is Neon.
 
-On first launch Studio backs up the 1.1.0 library and adds the second orientation. Adjust custom layouts and reapply. This unsigned Windows x64 build uses renderer 3.20.0. Automated tests covered profiles, migration and the browser. Physical panel tests were pending at release.
+On first launch Studio backs up the 1.1.0 library and adds the second orientation. Adjust custom layouts and reapply. This unsigned Windows x64 build uses renderer 3.20.0. Automated tests covered profiles, migration and the browser. These automated checks excluded the physical panel.

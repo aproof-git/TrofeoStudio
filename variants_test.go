@@ -13,7 +13,7 @@ import (
 
 func TestLandscape(t *testing.T) {
 	fixture(t)
-	for _, p := range factory() {
+	for idx, p := range factory() {
 		t.Run(p.ID, func(t *testing.T) {
 			for k, v := range p.Other.C {
 				p.C[k] = v
@@ -29,8 +29,11 @@ func TestLandscape(t *testing.T) {
 			if p.C["layout"] == "custom" && (contents(p.layoutFile()) == "" || strings.Contains(contents(p.layoutFile()), "@")) {
 				t.Fatal("layout")
 			}
-			if e := load(); e != nil || db.Active == nil || db.Active.Layout != p.Layout || db.Active.Other.Layout != "portrait test" {
+			if e := load(); e != nil || db.Active == nil || db.Active.Layout != p.outputLayout() || db.Active.Other.Layout != "portrait test" {
 				t.Fatal("reload", e)
+			}
+			if db.Profiles[idx].Layout != p.Layout {
+				t.Fatal("draft layout changed")
 			}
 		})
 	}
