@@ -1,0 +1,22 @@
+[Unit]
+Description=Trofeo Studio package power sampler
+ConditionPathExists=/sys/class/powercap/intel-rapl:0/energy_uj
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/trofeo-power.py
+RuntimeDirectory=trofeo-power
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+RestrictSUIDSGID=yes
+UMask=0022
+
+[Install]
+WantedBy=multi-user.target

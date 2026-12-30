@@ -120,3 +120,28 @@ func TestLinuxDriverLifecycle(t *testing.T) {
 		t.Fatal("stop")
 	}
 }
+
+func TestNvChannels(t *testing.T) {
+	d := gpuSample("00000000:01:00.0", []float64{52.3, 42.9, 285, 37, 890, 16376, 0, 1310, 0, 32})
+	b, _ := json.Marshal(d)
+	v, _, err := extract(b, Profile{})
+	if err != nil || val(v, "GPU1") != "0" || v["GPU2"] != 1310 || v["VRAM_USED"] != 890 || v["VRAM_TOTAL"] != 16376 || v["GPU_LOAD"] != 37 || val(v, "VRAM") != "--" {
+		t.Fatal(v, err)
+	}
+	if d.Children[0].SensorId != "/gpu-nvidia/00000000:01:00.0/Temperature" {
+		t.Fatal(d)
+	}
+}
+func TestPowerDelta(t *testing.T) {
+	var p energySample
+	now := time.Now()
+	if _, ok := p.watts(now, 98000000, 100000000); ok {
+		t.Fatal("first sample")
+	}
+	if w, ok := p.watts(now.Add(time.Second), 40000000, 100000000); !ok || w != 42 {
+		t.Fatal(w, ok)
+	}
+	if _, ok := p.watts(now.Add(2*time.Second), 1, 0); ok {
+		t.Fatal("reset")
+	}
+}

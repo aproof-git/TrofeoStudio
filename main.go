@@ -41,6 +41,7 @@ var preparePlatform = func(exe string) error { return os.Chdir(filepath.Dir(exe)
 var startPlatform = func(host string) error { return nil }
 var stopPlatform = func() {}
 var checkOutput = func() error { return nil }
+var fpsLaunch string
 var platformInfo = func() string { return "" }
 var rendererCheck = verifyDriver
 
@@ -193,15 +194,21 @@ func measure(p Profile) (values, string) {
 		}
 		return v, "LHM OFF"
 	}
+	return v, sensorStatus(p, v)
+}
+func sensorStatus(p Profile, v values) string {
+	if p.C["lhm"] != "true" {
+		return "AUS"
+	}
 	for _, k := range columns[:16] {
 		if p.Bindings[k] == "off" || (k == "DELTA" && (p.Bindings["HOT"] == "off" || p.Bindings["GPU"] == "off")) {
 			continue
 		}
 		if _, ok := v[k]; !ok {
-			return v, "TEILWEISE"
+			return "TEILWEISE"
 		}
 	}
-	return v, "OK"
+	return "OK"
 }
 func update() error {
 	if db.Active == nil {
@@ -415,7 +422,7 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 	p := q.P
 	switch op {
 	case "state":
-		return map[string]any{"Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Factory": factory(), "Log": logfile}, nil
+		return map[string]any{"FPSLaunch": fpsLaunch, "Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Factory": factory(), "Log": logfile}, nil
 	case "save", "apply", "delete":
 		if q.Version != db.Version {
 			return nil, fmt.Errorf("In anderem Fenster geändert · neu laden")
@@ -433,7 +440,7 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		next = time.Time{}
 		logfile = ""
 		return nil, nil
-	case "scan":
+	case "scan", "inspect":
 		if e := validateEndpoint(p); e != nil {
 			return nil, e
 		}
@@ -441,7 +448,14 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		if e != nil {
 			return nil, e
 		}
-		_, list, err := extract(raw, p)
+		v, list, err := extract(raw, p)
+		if op == "inspect" {
+			var meta struct{ Info string }
+			if native(p) {
+				_ = json.Unmarshal(raw, &meta)
+			}
+			return map[string]any{"List": list, "Info": meta.Info, "V": v, "Status": sensorStatus(p, v), "Max": high, "Issue": issue, "Log": logfile}, err
+		}
 		return list, err
 	case "live":
 		if e := validateEndpoint(p); e != nil {

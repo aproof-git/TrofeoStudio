@@ -1,3 +1,9 @@
+# Trofeo Studio 1.3.0-beta.2
+
+- Gemeinsame Sensorzuordnung mit Live-Werten, technischen Details, Mehrfachbelegung und JSON-Diagnose.
+- Linux mit optionaler NVML-Abfrage für zwei Lüfterkanäle, CPU-Last und Package-Leistung. Der optionale Watt-Dienst ist in docs/Linux.md beschrieben.
+- Neue CSV- und Layoutfelder VRAM_USED, VRAM_TOTAL, BOARD und CHIPSET. Manuelle Zuordnungen bleiben erhalten.
+
 # Trofeo Studio 1.3.0-beta.1
 
 - Linux x86_64 mit nativem Renderer, USB-Berechtigungen über udev und Autostart über XDG.

@@ -4,7 +4,7 @@
 
 **Dashboard-Editor für das Thermalright Trofeo Vision 9.16**
 
-1.3.0-beta.1 · Linux x86_64 · Windows x64 · Deutsch · [GPL-3.0-or-later](LICENSE)
+1.3.0-beta.2 · Linux x86_64 · Windows x64 · Deutsch · [GPL-3.0-or-later](LICENSE)
 
 Das **Thermalright Trofeo Vision 9.16** ist ein 9,16-Zoll-LCD, das per USB mit dem PC verbunden wird. Im PC-Gehäuse montiert, zeigt es beispielsweise die Bildrate eines Spiels, die Temperaturen von CPU und GPU oder die Drehzahl einer Kühlmittelpumpe an. So bleiben die Messwerte auch bei Vollbildanwendungen sichtbar.
 
@@ -18,7 +18,7 @@ Mit **Trofeo Studio** lassen sich diese Anzeigen im lokalen Webbrowser gestalten
 
 ## Schnellstart
 
-**Linux x86_64 · 1.3.0-beta.1** — Die [Linux-Anleitung](docs/Linux.md) beschreibt Installation, USB-Berechtigungen, Sensorzuordnung und Eigenbau. Studio startet über `./trofeo-studio` im Benutzerkonto. Der native Renderer benötigt glibc ab 2.39, libudev und libpulse. Die LCD-Ausgabe am Gerät ist noch zu prüfen.
+**Linux x86_64 · 1.3.0-beta.2** — Die [Linux-Anleitung](docs/Linux.md) beschreibt Installation, USB-Berechtigungen, Sensorzuordnung und Eigenbau. Studio startet über `./trofeo-studio` im Benutzerkonto. Der native Renderer benötigt glibc ab 2.39, libudev und libpulse. Die LCD-Ausgabe am Gerät ist noch zu prüfen.
 
 **Windows x64 · 1.2.0** — Die folgenden Installationsschritte, Dateipfade, Hinweise zu LibreHardwareMonitor und zur Aufgabenplanung beziehen sich auf die Windows-Version. Der Editor und die Layouts stehen auf beiden Plattformen zur Verfügung.
 
