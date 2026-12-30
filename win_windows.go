@@ -38,8 +38,9 @@ func startDriver() error {
 		return nil
 	}
 	path, _ := filepath.Abs(driver)
-	cmd := exec.Command(path, "--hide-console")
-	hide(cmd)
+	// Keep a hidden console for targeted CTRL_BREAK. --hide-console detaches it.
+	cmd := exec.Command(path)
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: syscall.CREATE_NEW_PROCESS_GROUP}
 	if e := cmd.Start(); e != nil {
 		return fmt.Errorf("Profil installiert, Treiberstart fehlgeschlagen · %w", e)
 	}

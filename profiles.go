@@ -24,11 +24,13 @@ type Profile struct {
 	LocalActivation       bool `json:",omitempty"`
 }
 type DB struct {
-	Defaults map[string]SensorDefaults `json:",omitempty"`
-	Profiles []Profile
-	Active   *Profile
-	Hash     string
-	Version  int
+	Setup          string                    `json:",omitempty"`
+	StudioLanguage string                    `json:",omitempty"`
+	Defaults       map[string]SensorDefaults `json:",omitempty"`
+	Profiles       []Profile
+	Active         *Profile
+	Hash           string
+	Version        int
 }
 
 func (p Profile) pins() map[string]string {

@@ -31,6 +31,15 @@ with sync_playwright() as pw:
         page.goto(url)
         f = page.locator
         f("#list button").first.wait_for()
+        f("#wizard[open]").wait_for()
+        f("#cancel-setup").click()
+        f("#setup").click()
+        f("#skip-setup").click()
+        page.wait_for_function("()=>D.DB.Setup==='skipped'")
+        page.reload()
+        f("#list button").first.wait_for()
+        assert not f("#wizard").is_visible()
+        assert f("#stop-driver").is_disabled()
         page.wait_for_timeout(400)
         f("#list button").nth(8).click()
         shot("overview")
@@ -246,6 +255,39 @@ with sync_playwright() as pw:
         click("Löschen")
         page.wait_for_function("()=>!pending")
         assert f("#list button").count() == 10
+        # Stop leaves the editor and its unsaved draft intact.
+        page.route("**/api/stopDriver", lambda route: route.fulfill(json={"Driver":False,"ForceRequired":False}))
+        page.evaluate("()=>{D.Driver=true;updateDriverStatus()}")
+        f("#name").fill("Unsaved")
+        f("#stop-driver").click()
+        page.wait_for_function("()=>!pending && !D.Driver")
+        assert f("#name").input_value()=="Unsaved" and page.evaluate("dirty")
+        page.evaluate("choose(D.DB.Profiles[0])")
+        # Wizard saves a separate profile without changing the active one.
+        previous = page.evaluate("JSON.stringify(D.DB.Active)")
+        f("#setup").click()
+        f("#wizard select").first.select_option("en")
+        f("#next-setup").click()
+        f("#wizard select").first.select_option("landscape")
+        f("#next-setup").click()
+        page.unroute("**/api/inspect")
+        page.route("**/api/inspect", lambda route: route.fulfill(json={"List":[
+            {"ID":"fan6","Unit":"RPM","Label":"Board / Fan #6","Name":"Fan #6","Value":3300}
+        ]}))
+        f("#scan-setup").click()
+        f("#setup-PUMP").select_option("fan6")
+        page.wait_for_function("()=>document.querySelector('#setup-PUMP')?.value==='fan6' && !document.querySelector('#next-setup').disabled")
+        f("#wizard select").first.select_option("")
+        f("#next-setup").click()
+        f("#wizard input").fill("Starter 15")
+        for _ in range(3):
+            f("#next-setup").click()
+        page.wait_for_function("()=>D.DB.Setup==='completed'")
+        assert page.evaluate("JSON.stringify(D.DB.Active)") == previous
+        assert page.evaluate("p.Name==='Starter 15' && p.C.orientation==='landscape' && p.C.lhm==='false'")
+        page.reload()
+        f("html[lang=en]").wait_for()
+        assert not f("#wizard").is_visible()
         assert not errors, errors
         print("Browser PASS")
         b.close()
