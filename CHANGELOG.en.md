@@ -1,5 +1,11 @@
 [Deutsch](CHANGELOG.md) · **English**
 
+# Trofeo Studio 1.5.0-dev · Unreleased
+
+- [Setup and System](docs/SYSTEM.en.md) guide you through your first profile and check USB, renderer, media, sensors and autostart. Stop the LCD renderer independently.
+- Versioned snapshots with configurable retention and rollback. Back up media separately.
+- German and English Studio and manuals. Additional Intel and Radeon readings where supported, automatic DIMM and NVMe mapping and rounded GPU delta in previews.
+
 # Trofeo Studio 1.3.0
 
 - Native Linux support alongside Windows. Shared sensor defaults per source with profile overrides, live mappings, duplicate warnings and up to two decimal places for current and peak readings.

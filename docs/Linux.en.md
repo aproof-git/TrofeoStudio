@@ -1,6 +1,8 @@
 [Deutsch](Linux.md) · **English**
 
-# Trofeo Studio on Linux
+# Trofeo Studio on Linux · 1.5
+
+For 1.5 use the Linux build from [Studio checks](RELEASE.en.md). Substitute its archive name below. Startup controls moved from **Checks** in 1.3.0 to [System](SYSTEM.en.md) in 1.5.
 
 The 1.3.0 binaries target x86_64 with glibc 2.39 or later. Check with `ldd --version`. Build locally for older libraries. Use a graphical session with logind. For audio use PulseAudio or the PulseAudio interface of PipeWire. FFmpeg handles video and playerctl supplies optional media information.
 
@@ -38,7 +40,7 @@ Studio stores `BG`, `layouts`, `StudioData` and `trofeo.conf` under `${XDG_DATA_
 ## Desktop login
 
 1. Start Studio normally from its permanent location without `--offline`. Apply a profile and check the LCD.
-2. Select **Checks → Enable Studio autostart**. In German use **Prüfung → Studio-Autostart einrichten**. Studio stores absolute program and data paths.
+2. Select **System → Enable Studio autostart**. In German use **System → Studio-Autostart einrichten**. Studio stores absolute program and data paths.
 3. Sign out and back in. Studio starts without a browser. An active profile and accessible display let it start the renderer automatically. Avoid a second autostart entry for `trofeo_lcd`.
 
 ```bash

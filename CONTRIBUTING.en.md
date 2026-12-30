@@ -2,6 +2,8 @@
 
 # Contributing to Trofeo Studio
 
+**1.5.0-dev** · Check new text, instructions and screenshots in both languages. Complete [acceptance testing](docs/TESTING.en.md) on Windows and Linux before release. Only link published downloads.
+
 Branch from develop and open your PR against develop. Describe changes, tested platforms and remaining hardware checks. Include sample-data screenshots for UI changes. Maintain German and English controls and documentation together. Preserve configuration keys, identifiers and units.
 
 ## Local checks
@@ -14,6 +16,8 @@ go test -count=1 ./...
 node --check web/i18n.js
 node --check web/app.js
 node --check web/editor.js
+node --check web/setup.js
+node --check web/system.js
 python3 tools/ci_package.py test
 ```
 

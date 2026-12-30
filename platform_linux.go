@@ -324,3 +324,42 @@ func login(enable bool) error {
 	}
 	return write(file, "[Desktop Entry]\nType=Application\nName=Trofeo Studio\nExec="+exe+" --silent --data-dir "+dir+"\nTerminal=false\n")
 }
+
+func startupState() string {
+	root, e := os.UserConfigDir()
+	if e != nil {
+		return "unknown"
+	}
+	b, e := os.ReadFile(filepath.Join(root, "autostart/trofeo-studio.desktop"))
+	if os.IsNotExist(e) {
+		return "off"
+	}
+	if e != nil {
+		return "unknown"
+	}
+	exe, e := desktopArg(studioPath)
+	if e != nil {
+		return "unknown"
+	}
+	dir, e := desktopArg(workPath)
+	if e != nil {
+		return "unknown"
+	}
+	expected := "[Desktop Entry]\nType=Application\nName=Trofeo Studio\nExec=" + exe + " --silent --data-dir " + dir + "\nTerminal=false\n"
+	if string(b) == expected {
+		return "on"
+	}
+	return "mismatch"
+}
+func displayState() string {
+	if offline {
+		return "unknown"
+	}
+	if e := usbCheck(); e != nil {
+		if strings.Contains(e.Error(), "udev") {
+			return "permission"
+		}
+		return "missing"
+	}
+	return "connected"
+}

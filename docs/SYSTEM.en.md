@@ -1,0 +1,49 @@
+[Deutsch](SYSTEM.md) · **English**
+
+# System and setup in Trofeo Studio 1.5
+
+[Home](../README.en.md) · [Sensors](SENSORS.en.md) · [Linux](Linux.en.md) · [Testing](TESTING.en.md)
+
+## Create your first profile
+
+![First setup screen in English](screenshots/setup-en.png)
+
+1. Open **Setup** in the sidebar. It opens automatically for a new library. **Skip** keeps the current display unchanged.
+2. Choose languages for Studio and the LCD independently. Match the orientation to the physical panel.
+3. Check local LHM on Windows or hwmon on Linux. You can [map sensors](SENSORS.en.md) later if readings are unavailable. Compare fan channels with the actual wiring.
+4. Name and review the starter profile. Enable autostart only if you want Studio to launch at login.
+5. Finish setup and review the draft. Choose **Apply to LCD** when you are ready to replace the current display.
+
+## Check system health
+
+![System Health Center with simulated readings](screenshots/system-en.png)
+
+The screenshot uses sample data. Open **System** and select **Recheck** after making changes.
+
+| Reading | What to check |
+|---|---|
+| USB and renderer | USB detection and process status are separate signals. Model and orientation come from the active profile. Verify the image on the physical panel. |
+| Configuration and media | Check for external edits to `trofeo.conf`, errors in either orientation and missing media. |
+| Sensors and mapping | Studio queries the selected draft. The timestamp and latency describe the query. Individual hardware readings may have no source timestamp. Review missing or duplicate roles under **Sensors**. |
+| Performance | With performance logging enabled, Studio reads the last line if it matches the renderer format and the log is at most two minutes old. FPS here measures LCD rendering. Game FPS is tracked separately. |
+
+## Manage autostart
+
+Open **System → Studio autostart** to check the current entry. After moving Studio, check the path and replace the entry if necessary. Test installations can share the same entry. Offline mode disables changes.
+
+- **Windows** checks the `TrofeoStudio` and `TrofeoStudioX3D` tasks. If both exist, review them in Task Scheduler. The LCD task remains independent.
+- **Linux** checks the [XDG entry](Linux.en.md#desktop-login) against the program and data paths. The optional power service remains independent.
+
+Removal affects future logins. Use **Stop trofeo_lcd.exe** or **Stop LCD service** to stop the running renderer. Apply the profile to restart it.
+
+## Restore a profile library
+
+1. Save pending drafts and choose **System → Back up now**. Studio also backs up the previous state before applying a profile, completing setup or restoring a backup.
+2. Stop the LCD renderer. Preserve any external edits to `trofeo.conf` separately. Restore missing media first.
+3. Under **System**, select the timestamp and check the profile count and active profile. **Restore** replaces the entire library, including mappings and saved preferences.
+4. Studio checks the checksum, format and profiles. It regenerates the LCD configuration from the saved active profile. With no active profile it leaves `trofeo.conf` unchanged. Review and reapply your profile.
+5. To undo, select **Before restore**. After an interruption Studio attempts to recover the previous state at startup. If recovery fails, preserve the full data directory including `StudioData/restore.pending`.
+
+**Retention** covers 3 to 50 points in `StudioData/Backup/`, with a default of 15. Reducing the limit can delete older points immediately. Legacy backup files are preserved. New JSON snapshots use a versioned wrapper. Never copy them directly over `profiles.json`.
+
+**Before upgrading**, quit Studio and the renderer and copy the entire data directory separately. Recovery leaves media, logs, startup settings and the retention limit unchanged. The matching `.conf` file is a separate reference copy. Protect backups because they may contain credentials.

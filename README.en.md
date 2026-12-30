@@ -1,24 +1,32 @@
 [Deutsch](README.md) · **English**
 
-# Trofeo Studio
+# Trofeo Studio 1.5.0-dev
 
 [![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
 [![CI](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-GPL--3.0--or--later-blue)](LICENSE)
-![Platforms](https://img.shields.io/badge/Windows_x64_%C2%B7_Linux_x86__64-1.3.0-16766b)
+![Platforms](https://img.shields.io/badge/Windows_x64_%C2%B7_Linux_x86__64-1.5.0--dev-16766b)
 
 Design dashboards for the Thermalright Trofeo Vision 9.16 in a local browser. Arrange temperatures, fan speeds and game FPS in portrait or landscape, save profiles and send a dashboard to the display over USB.
 
-## 1.5.0 development build
+## New in 1.5
+
+**Development build for Windows and Linux.** Use the [Studio checks packages](docs/RELEASE.en.md) to try these features. The stable downloads below contain version 1.3.0. CI packages display the build commit in the header.
+
+[Setup and System](docs/SYSTEM.en.md) · [Sensors](docs/SENSORS.en.md) · [Linux](docs/Linux.en.md) · [Tests](docs/TESTING.en.md) · [Changes](CHANGELOG.en.md)
+
+**System** checks USB, the renderer, profiles, media and sensors. Manage autostart, back up your profile library or restore an earlier state here.
+
+![System Health Center with sample data](docs/screenshots/system-en.png)
 
 **Setup** opens automatically for a new profile library. Existing users can open it in the sidebar. Choose Studio and LCD languages, orientation, sensor source and starter profile. Review the snapshot and check fan wiring. Choose **Set up later** to continue without sensors. PNG preview requires the matching renderer. Autostart changes only on request. Studio backs up the library and saves a new profile. Choose **Apply to LCD** to update the display.
 
 **Stop trofeo_lcd.exe** targets the renderer in this Windows installation and session. Older processes may require separate confirmation to force quit. Interrupted USB transfers can require reconnecting the panel. **Stop LCD service** stops the Linux renderer launched by Studio. Studio, the optional power service and startup settings stay intact. Apply a profile again to restart.
 
-## Features from 1.4.0
+### Language and hardware
 
-Choose **Deutsch** or **English** in the header. After setup Studio stores the language in `StudioData/profiles.json`. Earlier installations use `StudioData/language.txt`. Changing the interface language leaves your draft, LCD language, profile names, sensor IDs and configuration keys intact. See [Intel and Radeon testing](docs/SENSORS.en.md#intel-and-radeon) for hardware checks still pending. The downloads below are for 1.3.0. Screenshots show German controls and sample data.
+Choose **Deutsch** or **English** in the header. After setup Studio stores the language in `StudioData/profiles.json`. Earlier installations use `StudioData/language.txt`. Changing the interface language leaves your draft, LCD language, profile names, sensor IDs and configuration keys intact. See [Intel and Radeon testing](docs/SENSORS.en.md#intel-and-radeon) for hardware checks still pending. The downloads below are for 1.3.0. Screenshots use sample data.
 
 ## Stable downloads · 1.3.0
 
@@ -29,7 +37,7 @@ Choose **Deutsch** or **English** in the header. After setup Studio stores the l
 
 [SHA-256 checksums](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/SHA256SUMS.txt) · [All releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Changes](CHANGELOG.en.md) · [Roadmap](docs/ROADMAP.en.md)
 
-![Horizon Pro in portrait mode](docs/screenshots/overview.png)
+![Horizon Pro in portrait mode](docs/screenshots/overview-en.png)
 
 [Quick start](#quick-start) · [Profiles](#profiles) · [Editor](#editor) · [Media](#media) · [Sensors](#sensors) · [Autostart](#autostart) · [Troubleshooting](#troubleshooting) · [Development](#development)
 
@@ -91,7 +99,7 @@ Studio manages profiles, media, sensor assignments and logging. The renderer dra
 
 **Duplicate profile** copies the layout and sensor choices with logging disabled. **Reset** restores both built-in orientations in the draft. To delete a custom profile, activate another one first.
 
-![Landscape preview](docs/screenshots/landscape.png)
+![Landscape preview](docs/screenshots/landscape-en.png)
 
 Choose portrait or landscape before arranging elements. Each orientation has its own layout. Check both versions before applying. Use **Rotate 180°** for an upside-down display.
 
@@ -103,7 +111,7 @@ When upgrading from Windows 1.1.0, you can retain the verified 3.20.0 renderer. 
 
 ## Editor
 
-![Layer editor](docs/screenshots/editor.png)
+![Layer editor](docs/screenshots/editor-en.png)
 
 Choose `custom` for editable layers. Duplicate a profile before loading a template, as loading replaces its draft layers. Select a layer or drag it in the preview. Use percentages for position and size. Check anchors, colour, opacity and layer order. Built-in tile layouts use their own arrangement. To edit a layout directly, open the layout source and update the layers after editing.
 
@@ -134,7 +142,7 @@ If the picture is too dark, reduce `background_dim`. Check `tiles_opacity` in Th
 
 ## Sensors
 
-![Sensor assignments](docs/screenshots/sensors.png)
+![Sensor assignments](docs/screenshots/sensors-en.png)
 
 On Linux choose **Sensors → Use Linux sensors**. On Windows run LHM as administrator and enable its local Remote Web Server at `http://127.0.0.1:8085`. Open **Map sensors · per profile → Load local sensors**. Compare device paths, units and readings against a reference under load. Verify each fan against the motherboard wiring.
 
@@ -148,7 +156,7 @@ text x=5 y=10 w=90 anchor=l size=4 color=@COLORCPU@ text="CPU @CPU@ C   MAX @MAX
 
 ## Parameters and logs
 
-![Parameter search](docs/screenshots/parameters.png)
+![Parameter search](docs/screenshots/parameters-en.png)
 
 Search by key or description and hover for help. Blank fields use renderer defaults. ↻ calls for a renderer restart. Expert mode exposes raw settings. For example, `layout = default:30, weather:5` alternates 30 seconds of the default screen with five seconds of weather. Use `layout = custom` for editor layers. Configuration may contain plain-text credentials.
 
@@ -156,11 +164,13 @@ Enable sensors and **Sensor CSV** per profile, apply and wait for a full sample.
 
 ## Autostart
 
+In 1.5, open **System** for status and controls. In 1.3.0, use **Checks**.
+
 Apply a profile first. Closing the browser leaves Studio running. Launch Studio again to reopen the interface.
 
 ### Linux desktop login
 
-Start Studio without `--offline`. Select **Checks → Enable Studio autostart**. Sign out of the graphical desktop and back in. Studio starts silently and launches the renderer if a profile is active and the LCD is accessible. Check the stored paths with this command.
+Start Studio without `--offline`. Select **System → Enable Studio autostart**. Sign out of the graphical desktop and back in. Studio starts silently and launches the renderer if a profile is active and the LCD is accessible. Check the stored paths with this command.
 
 ```bash
 grep '^Exec=' "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/trofeo-studio.desktop"
@@ -170,16 +180,16 @@ See [XDG autostart](docs/Linux.en.md#desktop-login) for removal and troubleshoot
 
 ### Windows login
 
-Use the [renderer instructions](https://github.com/haven80/trofeo-lcd-rs/blob/main/docs/AUTOSTART.md) for the LCD. Check the path of any existing `TrofeoLCD` task. For live placeholders and CSV, enable Studio autostart under **Checks**. This creates or updates the separate Studio task. **Remove Studio autostart** removes only that task. Arrange for LHM to start if you use it. **Quit Studio** stops logging and live readings. The Windows renderer may continue displaying other elements.
+Use the [renderer instructions](https://github.com/haven80/trofeo-lcd-rs/blob/main/docs/AUTOSTART.md) for the LCD. Check the path of any existing `TrofeoLCD` task. For live placeholders and CSV, enable Studio autostart under **System**. This creates or updates the separate Studio task. **Remove Studio autostart** removes only that task. Arrange for LHM to start if you use it. **Quit Studio** stops logging and live readings. The Windows renderer may continue displaying other elements.
 
 ## Troubleshooting
 
-![Checks and startup settings](docs/screenshots/checks.png)
+![Checks and startup settings](docs/screenshots/checks-en.png)
 
-- **Missing effects** — In 1.3.0 the editor may omit effects, and a background image may hide them. Temporarily remove the picture and compare with the LCD.
+- **Missing effects** — The editor may omit effects, and a background image may hide them. Temporarily remove the picture and compare with the LCD.
 - **Missing data** — Check activation, the source URL and mappings. For LHM, run the commands below. Treat the response as private.
 - **Blank LCD** — Confirm the active profile, orientation, USB access and renderer version. Stop conflicting software. On Linux read `StudioData/renderer.log`.
-- **Damaged profiles** — Quit Studio, preserve the current files and restore a known good copy of `StudioData/profiles.json` from backup. Reapply the chosen profile.
+- **Damaged profiles** — Preserve the current files. Use [System → Restore](docs/SYSTEM.en.md#restore-a-profile-library) for 1.5 snapshots. If Studio cannot start, quit the renderer and recover a full data directory from your separate copy. Reapply the chosen profile.
 
 ```powershell
 Test-NetConnection 127.0.0.1 -Port 8085
@@ -231,6 +241,8 @@ go test -race -count=1 -v ./...
 node --check web/i18n.js
 node --check web/app.js
 node --check web/editor.js
+node --check web/setup.js
+node --check web/system.js
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o TrofeoStudio.exe .
 ```

@@ -1,6 +1,8 @@
 **Deutsch** · [English](Linux.en.md)
 
-# Trofeo Studio für Linux · 1.3.0
+# Trofeo Studio für Linux · 1.5
+
+Nutze für 1.5 den Linux-Build aus [Studio checks](RELEASE.md). Im Beispiel unten den Archivnamen anpassen. In 1.3.0 liegen die Autostart-Optionen unter **Prüfung**, in 1.5 unter [System](SYSTEM.md).
 
 Trofeo Studio kombiniert einen lokalen Dashboard-Editor mit dem nativen USB-Renderer für das Thermalright Trofeo Vision 9.16. Zielplattform ist Linux x86_64 mit glibc ab 2.39. Die Version lässt sich mit `ldd --version` prüfen. Bei älteren Systembibliotheken empfiehlt sich ein lokaler Build. Ein Browser und die beiden Programme im Paket reichen für die Layoutvorschau. Für die LCD-Ausgabe benötigt der angemeldete Benutzer Zugriff auf das USB-Gerät.
 
@@ -41,7 +43,7 @@ Medien ins Verzeichnis `BG` kopieren und im Profil neu auswählen. Windows-Laufw
 
 1. Starte Studio als normaler Benutzer aus dem endgültigen Installationsordner. Verwende für die Einrichtung den normalen Modus ohne `--offline`.
 2. Wähle dein Profil und klicke auf **Auf LCD anwenden**. Kontrolliere die Ausgabe am Display.
-3. Wähle **Prüfung → Studio-Autostart einrichten** und bestätige. Studio speichert den absoluten Programm- und Datenpfad im XDG-Eintrag.
+3. Wähle **System → Studio-Autostart einrichten** und bestätige. Studio speichert den absoluten Programm- und Datenpfad im XDG-Eintrag.
 4. Melde dich vom Desktop ab und wieder an. Studio startet ohne Browser. Bei aktivem Profil und zugänglichem Display startet es auch den Renderer. Eine separate Autostartdatei für `trofeo_lcd` ist dafür nicht nötig.
 
 Den Eintrag kannst du so prüfen.
@@ -52,7 +54,7 @@ cat "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/trofeo-studio.desktop"
 
 Die Zeile `Exec=` enthält `--silent` und `--data-dir`. Nach einem Wechsel des Programm- oder Datenordners den Autostart neu einrichten. Für eine andere Testinstallation überschreibt eine erneute Einrichtung denselben benutzerspezifischen Eintrag.
 
-**Prüfung → Studio-Autostart entfernen** löscht den Eintrag für künftige Anmeldungen. Zum Beenden der laufenden Sitzung **Studio beenden** wählen. Der optionale Watt-Dienst ist davon unabhängig.
+**System → Studio-Autostart entfernen** löscht den Eintrag für künftige Anmeldungen. Zum Beenden der laufenden Sitzung **Studio beenden** wählen. Der optionale Watt-Dienst ist davon unabhängig.
 
 ## Messwerte
 

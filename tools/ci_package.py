@@ -124,6 +124,19 @@ def main(action):
                 peer = base + (".md" if page.name.endswith(".en.md") else ".en.md")
                 if not (folder / peer).is_file() or f"]({peer})" not in page.read_text(encoding="utf-8"):
                     raise ValueError(f"Missing language counterpart or switch for {page}")
+                # Keep links to local guides and images in the selected language.
+                english = page.name.endswith(".en.md")
+                for link in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
+                    path = link.split("#", 1)[0]
+                    if "://" in path or not path.endswith((".md", ".png")):
+                        continue
+                    target = page.parent / path
+                    if not target.is_file():
+                        raise ValueError(f"Broken local link in {page}: {link}")
+                    if path.endswith(".md") and path != peer and english != path.endswith(".en.md"):
+                        raise ValueError(f"Wrong guide language in {page}: {link}")
+                    if "screenshots/" in path and english != path.endswith("-en.png"):
+                        raise ValueError(f"Wrong screenshot language in {page}: {link}")
         for tag, branch in [("v1.3.0", "main"), ("v1.3.0-beta.2", "develop"), ("v2.0.0-rc.1", "develop")]:
             assert channel(tag) == branch
         for bad in ["v1", "v1.0", "v01.0.0", "v1.0.0-beta", "v1.0.0-rc.0", "v1.0.0/extra"]:

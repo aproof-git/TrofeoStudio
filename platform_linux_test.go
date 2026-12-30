@@ -74,10 +74,21 @@ func TestLinuxLockAndAutostart(t *testing.T) {
 	defer func() { studioPath, workPath = savedPath, savedWork }()
 	studioPath = "/opt/Test Studio/100%"
 	workPath = "/tmp/Desktop Data"
+	if startupState() != "off" {
+		t.Fatal("expected no startup entry")
+	}
 	if e := login(true); e != nil {
 		t.Fatal(e)
 	}
 	n := filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "autostart/trofeo-studio.desktop")
+	if startupState() != "on" {
+		t.Fatal("startup path")
+	}
+	workPath += "X"
+	if startupState() != "mismatch" {
+		t.Fatal("wrong directory")
+	}
+	workPath = savedWork
 	if !strings.Contains(contents(n), `Exec="/opt/Test Studio/100%%" --silent --data-dir "/tmp/Desktop Data"`) {
 		t.Fatal(contents(n))
 	}
