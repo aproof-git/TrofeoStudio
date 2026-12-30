@@ -1,13 +1,15 @@
 [Deutsch](TESTING.md) · **English**
 
-# 1.5 acceptance on Windows and Linux
+# Testing and acceptance
+
+## 1.5 acceptance on Windows and Linux
 
 1. Skip [Setup](SYSTEM.en.md) in an empty test directory, reopen it and create a profile. Restart and verify the language and draft.
 2. Check **System** with and without a display. Disable the sensor source and recheck. Compare LCD FPS and game FPS separately.
 3. Back up, change a mapping, save, stop the renderer and restore. Verify both orientations and the rollback copy.
 4. Enable autostart, sign in again and check the launch path. Remove autostart and test the next login.
 
-## Language checks
+### Language checks
 
 Switch German → English, visit every tab, reload and verify the preference. Edit a profile and switch back. Verify the draft, LCD language, bindings and configuration keys. Repeat on Windows and Linux.
 

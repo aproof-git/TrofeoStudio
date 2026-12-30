@@ -6,7 +6,7 @@
 [![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
 [![CI](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml)
 [![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue)](LICENSE)
-![Plattformen](https://img.shields.io/badge/Windows_x64_%C2%B7_Linux_x86__64-1.5.0-16766b)
+![Plattformen](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux%20x86__64-16766b)
 
 **Gestalte dein Dashboard für das Thermalright Trofeo Vision 9.16 im lokalen Browser.** Platziere Temperaturen, Drehzahlen und Spiel-FPS im Hoch- oder Querformat. Speichere eigene Profile und übertrage das gewünschte Layout per USB auf das Display.
 
@@ -393,7 +393,6 @@ Das Schließen des Browsers lässt Studio weiterlaufen. Ein erneuter Start der E
 
 **Warum erscheinen Striche statt Messwerten?** Quelle und Aktivierung prüfen. Unter **Sensoren zuordnen** die lokalen Sensoren laden und den Gerätepfad kontrollieren. Weitere Hinweise zu [FPS, Drehzahl und Leistung](docs/SENSORS.md).
 
-
 ![Profilprüfung mit Ergebnissen für die zehn Vorlagen und Optionen zum Autostart](docs/screenshots/checks.png)
 
 **Prüfung → Alle prüfen** kontrolliert beide Ausrichtungen der gespeicherten Profile. **Alle rendern** erzeugt für jede Variante ein PNG mit dem mitgelieferten Renderer und prüft beim 9.16 die Bildabmessungen. Beide Prüfungen sind ohne USB-Verbindung möglich.
@@ -479,7 +478,7 @@ go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o .\dist\Trof
 
 Anschließend `trofeo_lcd.exe` aus dem Windows-Release nach `dist` kopieren. Das Quellarchiv enthält keine vorkompilierten Programme.
 
-Die Windows-Ausgabe prüft den SHA-256-Wert des Renderers. Auch bei gleicher Versionsnummer können andere Builds einen abweichenden Hash haben. Der für Version 1.3.0 hinterlegte Wert für **`trofeo_lcd.exe`** lautet
+Die Windows-Ausgabe prüft den SHA-256-Wert des Renderers. Auch bei gleicher Versionsnummer können andere Builds einen abweichenden Hash haben. Der im aktuellen Quellcode (`driverHash` in `main.go`) hinterlegte Wert für **`trofeo_lcd.exe`** lautet
 
 ```text
 8b9a3e93bd74926b9ff2e3f2ecb22e51be4930b39a295f4ff35414b8125cdf35
