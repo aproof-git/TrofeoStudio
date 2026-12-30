@@ -1,6 +1,8 @@
 **Deutsch** · [English](README.en.md)
 
-# Trofeo Studio 1.6.0
+# Trofeo Studio 1.7.0-dev
+
+**Entwicklungszweig 1.7.0-dev** · Studio öffnet aktuell den Browser. Das [Desktop-Fenster](docs/ROADMAP.md) ist für 1.7 geplant. Die Downloads unten gehören zu 1.6.0 Atlas Edition.
 
 ![Trofeo Studio — designed for Thermalright Trofeo Vision 9.16](docs/branding/banner.svg)
 

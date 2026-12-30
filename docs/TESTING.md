@@ -2,6 +2,21 @@
 
 # Tests und Abnahme
 
+## 1.7 · Abnahmekriterien für das Desktop-Fenster
+
+Für Windows x64 und Linux x86_64 gelten dieselben Kriterien. Diese beschreiben das Ziel der Entwicklung. Version 1.6 dient als Vergleich im Browser.
+
+| Szenario | Erwartung |
+|---|---|
+| Erster Start | Ein Fenster öffnet sich ohne zusätzlichen Browser-Tab. Die Einrichtung funktioniert auf Deutsch und Englisch. |
+| Zweiter Start | Das bestehende Fenster erhält den Fokus. Es läuft nur eine Studio-Instanz. |
+| Stiller Start | Der Autostart mit `--silent` öffnet weder Fenster noch Tab. |
+| Browsermodus | Beide Oberflächen verwenden dieselben Profile, Medien und Sicherungen. |
+| Update | Eine Kopie der 1.6-Bibliothek behält Sensorzuordnung, eigene Medien und beide Atlas-Ausrichtungen. |
+| Bedienung | Tastaturfokus bleibt sichtbar. Bei 1280 × 720 und Skalierung bis 150 % sind Speichern und Anwenden erreichbar. |
+| Beenden | Studio und LCD-Renderer lassen sich unabhängig voneinander beenden. |
+| Externe Links | Dokumentationslinks öffnen sich im Standardbrowser. Die lokale Sitzungsadresse bleibt im Studio. |
+
 ## 1.6 · Atlas
 
 Entpacke das Paket in einen neuen Ordner. Prüfe mit einem leeren Datenverzeichnis alle 13 Motive in beiden Ausrichtungen und beiden Sprachen. Wechsle zwischen Bild und eigenem Medium. Prüfe mit einer Kopie der alten Bibliothek die Sicherung und starte zweimal, um doppelte Profile zu erkennen. Vergleiche Vorschau, PNG und echtes LCD getrennt.
