@@ -408,7 +408,7 @@ impl Effect {
             let y = (unit(mix(i, 2)) * hf - tf * speed).rem_euclid(hf);
             let x = unit(mix(i, 1)) * w as f32 + 12.0 * (tf * 0.3 + i as f32).sin();
             let r = 0.8 + 1.7 * unit(mix(i, 4));
-            let twinkle = 0.55 + 0.45 * (tf * (0.6 + unit(mix(i, 5))) + unit(mix(i, 6)) * 6.28).sin();
+            let twinkle = 0.55 + 0.45 * (tf * (0.6 + unit(mix(i, 5))) + unit(mix(i, 6)) * std::f32::consts::TAU).sin();
             // fade near the top and the bottom edge
             let edge = (y / (0.12 * hf)).min(1.0).min(((hf - y) / (0.12 * hf)).min(1.0));
             let alpha = (0.75 * twinkle * edge * (1.0 + 0.5 * react)).clamp(0.0, 1.0);

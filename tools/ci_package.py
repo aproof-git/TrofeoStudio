@@ -13,7 +13,7 @@ import zipfile
 OUT = Path("dist/TrofeoStudio")
 SOURCE = OUT / "source"
 INDEX = Path("web/index.html")
-WIN_ARCHIVE = "6786692749f786914963d057a5df0530d535925d3f565a20f35d591cf4abb84f"
+WIN_ARCHIVE = "3b3bcdadd63237a7c091999155a492f13b60abeeaa7bf408ecaf1a1391beba3b"
 WIN_DRIVER = "8b9a3e93bd74926b9ff2e3f2ecb22e51be4930b39a295f4ff35414b8125cdf35"
 NUMBER = r"(?:0|[1-9][0-9]*)"
 TAG = re.compile(rf"v({NUMBER}\.{NUMBER}\.{NUMBER})(-(?:beta|rc)\.[1-9][0-9]*)?")

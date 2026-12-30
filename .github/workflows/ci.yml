@@ -57,7 +57,10 @@ jobs:
       - working-directory: linux/renderer
         run: |
           cargo clippy --locked --all-targets
-          cargo test --locked --all-targets -- --test-threads=1
+          # The PNG path test expects a desktop directory on the headless runner.
+          mkdir -p "$HOME/Desktop"
+          # Render timing tests measure optimized frames at panel resolution.
+          cargo test --release --locked --all-targets -- --test-threads=1
       - run: python3 tools/ci_package.py stamp
       - run: bash linux/build.sh
       - run: python3 tools/ci_package.py linux
