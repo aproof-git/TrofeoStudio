@@ -12,8 +12,8 @@
 
 | System | Paket | Einstieg |
 |---|---|---|
-| Windows x64 | [ZIP herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/TrofeoStudio-1.3.0-Windows-x64.zip) | [Windows-Schnellstart](#schnellstart) |
-| Linux x86_64 | [TAR.GZ herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/TrofeoStudio-1.3.0-Linux-x86_64.tar.gz) | [Installation und USB-Zugriff](docs/Linux.md) |
+| Windows x64 | [ZIP herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/TrofeoStudio-1.3.0-Windows-x64.zip) | [Windows starten](#windows-starten) |
+| Linux x86_64 | [TAR.GZ herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/TrofeoStudio-1.3.0-Linux-x86_64.tar.gz) | [Linux starten](#linux-starten) |
 
 Die Paketlinks und [SHA-256-Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.3.0/SHA256SUMS.txt) sind ab Veröffentlichung verfügbar. [Alle Releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Änderungen](CHANGELOG.md) · [Sensoren einrichten](docs/SENSORS.md) · [Roadmap](docs/ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [Builds und Releases](docs/RELEASE.md)
 
@@ -21,28 +21,38 @@ Die Paketlinks und [SHA-256-Prüfsummen](https://github.com/aproof-git/TrofeoStu
 
 *Horizon Pro in der Entwurfsansicht. Die Screenshots zeigen die Bedienoberfläche mit simulierten Messwerten.*
 
-[Schnellstart](#schnellstart) · [Kompatibilität](#kompatibilität) · [Profile](#profile) · [Ausrichtung](#hochformat-und-querformat) · [Editor](#editor) · [Medien](#medien) · [Sensoren](#sensoren) · [Parameter](#parameter) · [Messprotokolle](#messprotokolle) · [Autostart](#autostart) · [Fehlersuche](#fehlersuche) · [Entwicklung](#entwicklung)
+[Schnellstart](#schnellstart) · [Autostart](#autostart) · [Updates](#updates-und-datensicherung) · [Kompatibilität](#kompatibilität) · [Profile](#profile) · [Ausrichtung](#hochformat-und-querformat) · [Editor](#editor) · [Medien](#medien) · [Sensoren](#sensoren) · [Parameter](#parameter) · [Messprotokolle](#messprotokolle) · [Fehlersuche](#fehlersuche) · [Entwicklung](#entwicklung)
 
 ## Schnellstart
 
-**Linux x86_64 · 1.3.0** — Die [Linux-Anleitung](docs/Linux.md) beschreibt Installation, USB-Berechtigungen, Sensorzuordnung und Eigenbau. Studio startet über `./trofeo-studio` im Benutzerkonto. Der native Renderer benötigt glibc ab 2.39, libudev und libpulse.
+Lade das Paket für dein System aus der Tabelle oben herunter. Entpacke das vollständige Archiv an einem dauerhaften Ort. Studio und der zugehörige Renderer müssen im selben Ordner bleiben. Für die erste Vorschau brauchst du einen Browser. Das LCD und zusätzliche Sensorquellen kannst du später einrichten.
 
-**Windows x64 · 1.3.0** — Die folgenden Installationsschritte, Dateipfade, Hinweise zu LibreHardwareMonitor und zur Aufgabenplanung beziehen sich auf die Windows-Version. Der Editor und die Layouts stehen auf beiden Plattformen zur Verfügung.
+### Windows starten
 
-Für den ersten Funktionstest reichen das Windows-Paket und ein aktueller Browser. Die PNG-Vorschau funktioniert auch ohne angeschlossenes Display. Zusätzliche Sensoren und eigene Hintergrunddateien lassen sich später einrichten.
+1. Entpacke das ZIP in einen beschreibbaren Ordner, in dem nur vertrauenswürdige Benutzer Dateien ändern dürfen. Prüfe vor dem Start die Herkunft des Pakets. Die EXE ist unsigniert.
+2. Starte `TrofeoStudio.exe` neben `trofeo_lcd.exe` und bestätige die Windows-Abfrage für Administratorrechte.
+3. Für zusätzliche Messwerte richte [LibreHardwareMonitor](#windows-mit-librehardwaremonitor) ein.
 
-1. Im Bereich **Releases** das Windows-Paket `TrofeoStudio-1.3.0-Windows-x64.zip` herunterladen. Die von GitHub erzeugten Archive **Source code** sind für den [Eigenbau](#entwicklung) vorgesehen.
-2. Das vollständige Archiv in einen neuen, beschreibbaren Ordner entpacken. `TrofeoStudio.exe` und `trofeo_lcd.exe` müssen im selben Verzeichnis liegen.
-3. `TrofeoStudio.exe` starten. Die Anwendung fordert Administratorrechte an und öffnet die Oberfläche im Standardbrowser des PCs.
-4. **01 Duel** auswählen und **Trofeo-PNG** anklicken. Die gerenderte Vorschau sollte unter anderem das FPS-Feld und die beiden Temperaturanzeigen enthalten.
-5. Das LCD anschließen. Thermalright TRCC und weitere Programme schließen, die denselben Bildschirm ansteuern. Bei einer vorhandenen Trofeo-Installation auch den Treiber aus dem anderen Installationsordner beenden.
-6. **Auf LCD anwenden** wählen. Studio prüft das Profil mit dem Renderer, sichert die bisherige Konfiguration und startet den Treiber bei Bedarf. Ein bereits laufender Treiber liest die aktualisierte Konfiguration erneut ein.
+### Linux starten
 
-**Speichern** aktualisiert den Entwurf in der Profilbibliothek. **Auf LCD anwenden** aktiviert ihn zusätzlich auf dem Display. Damit lässt sich eine zweite Ansicht vorbereiten, während das bisherige Dashboard weiterläuft.
+Das x86_64-Paket benötigt glibc ab 2.39, libudev und libpulse. Öffne ein Terminal im Downloadordner. Die folgenden Befehle verwenden für die Erstinstallation den Pfad `~/.local/opt/TrofeoStudio`.
 
-> **Hinweis zur Installation**
->
-> Die Studio-EXE ist nicht digital signiert. Vor dem Start die Herkunft des Pakets prüfen und einen Ordner wählen, in dem nur vertrauenswürdige Benutzer Dateien ändern können. Bei einem Wechsel von einer älteren Installation die vorhandenen Profile und Medien zuerst sichern. Eine bestehende `StudioData/profiles.json` hat Vorrang vor den mitgelieferten Profilen.
+```bash
+mkdir -p "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.3.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+cd "$HOME/.local/opt/TrofeoStudio"
+sha256sum -c SHA256SUMS.txt
+```
+
+Wenn die Prüfsummen stimmen, starte Studio als normaler Benutzer mit `./trofeo-studio`. Die lokale Adresse steht auch im Terminal. Für die Ausgabe am Display richte einmalig den [USB-Zugriff über udev](docs/Linux.md#usb-ausgabe) ein. Für Messwerte ist [hwmon](#linux-mit-hwmon) voreingestellt.
+
+### Das erste Dashboard anzeigen
+
+1. Wähle **01 Duel** und die Ausrichtung deines Displays. **Trofeo-PNG** rendert eine Vorschau mit FPS-Feld und Temperaturanzeigen.
+2. Schließe das LCD an. Beende andere Programme, die dasselbe Gerät ansteuern, auch einen Renderer aus einer älteren Installation.
+3. Wähle **Auf LCD anwenden**. Studio prüft das Profil, sichert die Konfiguration und startet den Renderer bei Bedarf.
+
+**Speichern** ändert nur den Entwurf. Das LCD zeigt bis zum erneuten Anwenden die aktive Fassung. Für den nächsten Desktop-Login kannst du den [Autostart](#autostart) einrichten.
 
 ## Kompatibilität
 
@@ -71,14 +81,16 @@ Die Praxistests erfolgten mit AMD Ryzen und NVIDIA GeForce. Verfügbare Messpunk
 
 ### Aufgaben der Komponenten
 
-**Trofeo Studio** verwaltet Profile, stellt den Editor bereit und verarbeitet zusätzliche Sensorwerte. Die Oberfläche läuft auf `127.0.0.1` mit einem wechselnden lokalen Port. **trofeo-lcd-rs** erzeugt die Displaybilder, liest native Systemwerte aus und überträgt die Bilder per USB. Das Windows-Paket enthält beide Programme. Für den Betrieb sind weder Python noch Node.js oder ein separat eingerichteter Webserver erforderlich.
+**Trofeo Studio** verwaltet Profile, stellt den Editor bereit und verarbeitet zusätzliche Sensorwerte. Die Oberfläche läuft auf `127.0.0.1` mit einem wechselnden lokalen Port. **trofeo-lcd-rs** erzeugt die Displaybilder, liest native Systemwerte aus und überträgt die Bilder per USB. Beide Pakete enthalten Studio und Renderer. Für den normalen Start brauchst du weder Python noch Node.js. Der optionale Linux-Watt-Dienst nutzt Python.
 
 | Optionale Komponente | Verwendung |
 |---|---|
-| [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases) (LHM) | Zusätzliche Temperaturen und Drehzahlen, Studio-Livewerte, Maxima und Sensor-CSV. Empfohlen für Thermal und Horizon Pro. |
-| [PawnIO](https://github.com/namazso/PawnIO) | Direkte Temperatur- und Leistungsmessung unterstützter AMD-Ryzen-Prozessoren durch den Treiber. Bei fehlenden CPU-Werten kann LHM als weitere Quelle dienen. |
+| Linux · hwmon und NVML | hwmon liefert lokale Messwerte. Für NVIDIA nutzt Studio zusätzlich NVML oder nvidia-smi. |
+| Linux · [Watt-Dienst](docs/Linux.md#optionaler-watt-dienst) und [MangoHud](docs/Linux.md#steam-mit-mangohud) | CPU-Paketleistung bei fehlendem RAPL-Lesezugriff und Spiel-FPS. |
+| Windows · [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases) (LHM) | Zusätzliche Temperaturen und Drehzahlen, Studio-Livewerte, Maxima und Sensor-CSV. Empfohlen für Thermal und Horizon Pro. |
+| Windows · [PawnIO](https://github.com/namazso/PawnIO) | Direkte Temperatur- und Leistungsmessung unterstützter AMD-Ryzen-Prozessoren durch den Treiber. Bei fehlenden CPU-Werten kann LHM als weitere Quelle dienen. |
 | Grafikkartentreiber des Herstellers | GPU-Auslastung, Takt, Temperatur und Leistung. Welche Messwerte verfügbar sind, hängt von Modell und Treiber ab. |
-| [FFmpeg](https://ffmpeg.org/download.html) | Videohintergründe. Der Treiber muss `ffmpeg.exe` finden können. Für Bilder und animierte GIFs ist FFmpeg entbehrlich. |
+| [FFmpeg](https://ffmpeg.org/download.html) | Videohintergründe. Der Renderer muss unter Windows `ffmpeg.exe` und unter Linux `ffmpeg` finden können. Für Bilder und animierte GIFs ist FFmpeg entbehrlich. |
 
 Wetter und andere Onlinefunktionen des Treibers können auf externe Dienste zugreifen. In der Standardkonfiguration sind kein Wetterort und keine persönlichen Sensorzuordnungen hinterlegt. LHM und beide Protokolle sind deaktiviert.
 
@@ -95,7 +107,7 @@ Wetter und andere Onlinefunktionen des Treibers können auf externe Dienste zugr
 | **07 Mood Focus** | Uhrzeit, Datum, Netzwerk und Ressourcen über einem eigenen Hintergrund |
 | **08 Thermal** | 16 Kacheln für Temperaturen, Lüfter, Pumpe, Leistung und Bildrate |
 | **09 Horizon Pro** | Aktuelle Werte und Maxima für CPU, GPU, Kühlung, RAM und Laufwerke |
-| **10 Neon** | Temperaturvergleich mit CPU- und GPU-Takt (GPU-Takt über LHM) |
+| **10 Neon** | Temperaturvergleich mit CPU- und GPU-Takt (GPU-Takt über die Sensorquelle) |
 
 **Profil duplizieren** übernimmt Layout und Sensorzuordnung in einen neuen Entwurf. Die Protokollierung bleibt dabei ausgeschaltet. **Zurücksetzen** stellt bei einem mitgelieferten Profil beide Ausrichtungen im Entwurf wieder her. Eigene Profile lassen sich löschen, sobald ein anderes Profil aktiv ist.
 
@@ -107,7 +119,16 @@ Die Auswahl über der Vorschau wechselt zwischen **Hochformat** (462 × 1920) un
 
 Bei **Thermal** verteilen sich die 16 Kacheln im Querformat auf zwei Reihen. **Horizon Pro** zeigt CPU, GPU, Kühlung und Speichertemperaturen nebeneinander. Über **Trofeo-PNG** lässt sich die gewählte Ansicht vor der Übertragung mit dem Treiber prüfen. **Auf LCD anwenden** aktiviert die ausgewählte Ausrichtung. Bei umgekehrter Montage dreht `flip` die Ausgabe um 180°.
 
-### Aktualisierung von Version 1.1.0
+## Updates und Datensicherung
+
+Beende Studio und den laufenden Renderer. Sichere den [Datenordner](#speicherorte-und-wiederherstellung) einschließlich der Medien. Entpacke die neue Version zunächst separat und behalte die Sicherung, bis du das Profil geprüft hast.
+
+- **Windows** · Übernimm aus dem alten Programmordner die eigenen Daten einschließlich `StudioData`, `BG`, `layouts` und `trofeo.conf`. Verwende die beiden ausführbaren Dateien aus dem neuen Paket.
+- **Linux** · Der Datenordner liegt standardmäßig außerhalb des Programmordners. Starte die neue Version im selben Benutzerkonto und verwende bei einem eigenen Datenpfad wieder dasselbe `--data-dir`. Behalte Studio und Renderer als zusammengehöriges Paar.
+
+Prüfe Sensoren und Vorschau und wende dein Profil erneut an. Wenn sich der Programmpfad geändert hat, aktualisiere den [Autostart](#autostart). Beim Wechsel zwischen Betriebssystemen müssen lokale Medienpfade und Sensor-IDs geprüft werden.
+
+### Frühere Windows-Profile aus Version 1.1.0
 
 1. Studio über **Studio beenden** schließen und den Installationsordner sichern.
 2. Bei unverändertem Renderer 3.20.0 genügt es, `TrofeoStudio.exe` im bisherigen Ordner zu ersetzen. Die Prüfsumme des Renderers steht unter [Entwicklung](#entwicklung).
@@ -174,18 +195,24 @@ Bei zu dunklen Motiven zuerst `background_dim` reduzieren. Im Profil Thermal zus
 
 **Thermal** und **Horizon Pro** verwenden unterschiedliche Datenwege. Für die Kacheln von Thermal wertet der Trofeo-Treiber die eingetragenen Lüfternamen aus. Für Horizon Pro und die Sensor-CSV liest Studio die gewählte Quelle. [Anleitung mit Beispielen für Windows und Linux](docs/SENSORS.md). Bei Verwendung beider Profile lohnt es sich, die Zuordnung für beide Ansichten zu überprüfen.
 
-### LibreHardwareMonitor verbinden
+### Linux mit hwmon
+
+1. Öffne **Sensoren → Linux-Sensoren verwenden**. Prüfe, dass als Quelle `hwmon` eingetragen ist.
+2. Öffne **Sensoren zuordnen · je Profil → Lokale Sensoren laden**. Vergleiche die Gerätepfade und aktuellen Werte. Bei Bedarf hilft die Ausgabe von `sensors` im Terminal.
+3. Wähle bei NVIDIA für GPU1 und GPU2 die NVML-Drehzahlen, sofern verfügbar. Für CPU-Leistung und Spiel-FPS findest du die [Einrichtung unter Linux](docs/Linux.md#spiel-fps-und-cpu-leistung).
+
+### Windows mit LibreHardwareMonitor
 
 1. LibreHardwareMonitor als Administrator starten und **Options → Remote Web Server → Run** aktivieren. Der Standardport ist `8085`.
 2. In Studio das gewünschte Profil auswählen und unter **Sensoren** **LHM aktiv** auf `true` setzen oder **Global · Ein** beibehalten.
 3. Als Adresse `http://127.0.0.1:8085` ohne den Zusatz `/data.json` eintragen. Das voreingestellte Messintervall beträgt zwei Sekunden.
-4. **Sensoren zuordnen · je Profil → Lokale Sensoren laden** öffnen. Dieser Befehl lädt die Messpunkte für die Vorschau auch dann, wenn der laufende Abruf deaktiviert ist.
+4. **Sensoren zuordnen · je Profil → Lokale Sensoren laden** öffnen. Die Vorschau funktioniert auch bei deaktiviertem Sensorabruf.
 
 Für den Betrieb auf demselben PC genügt der lokale Zugriff. Eine Portweiterleitung ist nicht erforderlich. Die lokale Adresse in Studio begrenzt nur das Ziel der Abfrage. Die Erreichbarkeit des LHM-Webservers im Netzwerk hängt von dessen Einstellungen und der Firewall ab.
 
 ### Lüfter und Pumpe identifizieren
 
-Die Nummerierung von `Fan #1`, `Fan #2` und weiteren Sensoren hängt vom Mainboard und seiner Verkabelung ab. Die RPM-Werte in LHM mit der Anzeige im UEFI oder in der Lüftersteuerung vergleichen. Für die Zuordnung einer Pumpe deren Drehzahlanzeige verwenden, ohne die Pumpe abzuschalten.
+Die Nummerierung von Lüftern wie `Fan #1` (LHM) oder `fan1` (hwmon) hängt vom Mainboard und seiner Verkabelung ab. Die RPM-Werte der gewählten Quelle mit der Anzeige im UEFI oder in der Lüftersteuerung vergleichen. Für die Zuordnung einer Pumpe deren Drehzahlanzeige verwenden, ohne die Pumpe abzuschalten.
 
 | Physischer Anschluss | Feld in Studio | Treiberparameter | Studio-Rolle |
 |---|---|---|---|
@@ -194,7 +221,7 @@ Die Nummerierung von `Fan #1`, `Fan #2` und weiteren Sensoren hängt vom Mainboa
 | Pumpe einer Wasserkühlung | Pumpe · Name | `lhm_pump` | `PUMP` |
 | Weiterer Gehäuselüfter | Oberer Lüfter · Name | Nur in Studio verfügbar | `TOP` |
 
-Im Namensfeld den in LHM angezeigten Namen eintragen, beispielsweise `Fan #2`. Studio ergänzt die Anführungszeichen in der Treiberkonfiguration. Der Treiber kann Teilnamen auswerten und mehrere Gehäuselüfter mitteln. Für die Drehzahl eines einzelnen Lüfters empfiehlt sich die explizite Auswahl des Messpunkts in Studio.
+Im Namensfeld den genauen Namen der Quelle eintragen, beispielsweise `Fan #2` oder `fan2`. Studio ergänzt die Anführungszeichen in der Treiberkonfiguration. Der Treiber kann Teilnamen auswerten und mehrere Gehäuselüfter mitteln. Für die Drehzahl eines einzelnen Lüfters empfiehlt sich die explizite Auswahl des Messpunkts in Studio.
 
 ### Globale Zuordnung und Ausnahmen
 
@@ -215,22 +242,24 @@ Die Auswahllisten filtern nach Einheit. Bei mehreren gleichnamigen Sensoren den 
 | `GPU`, `HOT`, `VRAM` | Kerntemperatur, Hotspot und Speichertemperatur derselben Grafikkarte |
 | `DELTA` | Automatisch berechnete Differenz zwischen Hotspot und GPU-Kerntemperatur in Kelvin |
 | `DIMM1`, `DIMM2` | Temperaturen zweier Speichermodule, unabhängig von der Steckplatznummer |
-| `SSD1`, `SSD2` | Aktuelle Temperatur des jeweiligen Laufwerks, etwa Composite Temperature. Beide Rollen manuell zuweisen. |
+| `SSD1`, `SSD2` | Aktuelle Temperatur des jeweiligen Laufwerks, etwa Composite Temperature. Automatische Zuordnung prüfen und bei Bedarf anhand des Gerätemodells korrigieren. |
 | `RAD`, `REAR`, `TOP`, `PUMP` | Drehzahlen der ausgewählten Lüfter und der Pumpe in RPM |
 | `GPU1`, `GPU2` | Drehzahlen der Grafikkartenlüfter |
 | `CPU_W`, `GPU_W` | Leistungsaufnahme in Watt |
-| `GPU_MHZ` | GPU Core aus der Gruppe Clocks in MHz |
-| `CPU_LOAD`, `GPU_LOAD` | CPU Total und GPU Core aus der Gruppe Load in Prozent |
+| `GPU_MHZ` | GPU-Takt in MHz, bei LHM beispielsweise GPU Core in der Gruppe Clocks |
+| `CPU_LOAD`, `GPU_LOAD` | CPU- und GPU-Auslastung in Prozent |
+| `VRAM_USED`, `VRAM_TOTAL` | Belegter und gesamter Grafikspeicher in MiB |
+| `BOARD`, `CHIPSET` | Mainboard- und Chipsatztemperatur, sofern eindeutig identifiziert |
 
 **Automatisch** verwendet bekannte Sensornamen und die eingegebenen Lüfternamen. Bei mehreren Treffern bleibt das Feld leer. **Nicht verbaut** nimmt eine Rolle aus der Vollständigkeitsprüfung. Für eine explizite Zuordnung speichert Studio die Sensor-ID oder, falls diese fehlt, eine Kennung aus Gerätepfad und Einheit.
 
-Nach der Zuordnung **Auf LCD anwenden** wählen und die Anzeige mit den aktuellen LHM-Werten vergleichen. Nach Hardwarewechseln oder umbenannten Sensoren die Messpunkte erneut laden.
+Nach der Zuordnung **Auf LCD anwenden** wählen und die Anzeige mit den Werten der gewählten Quelle vergleichen. Nach Hardwarewechseln oder umbenannten Sensoren die Messpunkte erneut laden.
 
 ### Status und Warnfarben
 
 | Anzeige | Bedeutung |
 |---|---|
-| `AUS` | Der laufende LHM-Abruf ist für das Profil deaktiviert. |
+| `AUS` | Der laufende Sensorabruf ist für das Profil deaktiviert. |
 | `START` | Die erste Messung steht noch aus. |
 | `OK` | Alle erwarteten Kernwerte sind verfügbar. |
 | `TEILWEISE` | Der Abruf war erfolgreich, mindestens ein erwarteter Kernwert fehlt. |
@@ -283,7 +312,7 @@ Im **Expertenmodus** sind die Konfigurationsschlüssel direkt bearbeitbar. Beisp
 
 | Protokoll | Inhalt | Aktivierung |
 |---|---|---|
-| Sensor-CSV | Zeitstempel, Status und 21 Messspalten in `StudioData/Logs/` | **LHM aktiv** und **Sensor-CSV** einschalten |
+| Sensor-CSV | Zeitstempel, Status und 25 Messspalten in `StudioData/Logs/` | Sensorquelle aktivieren und **Sensor-CSV** einschalten |
 | Performance-Log | Zeitaufwand der Bilddarstellung, beim ersten Display etwa einmal pro Minute in `trofeo-perf.txt` | `perf_log=true` setzen |
 
 Beide Optionen gelten pro Profil und werden beim Anwenden wirksam. Die CSV-Dateien verwenden Semikolon als Feldtrenner, Dezimalkomma und Zeitstempel mit Zeitzone. Fehlende Messwerte bleiben leer.
@@ -299,7 +328,28 @@ Jedes erneute Anwenden beginnt eine neue Sitzung. Wenn weder dynamische Studio-P
 
 ## Autostart
 
-Für die automatische Wiederaufnahme eines Dashboards müssen die benötigten Komponenten bei der Windows-Anmeldung starten.
+Wende das gewünschte Profil einmal mit **Auf LCD anwenden** an. Beim nächsten Anmelden soll die zuletzt angewendete Fassung erscheinen. Ein gespeicherter Entwurf allein genügt dafür nicht.
+
+### Linux · Studio und LCD gemeinsam starten
+
+1. Starte `./trofeo-studio` im normalen Betrieb ohne `--offline`. Bei einem eigenen Datenordner gib ihn wie gewohnt mit `--data-dir` an.
+2. Öffne **Prüfung → Studio-Autostart einrichten** und bestätige. Studio legt im Benutzerkonto einen XDG-Autostarteintrag an. Die [Linux-Anleitung](docs/Linux.md#studio-bei-der-desktop-anmeldung-starten) beschreibt auch den Wechsel des Datenordners.
+3. Melde dich vom grafischen Desktop ab und wieder an. Studio startet im Hintergrund ohne Browserfenster. Bei aktivem Profil und zugänglichem USB-Display startet Studio den Renderer selbst.
+4. Zum Bearbeiten starte Studio mit demselben Datenordner erneut. Dadurch öffnet sich die laufende Sitzung im Browser.
+
+Der Eintrag liegt normalerweise unter `~/.config/autostart/trofeo-studio.desktop`. Prüfe den tatsächlich hinterlegten Programm- und Datenpfad im Terminal.
+
+```bash
+grep '^Exec=' "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/trofeo-studio.desktop"
+```
+
+Die Zeile enthält den Programmpfad, `--silent` und `--data-dir`. Nach einem Umzug richte den Autostart aus dem neuen Ordner erneut ein. **Prüfung → Studio-Autostart entfernen** löscht den Eintrag. **Studio beenden** stoppt die aktuelle Sitzung samt dem von Studio gestarteten Renderer. Das Schließen des Browser-Tabs lässt beide weiterlaufen.
+
+Wenn das Display nach der Anmeldung dunkel bleibt, prüfe [USB-Rechte](docs/Linux.md#usb-ausgabe), aktives Profil und den Pfad in der Exec-Zeile. Schließe ein verspätet erkanntes Display an und wende das Profil erneut an. Bei Rendererfehlern hilft `StudioData/renderer.log` im Datenordner.
+
+### Windows · Studio und LCD getrennt starten
+
+Richte die benötigten Komponenten für die Windows-Anmeldung einzeln ein.
 
 | Komponente | Einrichtung |
 |---|---|
@@ -320,13 +370,13 @@ Das Schließen des Browsers lässt Studio weiterlaufen. Ein erneuter Start der E
 
 ![Profilprüfung mit Ergebnissen für die zehn Vorlagen und Optionen zum Autostart](docs/screenshots/checks.png)
 
-**Prüfung → Alle prüfen** kontrolliert beide Ausrichtungen der gespeicherten Profile. **Alle rendern** erzeugt für jede Variante ein PNG mit dem Windows-Renderer und prüft beim 9.16 die Bildabmessungen. Beide Prüfungen sind ohne USB-Verbindung möglich.
+**Prüfung → Alle prüfen** kontrolliert beide Ausrichtungen der gespeicherten Profile. **Alle rendern** erzeugt für jede Variante ein PNG mit dem mitgelieferten Renderer und prüft beim 9.16 die Bildabmessungen. Beide Prüfungen sind ohne USB-Verbindung möglich.
 
 | Symptom | Prüfung |
 |---|---|
-| Studio meldet einen fehlenden oder inkompatiblen Treiber | Beide EXEs aus demselben Windows-Paket verwenden und die [Prüfsumme](#entwicklung) vergleichen. |
+| Studio meldet einen fehlenden oder inkompatiblen Treiber | Studio und Renderer aus demselben Paket verwenden. Unter Linux im Programmordner `sha256sum -c SHA256SUMS.txt` ausführen. Unter Windows die [Renderer-Prüfsumme](#entwicklung) prüfen. |
 | Das LCD bleibt trotz erfolgreicher PNG-Vorschau dunkel | USB-Verbindung, ausgewähltes Panel und konkurrierende Programme prüfen. |
-| Änderungen erscheinen nur im Editor | **Auf LCD anwenden** wählen. Bei mehreren Installationen den Pfad des laufenden Treibers prüfen. Studio erkennt ihn am Prozessnamen. |
+| Änderungen erscheinen nur im Editor | **Auf LCD anwenden** wählen. Bei mehreren Installationen den Pfad des laufenden Treibers prüfen. Unter Linux auch den verwendeten Datenordner prüfen. |
 | Ein Lüfter zeigt einen unerwarteten Durchschnitt | Die Treiberzuordnung mit `--lhm-list` prüfen. Für Horizon Pro den einzelnen Messpunkt auswählen. |
 | Ein GIF wirkt statisch | Die ausgewählte Vorschau und das LCD prüfen. Die Galerie verwendet Standbilder. |
 | Die CPU-Last steigt bei Animationen | Quelldatei auf Panelgröße skalieren, Bildrate reduzieren und mit einem Standbild vergleichen. |
@@ -350,6 +400,13 @@ $tree.Children | Select-Object Text
 
 ### Speicherorte und Wiederherstellung
 
+Alle relativen Datenpfade in dieser Anleitung beziehen sich auf den jeweiligen Datenordner.
+
+| System | Datenordner |
+|---|---|
+| Windows | Programmordner von `TrofeoStudio.exe` |
+| Linux | `~/.local/share/trofeo-studio` oder bei absolutem `XDG_DATA_HOME` dessen Unterordner `trofeo-studio`. Ein explizites `--data-dir` hat Vorrang. |
+
 | Pfad | Inhalt |
 |---|---|
 | `trofeo.conf` | Aktive Treiberkonfiguration |
@@ -367,7 +424,18 @@ Konfigurationen und Sicherungen können Standort, lokale Pfade und Zugangsdaten 
 
 ## Entwicklung
 
-Der Quellcode enthält das Go-Backend, die lokale Weboberfläche, das Einstellungsschema und die Layoutvorlagen. Go bettet diese Ressourcen beim Kompilieren in `TrofeoStudio.exe` ein. Für den Studio-Build sind keine externen Go-Module erforderlich.
+Der Quellcode enthält das Go-Backend, die lokale Weboberfläche, das Einstellungsschema und die Layoutvorlagen. Go bettet diese Ressourcen beim Kompilieren in die jeweilige Studio-Anwendung ein. Für den Studio-Build sind keine externen Go-Module erforderlich.
+
+### Linux-Build
+
+Installiere die [Build-Abhängigkeiten](docs/Linux.md#aus-dem-quellcode-bauen). Starte im Repository-Stamm den Build und anschließend Studio.
+
+```bash
+bash linux/build.sh
+./dist/TrofeoStudio/trofeo-studio
+```
+
+Das Skript baut den Rust-Renderer und das Go-Programm und prüft alle zehn Profile in beiden Ausrichtungen ohne USB-Gerät.
 
 ### Windows-Build
 
