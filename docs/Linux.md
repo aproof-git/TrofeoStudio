@@ -1,3 +1,5 @@
+**Deutsch** · [English](Linux.en.md)
+
 # Trofeo Studio für Linux · 1.3.0
 
 Trofeo Studio kombiniert einen lokalen Dashboard-Editor mit dem nativen USB-Renderer für das Thermalright Trofeo Vision 9.16. Zielplattform ist Linux x86_64 mit glibc ab 2.39. Die Version lässt sich mit `ldd --version` prüfen. Bei älteren Systembibliotheken empfiehlt sich ein lokaler Build. Ein Browser und die beiden Programme im Paket reichen für die Layoutvorschau. Für die LCD-Ausgabe benötigt der angemeldete Benutzer Zugriff auf das USB-Gerät.

@@ -34,6 +34,20 @@ with sync_playwright() as pw:
         page.wait_for_timeout(400)
         f("#list button").nth(8).click()
         shot("overview")
+        before = page.evaluate("JSON.stringify(p)")
+        f("#ui-language").select_option("en")
+        f("html[lang=en]").wait_for()
+        assert f("#save").inner_text() == "Save"
+        assert page.evaluate("JSON.stringify(p)") == before
+        page.reload()
+        f("html[lang=en]").wait_for()
+        for label in ["Media", "Editor", "Parameters", "Checks", "Sensors"]:
+            page.get_by_role("button", name=label, exact=True).click()
+        f("#name").fill("Sensoren")
+        f("#ui-language").select_option("de")
+        f("html[lang=de]").wait_for()
+        assert f("#name").input_value() == "Sensoren" and page.evaluate("dirty")
+        page.evaluate("choose(D.DB.Profiles[8])")
 
         def click(t):
             page.get_by_role("button", name=t, exact=True).click()
@@ -72,7 +86,7 @@ with sync_playwright() as pw:
             "**/api/live",
             lambda route: route.fulfill(
                 json={
-                    "V": {"CPU": 54, "GPU": 46, "PUMP": 1920},
+                    "V": {"CPU": 54, "GPU": 50, "HOT": 61.1, "DELTA": 61.1 - 50, "PUMP": 1920},
                     "Status": "TEILWEISE",
                     "Max": {},
                     "Issue": "",
@@ -81,6 +95,17 @@ with sync_playwright() as pw:
             ),
         )
         click("Sensoren")
+        for lang, number in [("de", "11,1"), ("en", "11.1")]:
+            f("#ui-language").select_option(lang)
+            f("html[lang=" + lang + "]").wait_for()
+            for orientation, prefix in [("landscape", "D "), ("portrait", "DELTA ")]:
+                f("#orientation").select_option(orientation)
+                page.wait_for_function(
+                    "expected => document.querySelector('#layers').textContent.includes(expected)",
+                    arg=prefix + number + " K",
+                )
+        f("#ui-language").select_option("de")
+        f("html[lang=de]").wait_for()
         page.locator("#body select").first.select_option("true")
         page.route(
             "**/api/inspect",

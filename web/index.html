@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Trofeo Studio 1.4.0-dev</title>
     <link rel="stylesheet" href="style.css" />
+    <script defer src="i18n.js"></script>
     <script defer src="app.js"></script>
     <script defer src="editor.js"></script>
   </head>
@@ -19,7 +20,12 @@
         >Trofeo <b>Studio</b> <small>1.4.0-dev</small>
       </div>
       <div id="active"></div>
-      <span class="space"></span><button id="save">Speichern</button
+      <span class="space"></span>
+      <select id="ui-language" aria-label="Studio-Sprache / Studio language" disabled>
+        <option lang="de" value="de">Deutsch</option>
+        <option lang="en" value="en">English</option>
+      </select>
+      <button id="save">Speichern</button
       ><button class="primary" id="apply">Auf LCD anwenden ↗</button>
     </header>
     <main>

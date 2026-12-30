@@ -51,7 +51,7 @@ const base = {
   forecast: 'x=5 y=45 w=90 h=10 days=3',
 }
 function editor() {
-  let d = card('Template-Editor')
+  let d = card(tr('Template-Editor'))
   cfg(d, 'layout')
   let presets = Object.keys(D.Builtins)
     .filter((k) => !k.endsWith('.portrait'))
@@ -65,8 +65,8 @@ function editor() {
       presets.includes(p.C.layout) ? p.C.layout : 'halo',
       () => {},
     )
-    btn(load, 'Als Ebenen laden', () => {
-      if (p.Layout && !confirm('Ebenen im Entwurf ersetzen?')) return
+    btn(load, tr('Als Ebenen laden'), () => {
+      if (p.Layout && !confirm(tr('Ebenen im Entwurf ersetzen?'))) return
       p.C.layout = 'custom'
       p.Layout =
         D.Builtins[
@@ -78,7 +78,7 @@ function editor() {
     })
   }
   if (p.C.layout === 'tiles') {
-    note(d, 'Komma trennt Spalten, | beginnt eine neue Zeile.')
+    note(d, tr('Komma trennt Spalten, | beginnt eine neue Zeile.'))
     cfg(d, 'tiles')
     let rows =
       p.C.tiles?.split('|').map((s) => s.split(',').map((x) => x.trim())) || []
@@ -93,7 +93,7 @@ function editor() {
       ls.forEach((x, j) =>
         select(
           r,
-          ['– entfernen –', ...S.tiles, ...S.tiles.map((n) => n + ':ring'), x],
+          [tr('– entfernen –'), ...S.tiles, ...S.tiles.map((n) => n + ':ring'), x],
           x,
           (v) => {
             if (v.startsWith('–')) ls.splice(j, 1)
@@ -108,12 +108,12 @@ function editor() {
         sync()
       })
     })
-    btn(d, '＋ Zeile', () => {
+    btn(d, tr('＋ Zeile'), () => {
       rows.push(['cpu', 'gpu'])
       sync()
     })
     group(
-      card('Kacheldesign'),
+      card(tr('Kacheldesign')),
       'tiles_opacity tiles_radius tiles_gap tiles_theme tiles_font tiles_color tiles_text_color tiles_bg tiles_bg_dim tiles_rpm tiles_fan_max tiles_bar_color',
     )
     return
@@ -121,7 +121,7 @@ function editor() {
   if (p.C.layout !== 'custom') {
     note(
       d,
-      'Die Anordnung ist in diesem Trofeo-Layout festgelegt. Für freie Ebenen „custom“ wählen.',
+      tr('Die Anordnung ist in diesem Trofeo-Layout festgelegt. Für freie Ebenen „custom“ wählen.'),
     )
     return
   }
@@ -132,7 +132,7 @@ function editor() {
   r.style.margin = '12px 0'
   btn(
     r,
-    '＋ Ebene',
+    tr('＋ Ebene'),
     () => {
       let k = kind.value
       p.Layout =
@@ -150,8 +150,8 @@ function editor() {
     },
     'primary',
   )
-  btn(r, 'Leeren', () => {
-    if (confirm('Alle Ebenen im Entwurf entfernen?')) {
+  btn(r, tr('Leeren'), () => {
+    if (confirm(tr('Alle Ebenen im Entwurf entfernen?'))) {
       p.Layout = ''
       mark()
       view()
@@ -159,7 +159,7 @@ function editor() {
   })
   note(
     d,
-    'Ebene in der Vorschau ziehen oder hier auswählen. Position und Größe in Prozent.',
+    tr('Ebene in der Vorschau ziehen oder hier auswählen. Position und Größe in Prozent.'),
   )
   let n = el('select', d, null, 'wide')
   list.forEach((e) => {
@@ -200,11 +200,11 @@ function editor() {
       mark()
       view()
     }
-    btn(r, 'Duplizieren', () => edit('dup'))
+    btn(r, tr('Duplizieren'), () => edit('dup'))
     btn(r, '↑', () => edit(-1))
     btn(r, '↓', () => edit(1))
-    btn(r, 'Entfernen', () => edit('del'))
-    let box = card('Eigenschaften · ' + e.kind)
+    btn(r, tr('Entfernen'), () => edit('del'))
+    let box = card(tr('Eigenschaften · ') + e.kind)
     function prop(g, k) {
       let choices = S.props[k] || [],
         range = S.ranges[k]
@@ -256,7 +256,7 @@ function editor() {
         '{cpu}',
         () => {},
       )
-      btn(r, 'Einfügen', () => {
+      btn(r, tr('Einfügen'), () => {
         txt.setRangeText(a.value, txt.selectionStart, txt.selectionEnd, 'end')
         txt.oninput()
         txt.focus()
@@ -268,10 +268,10 @@ function editor() {
         .forEach((k) => keys.add(k))
     let g = grid(box)
     for (let k of keys) if (k !== 'text') prop(g, k)
-    let more = grid(fold(box, 'Weitere Eigenschaften'))
+    let more = grid(fold(box, tr('Weitere Eigenschaften')))
     for (let k of Object.keys(S.props)) if (!keys.has(k)) prop(more, k)
   }
-  let f = fold(body, 'Layout-Quelltext · .layout')
+  let f = fold(body, tr('Layout-Quelltext · .layout'))
   let raw = el('textarea', f)
   raw.id = 'layoutRaw'
   raw.rows = 14
@@ -280,7 +280,7 @@ function editor() {
     p.Layout = raw.value
     mark()
   }
-  btn(f, 'Ebenen aktualisieren', view)
+  btn(f, tr('Ebenen aktualisieren'), view)
 }
 function url(n) {
   return n.split('/').map(encodeURIComponent).join('/')
@@ -425,7 +425,7 @@ function paint() {
   }
   l.style.padding = '0'
   if (c.layout !== 'custom') {
-    el('div', l, (c.layout || 'default') + ' · Trofeo-PNG öffnen', 'card')
+    el('div', l, (c.layout || 'default') + tr(' · Trofeo-PNG öffnen'), 'card')
     return
   }
   for (let e of elements()) {
@@ -462,7 +462,13 @@ function paint() {
         )
         .replace(/@(\w+)@/g, (_, k) => {
           k = k.replace(/^MAX/, '')
-          return tab === 3 ? (live[k] ?? '–') : (samples[k] ?? '–')
+          const value = (tab === 3 ? live : samples)[k]
+          if (k === 'DELTA' && Number.isFinite(value)) {
+            return value.toLocaleString(tr('de-DE'), {
+              maximumFractionDigits: 1, useGrouping: false,
+            })
+          }
+          return value ?? '–'
         })
     switch (e.kind) {
       case 'text':

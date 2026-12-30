@@ -1,3 +1,5 @@
+**Deutsch** · [English](README.en.md)
+
 # Trofeo Studio
 
 [![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
@@ -9,6 +11,8 @@
 **Gestalte dein Dashboard für das Thermalright Trofeo Vision 9.16 im lokalen Browser.** Platziere Temperaturen, Drehzahlen und Spiel-FPS im Hoch- oder Querformat. Speichere eigene Profile und übertrage das gewünschte Layout per USB auf das Display.
 
 ### Entwicklungsversion 1.4.0
+
+Wähle in der Kopfzeile **Deutsch** oder **English**. Studio merkt sich die Auswahl pro Datenordner in `StudioData/language.txt`. Deine Entwürfe, die LCD-Sprache, Profilnamen, Sensor-IDs und Konfigurationsschlüssel bleiben erhalten. Die unten verlinkte stabile Version 1.3.0 hat diese Auswahl noch nicht.
 
 Der Entwicklungszweig erweitert die Sensorverwaltung für Intel-CPUs und AMD Radeon. Die [Testanleitung](docs/SENSORS.md#intel-und-radeon-in-140) beschreibt die neuen Rollen und die GPU-Auswahl. Hardwaretests sind noch offen. Die folgenden Downloads enthalten die stabile Version 1.3.0.
 
@@ -483,6 +487,7 @@ Der [CI-Workflow](.github/workflows/ci.yml) testet Go auf Windows und Linux, pr�
 ```bash
 go vet ./...
 go test -race -count=1 -v ./...
+node --check web/i18n.js
 node --check web/app.js
 node --check web/editor.js
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...

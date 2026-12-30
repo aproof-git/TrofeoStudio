@@ -157,10 +157,6 @@ func extract(data []byte, p Profile) (values, []reading, error) {
 					match = k == "GPU_PPT_W"
 				case "gpu memory junction":
 					match = k == "VRAM"
-				case "dimm #1":
-					match = k == "DIMM1"
-				case "dimm #2":
-					match = k == "DIMM2"
 				case "gpu fan 1", "gpu fan":
 					match = k == "GPU1"
 				case "gpu fan 2":
@@ -188,27 +184,7 @@ func extract(data []byte, p Profile) (values, []reading, error) {
 	}
 	walk(root, "")
 	coreExtrema(list, v, p)
-	// Address order provides a stable default. Explicit IDs always win.
-	for _, group := range []struct{ prefix, slot string }{{"/hwmon/spd5118/", "DIMM"}, {"/hwmon/nvme/", "SSD"}} {
-		var choices []int
-		for i, r := range list {
-			if strings.HasPrefix(r.ID, group.prefix) && strings.HasSuffix(r.ID, "/temp1_input") {
-				choices = append(choices, i)
-			}
-		}
-		sort.Slice(choices, func(a, b int) bool { return list[choices[a]].Label < list[choices[b]].Label })
-		for j, i := range choices {
-			if j >= 2 {
-				break
-			}
-			k := group.slot + strconv.Itoa(j+1)
-			if p.Bindings[k] == "" && counts[k] == 0 {
-				list[i].Matched = append(list[i].Matched, k)
-				v[k] = list[i].Value
-				counts[k] = 1
-			}
-		}
-	}
+	assignDevices(list, p.Bindings, counts, v)
 	for i, r := range list {
 		for _, k := range r.Matched {
 			if counts[k] != 1 {
@@ -278,6 +254,14 @@ func val(v values, key string) string {
 	if !ok {
 		return "--"
 	}
+	if key == "DELTA" {
+		// Keep tenths on the LCD without changing samples, thresholds or CSV.
+		rounded := math.Round(a * 10)
+		if rounded == 0 {
+			return "0"
+		}
+		return strconv.FormatFloat(rounded/10, 'f', -1, 64)
+	}
 	return strconv.Itoa(int(math.Round(a)))
 }
 func draw(t string, v, m values, limit values, status string) string {
@@ -320,4 +304,67 @@ func row(f *os.File, v values, now time.Time, status string) error {
 	}
 	_, err := io.WriteString(f, s+"\r\n")
 	return err
+}
+
+var dimmSlot = regexp.MustCompile(`(?i)^DIMM #([0-9]+)$`)
+
+// Order by hardware identity, never by the temperature or discovery order.
+// Reserve manually bound IDs before filling either automatic role.
+func assignDevices(list []reading, bindings map[string]string, counts map[string]int, v values) {
+	type device struct {
+		index int
+		key   string
+	}
+	groups := map[string][]device{}
+	seen := map[string]int{}
+	for i, r := range list {
+		if r.Unit != "°C" {
+			continue
+		}
+		seen[r.ID]++
+		key := r.ID
+		group := ""
+		if strings.HasPrefix(r.ID, "/hwmon/") {
+			if !strings.HasSuffix(r.ID, "/temp1_input") {
+				continue
+			}
+			switch {
+			case strings.HasPrefix(r.ID, "/hwmon/spd5118/"):
+				group = "DIMM"
+			case strings.HasPrefix(r.ID, "/hwmon/nvme/"):
+				group = "SSD"
+			}
+			key = r.Label + "|" + r.ID
+		} else if m := dimmSlot.FindStringSubmatch(r.Name); m != nil {
+			n, err := strconv.Atoi(m[1])
+			if err != nil {
+				continue
+			}
+			group, key = "DIMM", fmt.Sprintf("%010d/%s", n, r.ID)
+		} else if strings.EqualFold(r.Name, "Composite Temperature") {
+			group = "SSD"
+		}
+		if group != "" {
+			groups[group] = append(groups[group], device{i, key})
+		}
+	}
+	for group, devices := range groups {
+		sort.Slice(devices, func(i, j int) bool { return devices[i].key < devices[j].key })
+		used := map[string]bool{bindings[group+"1"]: true}
+		used[bindings[group+"2"]] = true
+		for _, k := range []string{group + "1", group + "2"} {
+			if bindings[k] != "" || counts[k] != 0 {
+				continue
+			}
+			for _, d := range devices {
+				r := &list[d.index]
+				if used[r.ID] || seen[r.ID] != 1 {
+					continue
+				}
+				r.Matched = append(r.Matched, k)
+				v[k], counts[k], used[r.ID] = r.Value, 1, true
+				break
+			}
+		}
+	}
 }

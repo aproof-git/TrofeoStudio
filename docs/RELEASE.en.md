@@ -1,0 +1,28 @@
+[Deutsch](RELEASE.md) · **English**
+
+# Builds and releases
+
+## Test builds
+
+Download studio-windows and studio-linux from Studio checks within 14 days. Extract the GitHub artifact, then the ZIP or TAR.GZ inside. The interface displays `dev-<commit>`. Pull requests, pushes to main and develop, and manual runs trigger checks. A newer commit can supersede an earlier PR run.
+
+Windows x64 builds use the renderer and sources from TrofeoStudio-1.2.0-Windows-x64.zip in release v1.2.0. Keep this archive available. Investigate any mismatch with the pinned SHA-256 values in tools/ci_package.py. Linux uses Ubuntu 24.04, Rust 1.91.1, Cargo.lock and the Go version in go.mod. Checks include Clippy, Rust tests, Go race tests and 20 PNG previews. Complete [hardware testing](TESTING.en.md) before tagging.
+
+## Publishing
+
+**Pushing a qualifying tag automatically publishes a public release after successful checks.** Verify the branch, commit, version and included workflows before pushing. Use vX.Y.Z-beta.N or vX.Y.Z-rc.N for a prerelease on develop, starting at N = 1. Use vX.Y.Z for a stable release on main. Protect main, develop and v* tags. Dependabot targets develop.
+
+The pipeline stamps the UI and package names. Source archives preserve the commit before stamping. SHA256SUMS.txt lists checksums. GitHub generates release notes. Only the publish job needs write permissions. Do not store personal tokens.
+
+## Windows verification
+
+The Go app embeds the interface and templates. TrofeoStudio.exe manages profiles, sensors and logs. trofeo_lcd.exe 3.20.0 renders and handles USB. See source/ for sources and the Go licence, LICENSE and THIRD_PARTY.en.md for credits.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -Path .\TrofeoStudio.exe, .\trofeo_lcd.exe
+Get-Content .\SHA256SUMS.txt
+```
+
+Compare hashes against the matching entries. Studio is unsigned. Checksums inside the archive help detect corruption but do not authenticate the publisher. Use **Checks → Check all** to validate saved orientations. **Render all** needs the renderer and works without USB. Inspect individual profiles with **Trofeo PNG**.
+
+[Installation](../README.en.md#quick-start) · [Changes](../CHANGELOG.en.md)

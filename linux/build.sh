@@ -9,6 +9,6 @@ cargo build --manifest-path linux/renderer/Cargo.toml --release --locked --bin t
 install -m755 "$CARGO_TARGET_DIR/release/trofeo_lcd" "$out/trofeo_lcd"
 hash="$(sha256sum "$out/trofeo_lcd" | cut -d' ' -f1)"
 CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w -X main.driverHash=$hash" -o "$out/trofeo-studio" .
-install -m644 linux/trofeo-power.* linux/70-trofeo-studio.rules LICENSE THIRD_PARTY.md docs/Linux.md "$out/"
+install -m644 linux/trofeo-power.* linux/70-trofeo-studio.rules LICENSE THIRD_PARTY.md THIRD_PARTY.en.md docs/Linux.md docs/Linux.en.md "$out/"
 (cd "$out" && sha256sum trofeo-studio trofeo_lcd 70-trofeo-studio.rules > SHA256SUMS.txt)
 python3 tools/linux_smoke.py "$out/trofeo-studio"
