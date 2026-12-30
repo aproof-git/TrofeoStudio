@@ -1,3 +1,10 @@
+# Trofeo Studio 1.3.0-beta.1
+
+- Linux x86_64 mit nativem Renderer, USB-Berechtigungen über udev und Autostart über XDG.
+- Eigene Datenablage pro Benutzer und Linux-Sensorquellen über hwmon und optional nvidia-smi.
+- Optionale FPS-Datei für Linux und Vorschautest für beide Ausrichtungen aller zehn Profile.
+- Die Windows-Version 1.2.0 bleibt unverändert.
+
 # Trofeo Studio 1.2.0
 
 ## Querformat für das Trofeo Vision 9.16

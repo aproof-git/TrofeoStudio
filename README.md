@@ -2,7 +2,7 @@
 
 **Dashboard-Editor für das Thermalright Trofeo Vision 9.16**
 
-Version 1.2.0 · Windows x64 · Deutsch · [GPL-3.0-or-later](LICENSE)
+1.3.0-beta.1 · Linux x86_64 · Windows x64 · Deutsch · [GPL-3.0-or-later](LICENSE)
 
 Das **Thermalright Trofeo Vision 9.16** ist ein 9,16-Zoll-LCD, das per USB mit dem PC verbunden wird. Im PC-Gehäuse montiert, zeigt es beispielsweise die Bildrate eines Spiels, die Temperaturen von CPU und GPU oder die Drehzahl einer Kühlmittelpumpe an. So bleiben die Messwerte auch bei Vollbildanwendungen sichtbar.
 
@@ -15,6 +15,10 @@ Mit **Trofeo Studio** lassen sich diese Anzeigen im lokalen Webbrowser gestalten
 [Schnellstart](#schnellstart) · [Kompatibilität](#kompatibilität) · [Profile](#profile) · [Ausrichtung](#hochformat-und-querformat) · [Editor](#editor) · [Medien](#medien) · [Sensoren](#sensoren) · [Parameter](#parameter) · [Messprotokolle](#messprotokolle) · [Autostart](#autostart) · [Fehlersuche](#fehlersuche) · [Entwicklung](#entwicklung)
 
 ## Schnellstart
+
+**Linux x86_64 · 1.3.0-beta.1** — Die [Linux-Anleitung](docs/Linux.md) beschreibt Installation, USB-Berechtigungen, Sensorzuordnung und Eigenbau. Studio startet über `./trofeo-studio` im Benutzerkonto. Der native Renderer benötigt glibc ab 2.39, libudev und libpulse. Die LCD-Ausgabe am Gerät ist noch zu prüfen.
+
+**Windows x64 · 1.2.0** — Die folgenden Installationsschritte, Dateipfade, Hinweise zu LibreHardwareMonitor und zur Aufgabenplanung beziehen sich auf die Windows-Version. Der Editor und die Layouts stehen auf beiden Plattformen zur Verfügung.
 
 Für den ersten Funktionstest reichen das Windows-Paket und ein aktueller Browser. Die PNG-Vorschau funktioniert auch ohne angeschlossenes Display. Zusätzliche Sensoren und eigene Hintergrunddateien lassen sich später einrichten.
 
@@ -363,7 +367,7 @@ Die Prüfsumme identifiziert den ausgewählten Build. Sie ersetzt keine Signatur
 
 ### Tests und Dokumentation
 
-Der [CI-Workflow](.github/workflows/ci.yml) prüft den Go-Code, die JavaScript-Syntax und den Windows-Build. Die Linux-Ausgabe dient als Testserver. Windows-Prozessstart, UAC, Aufgabenplanung und USB-Ausgabe erfordern separate Tests auf dem Zielsystem. Der aktuelle Prüfumfang ist im [Prüfprotokoll](docs/TESTING.md) dokumentiert.
+Der [CI-Workflow](.github/workflows/ci.yml) prüft den Go-Code, die JavaScript-Syntax und den Windows-Build. Der Linux-Job baut den nativen Renderer und prüft die PNG-Ausgabe aller zehn Profile im Hoch- und Querformat. Windows-Prozessstart, UAC, Aufgabenplanung und USB-Ausgabe erfordern separate Tests auf dem Zielsystem. Der aktuelle Prüfumfang ist im [Prüfprotokoll](docs/TESTING.md) dokumentiert.
 
 <details>
 <summary>Lokale Tests und Screenshots unter Linux reproduzieren</summary>

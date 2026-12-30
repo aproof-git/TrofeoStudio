@@ -103,8 +103,14 @@ async function init(id, t = 0) {
 }
 function render() {
   let act = D.DB.Active
+  if (D.Platform === 'linux') {
+    $('#active').title = D.PlatformInfo
+    $('#apply').textContent = D.Offline ? 'Offline übernehmen' : 'Auf LCD anwenden ↗'
+    labels.lhm = 'Sensoren aktiv'
+    labels.lhm_url = 'Quelle · hwmon oder lokale LHM-Adresse'
+  }
   $('#active').textContent =
-    (D.Driver ? 'Treiber läuft' : 'Treiber inaktiv') +
+    (D.Platform === 'linux' ? 'Linux · ' : '') + (D.Offline ? 'Offline' : D.Driver ? 'Treiber läuft' : 'Treiber inaktiv') +
     '   /   ' +
     (act
       ? act.Name + (act.C.orientation === 'landscape' ? ' · Querformat' : ' · Hochformat') + (act.Log ? ' · CSV an' : '')
@@ -219,7 +225,7 @@ async function commit(k) {
     await api(k, { P: p, Version: D.DB.Version })
     await init(k === 'delete' ? '' : p.ID, tab)
     msg(
-      k === 'apply'
+      k === 'apply' && D.Offline ? 'Offline gespeichert · keine USB-Ausgabe' : k === 'apply'
         ? 'Profil angewendet · Startparameter ggf. nach Treiberneustart aktiv.'
         : k === 'save'
           ? 'Entwurf gespeichert.'
@@ -237,7 +243,7 @@ $('#quit').onclick = async () => {
   if (
     discard() &&
     confirm(
-      'Studio beenden? CSV und Live-Platzhalter stoppen. Trofeo läuft weiter.',
+      D.Platform === 'linux' ? 'Studio und den von Studio gestarteten LCD-Treiber beenden?' : 'Studio beenden? CSV und Live-Platzhalter stoppen. Trofeo läuft weiter.',
     )
   ) {
     await api('quit')
@@ -483,7 +489,17 @@ function media() {
   list()
 }
 function sensors() {
-  let d = card('Libre Hardware Monitor')
+  const linux = D.Platform === 'linux'
+  let d = card(linux ? 'Linux-Sensoren' : 'LibreHardwareMonitor')
+  if (linux) {
+    note(d, 'hwmon liest Linux-Sensoren und bei installiertem NVIDIA-Treiber zusätzlich nvidia-smi. Für eine lokale LHM-Quelle die HTTP-Adresse eintragen. Zuordnungen gelten je Profil.')
+    btn(d, 'Linux-Sensoren verwenden', () => {
+      p.C.lhm = 'true'
+      p.C.lhm_url = 'hwmon'
+      mark()
+      view()
+    })
+  }
   let g = group(d, 'lhm lhm_url lhm_interval lhm_cpu_fan lhm_case_fan lhm_pump')
   field(g, 'Oberer Lüfter · Name', p.Top, (x) => {
     p.Top = x
@@ -491,12 +507,12 @@ function sensors() {
   })
   note(
     d,
-    'LHM als Administrator starten und Remote Web Server lokal aktivieren. Zuordnung im BIOS prüfen. Namen exakt eingeben, z. B. Fan #1. Die Zuordnung unten gilt für Studio und CSV. Für die Treiber-Kacheln gelten die Namen oben.',
+    linux ? 'Für Thermal den exakten Lüfternamen eintragen. Für Horizon Pro und CSV die Messpunkte unten auswählen. Kanalnummern vor der Zuordnung am Mainboard prüfen.' : 'LHM als Administrator starten und Remote Web Server lokal aktivieren. Zuordnung im BIOS prüfen. Namen exakt eingeben, z. B. Fan #1. Die Zuordnung unten gilt für Studio und CSV. Für die Treiber-Kacheln gelten die Namen oben.',
   )
   let mapping = fold(d, 'Sensoren zuordnen · je Profil')
   note(
     mapping,
-    'Messpunkte aus LibreHardwareMonitor auswählen. Die automatische Zuordnung verwendet die eingetragenen Namen und bekannte Sensorbezeichnungen. Ohne eindeutigen Treffer bleibt der Wert leer.',
+    'Messpunkte der ausgewählten Quelle zuordnen. Die automatische Zuordnung verwendet die eingetragenen Namen und bekannte Sensorbezeichnungen. Ohne eindeutigen Treffer bleibt der Wert leer.',
   )
   let fields = el('div', mapping)
   btn(mapping, 'Lokale Sensoren laden', async () => {
@@ -680,7 +696,7 @@ function checks() {
   let d = card('Profilprüfung')
   note(
     d,
-    'Prüft den aktuellen Entwurf oder beide Ausrichtungen aller gespeicherten Profile. Der Rendertest ruft trofeo_lcd.exe für jedes Profil ohne LCD-Zugriff auf.',
+    'Prüft den aktuellen Entwurf oder beide Ausrichtungen aller gespeicherten Profile. Der Rendertest ruft den Renderer für jedes Profil ohne LCD-Zugriff auf.',
   )
   let r = row(d),
     out = el('pre', d)
@@ -700,9 +716,10 @@ function checks() {
   btn(r, 'Alle prüfen', () => check(both(), false))
   btn(r, 'Alle rendern', () => check(both(), true))
   d = card('Anmeldung & Betrieb')
+  if (D.PlatformInfo) note(d, D.PlatformInfo)
   note(
     d,
-    'Den Treiber-Autostart separat einrichten. Für dynamische Sensoren und CSV kann die zusätzliche Studio-Aufgabe das Studio ohne Browser starten. Die EXE muss am selben Ort bleiben.',
+    D.Platform === 'linux' ? 'XDG-Autostart öffnet Studio bei der Desktop-Anmeldung ohne Browser und startet den Treiber bei aktivem Profil und verbundenem Display. Programme am selben Ort belassen.' : 'Den Treiber-Autostart separat einrichten. Für dynamische Sensoren und CSV kann die zusätzliche Studio-Aufgabe das Studio ohne Browser starten. Die EXE muss am selben Ort bleiben.',
   )
   r = row(d)
   for (let mode of ['on', 'off'])
@@ -725,6 +742,6 @@ function checks() {
     )
   note(
     d,
-    'Fenster schließen lässt Studio weiterlaufen. Erneuter EXE-Start öffnet die Oberfläche. „Studio beenden“ stoppt den Hintergrunddienst.',
+    D.Platform === 'linux' ? 'Das Schließen des Tabs lässt Studio weiterlaufen. Ein erneuter Start öffnet die Oberfläche. Studio beenden stoppt auch den eigenen Treiber.' : 'Fenster schließen lässt Studio weiterlaufen. Erneuter EXE-Start öffnet die Oberfläche. „Studio beenden“ stoppt den Hintergrunddienst.',
   )
 }

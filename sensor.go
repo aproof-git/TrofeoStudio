@@ -68,6 +68,9 @@ func extract(data []byte, p Profile) (values, []reading, error) {
 			return
 		}
 		typ := strings.ToLower(n.Type + " " + n.SensorId)
+		if strings.HasPrefix(n.SensorId, "/hwmon/") {
+			typ = strings.ToLower(n.Type)
+		}
 		unit := ""
 		switch {
 		case strings.HasSuffix(raw, "%") || strings.Contains(typ, "load"):
@@ -158,7 +161,11 @@ func read(p Profile) (values, error) {
 
 var client = http.Client{Timeout: 1800 * time.Millisecond, Transport: &http.Transport{}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
+func native(p Profile) bool { return nativeSensors != nil && p.C["lhm_url"] == "hwmon" }
 func fetchSensors(p Profile) ([]byte, error) {
+	if native(p) {
+		return nativeSensors()
+	}
 	r, e := client.Get(strings.TrimRight(p.C["lhm_url"], "/") + "/data.json")
 	if e != nil {
 		return nil, e

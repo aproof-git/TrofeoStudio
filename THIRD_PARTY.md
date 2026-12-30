@@ -1,6 +1,6 @@
 # Herkunft der Komponenten
 
-Trofeo Studio 1.2.0 wird unter GPL-3.0-or-later bereitgestellt. Der vollständige Lizenztext liegt in [LICENSE](LICENSE).
+Trofeo Studio wird unter GPL-3.0-or-later bereitgestellt. Der vollständige Lizenztext liegt in [LICENSE](LICENSE).
 
 ## Trofeo LCD 3.20.0
 
@@ -10,6 +10,10 @@ Trofeo Studio 1.2.0 wird unter GPL-3.0-or-later bereitgestellt. Der vollständig
 - Die zehn Studio-Profile, der Sensoradapter und die lokale Bedienoberfläche sind die projektspezifischen Ergänzungen. Die Sensorzuordnungen sind je Profil konfigurierbar.
 - Das Windows-Paket nutzt `trofeo_lcd.exe` als separates Programm. Seine Quellen und Build-Metadaten liegen im Release unter `source/trofeo-lcd-rs/`. Die Zuordnung zum Stand 3.20.0 stammt aus den gemeinsam bereitgestellten Dateien. Ein exakter Upstream-Commit und ein bitidentischer Nachbau der gelieferten Treiberdatei wurden nicht verifiziert.
 - Die Schriftdateien Poppins und Montserrat gehören zum Renderer. Siehe die beigefügten Lizenztexte `assets/OFL.txt` und `assets/OFL-Montserrat.txt` seiner Quellen. Das enthaltene AMD-Modul unter `src/resources` stammt aus dem gelieferten Renderer-Quellbaum. Die jeweiligen Fremdkomponenten behalten ihre Lizenzbedingungen.
+
+## Linux-Renderer
+
+`linux/renderer` enthält den für Linux benötigten Teil des Quellstands 3.20.0 mit Schriftarten und Lizenztexten. Für Trofeo Studio 1.3.0-beta.1 wurden am 29.12.2026 die Windows-Komponenten und das separate Konfigurationsprogramm aus dem Build entfernt. Die Anpassungen in `src/main.rs` und `src/lhm.rs` ergänzen NVIDIA-Messwerte aus der lokalen Sensorbrücke und die optionale FPS-Datei. Abhängigkeiten und Versionen stehen in `Cargo.toml` und `Cargo.lock`. Das Linux-Paket enthält den Quellstand und Lizenzhinweise unter `source/`.
 
 ## Weitere Komponenten
 

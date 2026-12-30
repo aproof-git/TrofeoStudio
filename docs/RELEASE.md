@@ -1,3 +1,9 @@
+# Releaseplanung für 1.3
+
+Die Linux-Beta wird mit `bash linux/build.sh` gebaut. Vor der stabilen Freigabe steht der Hardwaretest aus dem [Prüfprotokoll](TESTING.md) an.
+
+Für 1.3 ist eine Automatisierung über Versions-Tags geplant. Der Workflow soll Windows und Linux aus demselben Commit bauen, Tests ausführen, Pakete mit Quellcode, Lizenzhinweisen und SHA-256-Prüfsummen erzeugen und einen Release-Entwurf anlegen. Die Veröffentlichung erfolgt nach Prüfung der Pakete. Der aktuelle CI-Workflow hat nur Lesezugriff und veröffentlicht keine Releases.
+
 # Trofeo Studio 1.2.0 für Windows
 
 ## System und Komponenten
