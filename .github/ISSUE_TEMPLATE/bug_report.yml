@@ -1,0 +1,20 @@
+name: Bug report
+description: Report a reproducible problem on Windows or Linux
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Studio version, OS, desktop and display model
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce, expected result and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted logs or screenshots
+      description: Remove session URLs, tokens, private paths and serial numbers.

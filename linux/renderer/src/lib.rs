@@ -1599,8 +1599,8 @@ mod tests {
         let r90 = fb.rotated(Rotation::R90);
         assert_eq!((r90.width(), r90.height()), (2, 3));
         // 90° CW: top-left -> top-right, top-right -> bottom-right.
-        assert_eq!(r90.as_bytes()[((0 * 2 + 1) * 3) as usize], 10);
-        assert_eq!(r90.as_bytes()[((2 * 2 + 1) * 3) as usize], 20);
+        assert_eq!(r90.as_bytes()[3], 10);
+        assert_eq!(r90.as_bytes()[15], 20);
         let back = r90.rotated(Rotation::R270);
         assert_eq!(back.as_bytes(), fb.as_bytes());
     }

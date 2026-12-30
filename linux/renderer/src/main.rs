@@ -6241,7 +6241,7 @@ mod layout_tests {
         let a = parse_ui_options(&ConfigFile::parse("fps_item = true\nhide = cpu\n").unwrap()).unwrap();
         assert!(a.show.fps && !a.show.cpu && a.show.gpu);
         let b = parse_ui_options(&ConfigFile::parse("show = cpu, fps\n").unwrap()).unwrap();
-        assert!(b.show.fps && b.show.cpu && !b.show.gpu_fps || b.show.fps && b.show.cpu);
+        assert!(b.show.fps && b.show.cpu);
         let c = parse_ui_options(&ConfigFile::parse("hide = fps\nfps_item = false\n").unwrap()).unwrap();
         assert!(!c.show.fps);
         // per-item style: fps_size / fps_position / fps_color / fps_backdrop

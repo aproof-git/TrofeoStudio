@@ -84,7 +84,7 @@ fn fire(fb: &mut Framebuffer, area: Area, e: &Element, rect: (f32, f32, f32, f32
     for i in 0..n {
         let xi = (i as f32 + 0.5) / n as f32;
         let tall = 1.0 - 0.45 * (2.0 * xi - 1.0).abs();
-        let ph = hash01(i, 7) * 6.28;
+        let ph = hash01(i, 7) * std::f32::consts::TAU;
         let flick = if moving { 0.86 + 0.10 * (t * 7.0 + ph).sin() + 0.06 * (t * 13.0 + ph * 2.0).sin() } else { 0.95 };
         let sway = if moving { (t * 2.6 + ph).sin() * w * 0.025 } else { 0.0 };
         let fh = h * 0.78 * tall * k * flick;
@@ -120,7 +120,7 @@ fn snow(fb: &mut Framebuffer, area: Area, e: &Element, rect: (f32, f32, f32, f32
     for i in 0..n {
         let speed = 0.05 + 0.09 * hash01(i, 3);
         let fy = (hash01(i, 1) + t * speed).fract();
-        let sway = (t * 0.8 + hash01(i, 4) * 6.28).sin() * w * 0.012;
+        let sway = (t * 0.8 + hash01(i, 4) * std::f32::consts::TAU).sin() * w * 0.012;
         let fx = hash01(i, 2) * w + sway;
         let d = (1.6 + 2.6 * hash01(i, 5)) * unit;
         let a = 0.45 + 0.5 * hash01(i, 6);
@@ -164,7 +164,7 @@ fn smoke(fb: &mut Framebuffer, area: Area, e: &Element, rect: (f32, f32, f32, f3
     let n = if e.count > 0 { e.count } else { 5 };
     for i in 0..n {
         let u = (t * 0.11 + i as f32 / n as f32).fract();
-        let drift = (u * 5.0 + hash01(i, 8) * 6.28).sin() * w * 0.18 * u;
+        let drift = (u * 5.0 + hash01(i, 8) * std::f32::consts::TAU).sin() * w * 0.18 * u;
         let d = w * (0.35 + 0.65 * u);
         blob(fb, area, x + w / 2.0 + drift + u * w * 0.25, y + h - u * h, d, d * 0.9, c, 0.5 * (1.0 - u) * (1.0 - u * 0.3));
     }
@@ -229,7 +229,7 @@ fn fireflies(fb: &mut Framebuffer, area: Area, e: &Element, rect: (f32, f32, f32
     let n = if e.count > 0 { e.count } else { ((w * h) / 22000.0).clamp(5.0, 30.0) as u32 };
     let unit = (w.min(h) / 160.0).max(1.0);
     for i in 0..n {
-        let ph = hash01(i, 7) * 6.28;
+        let ph = hash01(i, 7) * std::f32::consts::TAU;
         let (mut fx, mut fy) = (hash01(i, 1), hash01(i, 2));
         let mut a = 0.8;
         if moving {
@@ -293,7 +293,7 @@ fn waves(fb: &mut Framebuffer, area: Area, e: &Element, rect: (f32, f32, f32, f3
         for k in -1..n {
             let jitter = hash01(r * 64 + (k + 1) as u32, 22);
             let px = x + (k as f32 * gap + off).rem_euclid(w + gap) - gap * 0.5 + jitter * gap * 0.3;
-            let bob = if moving { (t * 0.9 + jitter * 6.28).sin() * thick * 0.5 } else { 0.0 };
+            let bob = if moving { (t * 0.9 + jitter * std::f32::consts::TAU).sin() * thick * 0.5 } else { 0.0 };
             let l = len * (0.6 + 0.6 * jitter);
             if px + l < x || px > x + w {
                 continue;
@@ -343,7 +343,7 @@ fn bubbles(fb: &mut Framebuffer, area: Area, e: &Element, rect: (f32, f32, f32, 
         let mut sway = 0.0;
         if moving {
             f = (f + t * speed).fract();
-            sway = (t * 0.9 + hash01(i, 33) * 6.28).sin() * w * 0.01;
+            sway = (t * 0.9 + hash01(i, 33) * std::f32::consts::TAU).sin() * w * 0.01;
         }
         let px = x + hash01(i, 34) * w + sway;
         let py = y + (1.0 - f) * h;
@@ -368,7 +368,7 @@ fn fish(fb: &mut Framebuffer, area: Area, e: &Element, rect: (f32, f32, f32, f32
         let mut wig = 0.0;
         if moving {
             f = (f + t * speed).fract();
-            wig = (t * 1.3 + hash01(i, 43) * 6.28).sin() * h * 0.012;
+            wig = (t * 1.3 + hash01(i, 43) * std::f32::consts::TAU).sin() * h * 0.012;
         }
         let fx = if right { f } else { 1.0 - f };
         let cx = x + fx * w;

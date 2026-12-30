@@ -1,12 +1,27 @@
-# Releaseplanung für 1.3
+# Builds und Releases ab 1.3
 
-Die Linux-Beta wird mit `bash linux/build.sh` gebaut. Vor der stabilen Freigabe steht der Hardwaretest aus dem [Prüfprotokoll](TESTING.md) an.
+## Testpakete
 
-Für 1.3 ist eine Automatisierung über Versions-Tags geplant. Der Workflow soll Windows und Linux aus demselben Commit bauen, Tests ausführen, Pakete mit Quellcode, Lizenzhinweisen und SHA-256-Prüfsummen erzeugen und einen Release-Entwurf anlegen. Die Veröffentlichung erfolgt nach Prüfung der Pakete. Der aktuelle CI-Workflow hat nur Lesezugriff und veröffentlicht keine Releases.
+Öffne unter Actions den Lauf „Studio checks“ und lade nach erfolgreicher Prüfung die Artefakte `studio-windows` und `studio-linux` herunter. Entpacke zuerst das GitHub-Archiv und dann das enthaltene ZIP bzw. TAR.GZ. Die Aufbewahrungsfrist beträgt 14 Tage. Die Oberfläche zeigt bei Testbuilds `dev-<Commit>`.
 
-# Trofeo Studio 1.2.0 für Windows
+Pull Requests, Pushes nach main und develop sowie manuelle Starts lösen die Tests aus. Neue Commits ersetzen laufende Prüfungen desselben Pull Requests. Der Windows-Job baut Studio auf Windows x64. Er übernimmt den Renderer 3.20.0 und seine Quellen aus `TrofeoStudio-1.2.0-Windows-x64.zip` des GitHub-Releases v1.2.0. Das Archiv und die EXE müssen die in `tools/ci_package.py` hinterlegten SHA-256-Werte haben. Bei Abweichungen die Herkunft prüfen. Die ursprüngliche Release-Datei muss verfügbar bleiben.
 
-## System und Komponenten
+Linux verwendet Ubuntu 24.04, Rust 1.91.1, Cargo.lock und die Go-Version aus go.mod. Clippy, Rust-Tests, Go-Race-Tests und 20 PNG-Vorschauen ergänzen die Builds. Vor dem Taggen die [Hardwareprüfung](TESTING.md) durchführen.
+
+## Veröffentlichung
+
+**Ein Push eines passenden Tags veröffentlicht nach erfolgreichen Tests automatisch ein öffentliches Release.** Es gibt keinen zusätzlichen Freigabedialog. Tags nur für freigegebene Commits setzen. Die Workflow-Dateien müssen im getaggten Commit enthalten sein.
+
+| Tagmuster | Erlaubter Commit | Ausgabe |
+|---|---|---|
+| vX.Y.Z-beta.N oder vX.Y.Z-rc.N | in develop enthalten | Pre-Release |
+| vX.Y.Z | in main enthalten | Stable Release |
+
+N beginnt bei 1. Vor dem Push Commit, Versionsnummer und Branch prüfen. Die Pipeline übernimmt die Version für die eingebettete Oberfläche und beide Paketnamen. Der Quellstand im Archiv entspricht dem Git-Commit vor der Versionsanpassung. Die Dateinamen der beiden Pakete und die Prüfsummen stehen in SHA256SUMS.txt. GitHub erzeugt die Release Notes. Die integrierte Berechtigung für Schreibzugriff wird nur dem Veröffentlichungsjob erteilt. Keine persönlichen Tokens hinterlegen.
+
+Für main, develop und v*-Tags sind GitHub-Regeln für autorisierte Änderungen empfehlenswert. Die Dependabot-Konfiguration wird nach Aufnahme in den Standardbranch wirksam. Die Update-PRs zielen auf develop.
+
+## Windows-Paket und Funktionsprüfung
 
 Die x64-Ausgabe kombiniert den Dashboard-Editor mit dem USB-Treiber für das Thermalright Trofeo Vision 9.16. Der [Build von Trofeo Studio](../README.md#entwicklung) verwendet Go 1.25.4. Die Oberfläche und die Profilvorlagen sind in der Anwendung eingebettet.
 
@@ -14,13 +29,13 @@ Die x64-Ausgabe kombiniert den Dashboard-Editor mit dem USB-Treiber für das The
 |---|---|
 | `TrofeoStudio.exe` | Profilverwaltung, Editor, Sensorabfrage und Protokollierung |
 | `trofeo_lcd.exe` | Rendering und USB-Ausgabe mit trofeo-lcd-rs 3.20.0 |
-| `SHA256SUMS.txt` | SHA-256-Prüfsummen beider Programme |
+| `SHA256SUMS.txt` | SHA-256-Prüfsummen der Paketdateien |
 | `source/` | Quellarchive bzw. Quellverzeichnisse und Go-Lizenz |
 | `LICENSE` und `THIRD_PARTY.md` | Lizenzbedingungen und Herkunft der Komponenten |
 
 ## Integritätsprüfung
 
-Im entpackten Programmverzeichnis zeigt PowerShell die Prüfsummen beider Programme an.
+Im entpackten Programmverzeichnis zeigt PowerShell die Prüfsummen der Paketdateien an.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -Path .\TrofeoStudio.exe, .\trofeo_lcd.exe

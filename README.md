@@ -1,5 +1,7 @@
 # Trofeo Studio
 
+[![CI · develop](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml) · [Builds und Releases](docs/RELEASE.md)
+
 **Dashboard-Editor für das Thermalright Trofeo Vision 9.16**
 
 1.3.0-beta.1 · Linux x86_64 · Windows x64 · Deutsch · [GPL-3.0-or-later](LICENSE)
@@ -367,7 +369,7 @@ Die Prüfsumme identifiziert den ausgewählten Build. Sie ersetzt keine Signatur
 
 ### Tests und Dokumentation
 
-Der [CI-Workflow](.github/workflows/ci.yml) prüft den Go-Code, die JavaScript-Syntax und den Windows-Build. Der Linux-Job baut den nativen Renderer und prüft die PNG-Ausgabe aller zehn Profile im Hoch- und Querformat. Windows-Prozessstart, UAC, Aufgabenplanung und USB-Ausgabe erfordern separate Tests auf dem Zielsystem. Der aktuelle Prüfumfang ist im [Prüfprotokoll](docs/TESTING.md) dokumentiert.
+Der [CI-Workflow](.github/workflows/ci.yml) testet Go auf Windows und Linux, prüft JavaScript, Rust und den Windows-Cross-Build und stellt beide Pakete als Artefakte bereit. Der Linux-Job baut den nativen Renderer und prüft die PNG-Ausgabe aller zehn Profile im Hoch- und Querformat. Windows-Prozessstart, UAC, Aufgabenplanung und USB-Ausgabe erfordern separate Tests auf dem Zielsystem. Der aktuelle Prüfumfang ist im [Prüfprotokoll](docs/TESTING.md) dokumentiert.
 
 <details>
 <summary>Lokale Tests und Screenshots unter Linux reproduzieren</summary>
