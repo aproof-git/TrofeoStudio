@@ -1,5 +1,9 @@
 [Deutsch](CHANGELOG.md) · **English**
 
+# 1.6.0-dev · Unreleased
+
+- Draft template schema and a bilingual sample for design review. No automatic migration.
+
 # Trofeo Studio 1.5.0
 
 - [Setup and System](docs/SYSTEM.en.md) guide you through your first profile and check USB, renderer, media, sensors and autostart. Stop the LCD renderer independently.

@@ -2,6 +2,13 @@
 
 # Roadmap
 
+## 1.6 · Templates and editor
+
+1. **16-01** Validate the draft in the source directory `design/1.6`. Preserve existing profiles. Test migration on copies, including rollback. The example uses placeholder paths and is not loaded by Studio.
+2. **16-02–04** Add theme colours, widget overrides, searchable sensor bindings and visual editing. Enforce unique IDs and keep widgets inside the canvas in both orientations.
+3. **16-05–07** Build Aurora, Tiles, Gaming, Benchmark, Focus, Reactor, Matrix, Cosmos, Liquid and Showcase. Each needs its own licensed GIF and static fallback. Test FX01 and FX02, DE/EN, performance and LCD output under Windows and Linux.
+4. **Later** Add undo, snapping and template exchange. Reject paths outside the package and executable content before import.
+
 ## Windows and Linux · ongoing validation
 
 - Check Intel temperatures and load against a reference. Report package power only with a source.

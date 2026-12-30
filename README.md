@@ -1,6 +1,8 @@
 **Deutsch** · [English](README.en.md)
 
-# Trofeo Studio 1.5.0
+# Trofeo Studio 1.6.0-dev
+
+Entwicklungszweig · [Vorlagenkonzept](docs/ROADMAP.md) · Die stabilen Downloads bleiben bei 1.5.0.
 
 [![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)

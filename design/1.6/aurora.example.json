@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "aurora",
+  "orientation": "portrait",
+  "theme": {
+    "primary": "#38BDF8",
+    "accent": "#8B5CF6",
+    "text": "#FFFFFF"
+  },
+  "background": {
+    "enabled": false,
+    "asset": "assets/aurora.gif",
+    "fallback": "assets/aurora.png",
+    "dim": 20
+  },
+  "widgets": [
+    {
+      "id": "cpu-temp",
+      "type": "sensor",
+      "binding": "CPU",
+      "label": {
+        "de": "CPU-Temperatur",
+        "en": "CPU temperature"
+      },
+      "position": {
+        "x": 0.1,
+        "y": 0.2,
+        "w": 0.8,
+        "h": 0.1
+      },
+      "color": "primary"
+    }
+  ]
+}

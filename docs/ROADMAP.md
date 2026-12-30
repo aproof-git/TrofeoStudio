@@ -2,6 +2,13 @@
 
 # Roadmap
 
+## 1.6 · Vorlagen und Editor
+
+1. **16-01** Entwurf im Quellordner `design/1.6` prüfen. Bestehende Profile erhalten. Migration und Rückweg an Kopien testen. Das Beispiel enthält Platzhalterpfade und wird von Studio noch nicht geladen.
+2. **16-02–04** Farbsystem, Farben je Element, durchsuchbare Sensorbindungen und visuelle Bearbeitung ergänzen. Eindeutige IDs und Positionen innerhalb der Zeichenfläche in beiden Ausrichtungen prüfen.
+3. **16-05–07** Aurora, Tiles, Gaming, Benchmark, Focus, Reactor, Matrix, Cosmos, Liquid und Showcase gestalten. Je ein eigenes GIF mit geklärten Nutzungsrechten und ein Standbild vorsehen. FX01 und FX02, DE/EN, Leistung und LCD-Ausgabe unter Windows und Linux testen.
+4. **Später** Rückgängig, Raster und Vorlagenaustausch ergänzen. Beim Import externe Pfade und ausführbaren Inhalt ablehnen.
+
 ## Windows und Linux · laufende Abnahme
 
 | Ziel | Abnahmekriterium unter Windows und Linux |

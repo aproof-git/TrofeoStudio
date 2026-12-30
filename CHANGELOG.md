@@ -1,5 +1,9 @@
 **Deutsch** · [English](CHANGELOG.en.md)
 
+# 1.6.0-dev · Unveröffentlicht
+
+- Entwurf des Vorlagenschemas mit zweisprachigem Beispiel zur Prüfung. Keine automatische Migration.
+
 # Trofeo Studio 1.5.0
 
 - [Einrichtung und System](docs/SYSTEM.md) führen zum ersten Profil und prüfen USB, Renderer, Medien, Sensoren und Autostart. Der LCD-Renderer lässt sich separat stoppen.
