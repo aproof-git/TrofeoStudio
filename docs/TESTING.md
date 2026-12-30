@@ -1,3 +1,9 @@
+**Deutsch** · [English](TESTING.en.md)
+
+# Sprachtest für 1.4
+
+Unter Windows und Linux auf Englisch wechseln, alle Reiter aufrufen, neu laden und die Sprache prüfen. Profil bearbeiten und zurück auf Deutsch wechseln. Entwurf, LCD-Sprache, Sensor-IDs und Konfigurationsschlüssel vergleichen.
+
 # Prüfprotokoll · 1.3.0
 
 ## Automatisierte Tests
@@ -22,6 +28,10 @@ Auf dem Ryzen-System mit GeForce RTX 4080 SUPER wurden unter Windows mit LHM und
 3. Auf dem LCD beide Ausrichtungen prüfen. Lüfter im Leerlauf und unter Last mit einer Referenz vergleichen.
 4. Spiel im Vordergrund testen. Unter Linux die [FPS-Quelle](Linux.md) prüfen. Die Live-Vorschau separat beurteilen.
 5. Offene Punkte bei Hintergrundeffekten gemäß [Roadmap](ROADMAP.md) dokumentieren.
+
+# Sprachtest für 1.4
+
+Unter Windows und Linux auf Englisch wechseln, alle Reiter aufrufen, neu laden und die Sprache prüfen. Profil bearbeiten und zurück auf Deutsch wechseln. Entwurf, LCD-Sprache, Sensor-IDs und Konfigurationsschlüssel vergleichen.
 
 # Prüfprotokoll · 1.3.0-beta.1
 

@@ -1,3 +1,5 @@
+**Deutsch** · [English](SENSORS.en.md)
+
 # Sensoren einmal einrichten
 
 [Startseite](../README.md) · [Linux und USB](Linux.md) · [Prüfprotokoll](TESTING.md)
@@ -57,3 +59,5 @@ Entwicklungsstand für Studio, freie Layouts und CSV. Die integrierten Renderer-
 - **Mehrere GPUs** · Bei mehreren erkannten GPU-IDs unter GPU die Kerntemperatur der gewünschten Karte auswählen. Die Automatik beschränkt die weiteren Rollen auf diese Karte. Vorhandene feste Zuordnungen haben Vorrang. Bei erkennbar unterschiedlichen Karten für GPU und HOT bleibt DELTA leer.
 
 Zur Abnahme unter Last Kerntemperaturen, Takt, Speicher, Drehzahlen und Leistung mit der jeweiligen Quelle vergleichen. CPU_MAX ist der heißeste aktuell gemeldete Kern, kein Sitzungsmaximum. GPU_PPT_W zeigt nur einen ausdrücklich gemeldeten PPT-Wert. Fehlende Messwerte bleiben leer. Die vier neuen CSV-Spalten stehen am Ende der bisherigen Spaltenfolge.
+
+Bei der automatischen Zuordnung zählt die Reihenfolge der erkannten DIMM-Temperaturen, auch bei Lücken wie #1 und #3. Für SSDs berücksichtigt Studio unter LHM „Composite Temperature“ und unter Linux den ersten NVMe-Temperaturkanal. Feste Zuordnungen haben Vorrang. Prüfe bei mehreren Laufwerken die Gerätekennung. Lüfterkanäle am Mainboard bitte anhand der Verkabelung zuordnen.

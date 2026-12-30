@@ -1,3 +1,5 @@
+**Deutsch** · [English](RELEASE.en.md)
+
 # Builds und Releases ab 1.3
 
 ## Testpakete

@@ -1,13 +1,13 @@
-name: Feature request
-description: Suggest an improvement for Trofeo Studio
+name: Funktion vorschlagen / Feature request
+description: Verbesserung für Trofeo Studio vorschlagen / Suggest an improvement for Trofeo Studio
 body:
   - type: textarea
     id: proposal
     attributes:
-      label: What problem should Studio solve and how would you use it?
+      label: Welches Problem soll Studio wie lösen? / What problem should Studio solve and how would you use it?
     validations:
       required: true
   - type: input
     id: platform
     attributes:
-      label: Platforms and hardware involved
+      label: Betroffene Plattformen und Hardware / Platforms and hardware involved

@@ -1,20 +1,20 @@
-name: Bug report
-description: Report a reproducible problem on Windows or Linux
+name: Fehler melden / Bug report
+description: Reproduzierbares Problem unter Windows oder Linux melden / Report a reproducible problem on Windows or Linux
 body:
   - type: input
     id: environment
     attributes:
-      label: Studio version, OS, desktop and display model
+      label: Studio-Version, System, Desktop und Displaymodell / Studio version, OS, desktop and display model
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce, expected result and actual result
+      label: Schritte, erwartetes und tatsächliches Ergebnis / Steps to reproduce, expected result and actual result
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
-      label: Redacted logs or screenshots
-      description: Remove session URLs, tokens, private paths and serial numbers.
+      label: Bereinigte Protokolle oder Screenshots / Redacted logs or screenshots
+      description: Sitzungslinks, Tokens, private Pfade und Seriennummern entfernen. / Remove session URLs, tokens, private paths and serial numbers.

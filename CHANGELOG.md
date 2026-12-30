@@ -1,3 +1,5 @@
+**Deutsch** · [English](CHANGELOG.en.md)
+
 # Trofeo Studio 1.3.0
 
 - Windows x64 und Linux x86_64 erhalten gemeinsame Profile, Sensorverwaltung und automatisierte Release-Pakete.

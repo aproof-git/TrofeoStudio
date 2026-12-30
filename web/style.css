@@ -481,3 +481,7 @@ aside {
 .mapBox.duplicate {border-color:#e4a048}
 .mapBox.duplicate small {color:#ffbf69}
 .mapInfo {font-variant-numeric:tabular-nums}
+
+#ui-language { width: auto; flex: 0 0 auto; }
+header .brand { width: auto; flex-shrink: 0; white-space: nowrap; }
+header #active { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

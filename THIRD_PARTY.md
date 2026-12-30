@@ -1,3 +1,5 @@
+**Deutsch** · [English](THIRD_PARTY.en.md)
+
 # Herkunft der Komponenten
 
 Trofeo Studio wird unter GPL-3.0-or-later bereitgestellt. Der vollständige Lizenztext liegt in [LICENSE](LICENSE).

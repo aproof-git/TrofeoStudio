@@ -444,8 +444,17 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		p = db.resolveSensors(p)
 	}
 	switch op {
+	case "language":
+		if q.Mode != "de" && q.Mode != "en" {
+			return nil, fmt.Errorf("Invalid language")
+		}
+		return nil, write(data+"language.txt", q.Mode)
 	case "state":
-		return map[string]any{"FPSLaunch": fpsLaunch, "Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Factory": factory(), "Log": logfile}, nil
+		lang := "de"
+		if contents(data+"language.txt") == "en" {
+			lang = "en"
+		}
+		return map[string]any{"UILanguage": lang, "FPSLaunch": fpsLaunch, "Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Factory": factory(), "Log": logfile}, nil
 	case "save", "apply", "delete", "global", "clearGlobal":
 		if q.Version != db.Version {
 			return nil, fmt.Errorf("In anderem Fenster geändert · neu laden")
