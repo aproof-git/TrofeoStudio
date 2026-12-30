@@ -151,7 +151,7 @@ Weather and other online renderer features may contact external services. Defaul
 
 ![Landscape preview](docs/screenshots/landscape-en.png)
 
-Choose portrait or landscape before arranging elements. Each orientation has its own layout. Check both versions before applying. Use **Rotate 180°** for an upside-down display.
+Choose portrait or landscape before arranging elements. Each orientation stores its own layout, layers, tile arrangement, background scaling, position and offsets. Media, sensor mappings and logging are shared. Thermal arranges its 16 tiles in two rows in landscape; Horizon Pro places CPU, GPU, cooling and memory temperatures side by side. Use **Trofeo PNG** to check the selected orientation with the renderer before applying. Check both versions before applying. Use **Rotate 180°** for an upside-down display.
 
 ## Updates and backup
 
@@ -208,9 +208,11 @@ text x=5 y=10 w=90 anchor=l size=4 color=@COLORCPU@ text="CPU @CPU@ C   MAX @MAX
 
 ![Parameter search](docs/screenshots/parameters-en.png)
 
-Search by key or description and hover for help. Blank fields use renderer defaults. ↻ calls for a renderer restart. Expert mode exposes raw settings. For example, `layout = default:30, weather:5` alternates 30 seconds of the default screen with five seconds of weather. Use `layout = custom` for editor layers. Configuration may contain plain-text credentials.
+The parameter catalogue contains 389 fields from the Trofeo 3.20.0 schema. Search by key, category or description and hover for help. Blank fields use renderer defaults. ↻ calls for a renderer restart. Expert mode exposes raw settings. For example, `layout = default:30, weather:5` alternates 30 seconds of the default screen with five seconds of weather. Use `layout = custom` for editor layers. Configuration may contain plain-text credentials.
 
 Enable sensors and **Sensor CSV** per profile, apply and wait for a full sample. Reset active peaks before benchmarking. Keep Studio running, then disable CSV and apply again. Logs in `StudioData/Logs/` contain timestamps with time zone, status and 29 readings (25 in 1.3.0). CSV uses semicolons and decimal commas in both languages. Missing values stay empty. The separate `perf_log=true` option records rendering performance in `trofeo-perf.txt` about once a minute for the first display.
+
+Each application starts a new session. If neither dynamic Studio placeholders nor CSV logging are active, Studio does not collect peaks in the background. Logs remain until manually deleted. The snapshot retention limit is configured under **System**.
 
 ## Autostart
 

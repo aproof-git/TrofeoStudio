@@ -27,4 +27,4 @@ Validate [Setup and System](SYSTEM.en.md) on both platforms. Test autostart afte
 
 These are planning targets, not released features. USB backend selection and signing feasibility remain subject to validation.
 
-[Report an issue](https://github.com/aproof-git/TrofeoStudio/issues/new/choose) · [Contribute](../CONTRIBUTING.en.md)
+Reports with OS, driver version, hardware and reproducible steps help with validation. [Report an issue](https://github.com/aproof-git/TrofeoStudio/issues/new/choose) · [Contribute](../CONTRIBUTING.en.md)
