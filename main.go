@@ -41,6 +41,7 @@ var preparePlatform = func(exe string) error { return os.Chdir(filepath.Dir(exe)
 var startPlatform = func(host string) error { return nil }
 var stopPlatform = func() {}
 var checkOutput = func() error { return nil }
+var fpsLaunch string
 var platformInfo = func() string { return "" }
 var rendererCheck = verifyDriver
 
@@ -421,7 +422,7 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 	p := q.P
 	switch op {
 	case "state":
-		return map[string]any{"Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Factory": factory(), "Log": logfile}, nil
+		return map[string]any{"FPSLaunch": fpsLaunch, "Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Factory": factory(), "Log": logfile}, nil
 	case "save", "apply", "delete":
 		if q.Version != db.Version {
 			return nil, fmt.Errorf("In anderem Fenster geändert · neu laden")

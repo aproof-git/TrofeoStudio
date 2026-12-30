@@ -70,6 +70,13 @@ func linuxPrepare(exe string) error {
 		return fmt.Errorf("Datenordner muss dir gehören und darf nur für dich beschreibbar sein: %s", workPath)
 	}
 	nativeDefaults = true
+	// Standard private logind directory. Never interpolate arbitrary paths in a Steam command.
+	if dir := os.Getenv("XDG_RUNTIME_DIR"); dir == fmt.Sprintf("/run/user/%d", os.Getuid()) && os.Getenv("TROFEO_FPS_FILE") == "" {
+		folder := filepath.Join(dir, "trofeo-fps")
+		if os.MkdirAll(folder, 0700) == nil {
+			fpsLaunch = "MANGOHUD_CONFIG=fps_only,autostart_log=1,log_interval=500,output_folder=" + folder + " mangohud %command%"
+		}
+	}
 	return os.Chdir(workPath)
 }
 func once() (func(), bool) {

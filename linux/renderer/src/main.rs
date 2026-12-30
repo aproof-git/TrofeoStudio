@@ -18,6 +18,7 @@
 mod audio;
 mod cpu_freq;
 mod cpu_sensor;
+mod studio_metrics;
 mod deepcool;
 mod foreground;
 mod game_info;
@@ -2215,6 +2216,12 @@ fn fps_diag_run(secs: u64, config_fps_source: fps_etw::FpsSource, config_driver_
 }
 
 fn main() -> anyhow::Result<()> {
+    if std::env::args().any(|a| a == "--studio-metrics") {
+        let power = studio_metrics::package_watts().map_or_else(|| "—".into(), |w| format!("{w:.1} W"));
+        let fps = studio_metrics::fps().map_or_else(|| "—".into(), |v| v.to_string());
+        println!("RAPL service: {power} | Game FPS: {fps}");
+        return Ok(());
+    }
     let diag_mode = std::env::args().any(|a| a == "--diag");
     let lcd_test = std::env::args().any(|a| a == "--lcd-test");
     let lcd_test_loop = std::env::args().any(|a| a == "--lcd-test-loop");
@@ -3033,7 +3040,7 @@ fn main() -> anyhow::Result<()> {
                 latest_cpu_temp = lhm_now.cpu_temp;
             }
             if latest_cpu_power.is_none() {
-                latest_cpu_power = lhm_now.cpu_power;
+                latest_cpu_power = studio_metrics::package_watts().or(lhm_now.cpu_power);
             }
 
             // Weather: just reads whatever the background thread last fetched
@@ -3100,8 +3107,10 @@ fn main() -> anyhow::Result<()> {
             }
             latest_gpu_data.fps = fps_etw::pick_fps(config.fps_source, driver_fps, etw_fps);
             // Trofeo Studio Linux: optional fresh frame-rate sample from a local overlay.
-            if let Some(fps) = studio_fps() {
-                latest_gpu_data.fps = Some(fps);
+            if config.fps_monitor {
+                latest_gpu_data.fps = studio_metrics::fps().or(latest_gpu_data.fps);
+            } else {
+                latest_gpu_data.fps = None;
             }
             FPS_NOW.store(latest_gpu_data.fps.unwrap_or(0).max(0) as u32, std::sync::atomic::Ordering::Relaxed);
         }
@@ -6647,15 +6656,4 @@ mod update_banner_tests {
             assert!(white, "no text on {w}x{h}");
         }
     }
-}
-
-// Read at most one short, recent sample. Ignore pipes, symlinks and stale values.
-fn studio_fps() -> Option<i32> {
-    let path = std::env::var_os("TROFEO_FPS_FILE")?;
-    let info = std::fs::symlink_metadata(&path).ok()?;
-    if !info.is_file() || info.len() > 32 || info.modified().ok()?.elapsed().ok()?.as_secs() >= 5 {
-        return None;
-    }
-    let value = std::fs::read_to_string(path).ok()?.trim().parse::<f32>().ok()?;
-    (0.0..=5000.0).contains(&value).then(|| value.round() as i32)
 }

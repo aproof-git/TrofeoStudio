@@ -306,7 +306,7 @@ mod imp {
             // energy_uj — only zones (e.g. "intel-rapl:0") do. Check first
             // so the control-type gets skipped automatically.
             let energy = path.join("energy_uj");
-            if !energy.exists() {
+            if read_u64(&energy).is_none() {
                 continue;
             }
             let name = fs::read_to_string(path.join("name")).unwrap_or_default();
@@ -520,9 +520,7 @@ impl CpuSensor {
     /// - Linux (`Rapl`): cumulative microjoules (µJ) from powercap — the
     ///   package zone counter can wrap at `max_energy_range_uj` (~65 kJ on
     ///   the dev machine, meaning it wraps every few minutes depending on
-    ///   load); safe because the sample interval here is only ~500 ms, well
-    ///   below the wrap period, and `wrapping_sub` in `calc_power_watts`
-    ///   handles it correctly.
+    ///   load). Skip the crossing sample rather than assuming a u64 wrap.
     ///
     /// Store the value, then pass it to `calc_power_watts()` along with the
     /// elapsed time to get the average Watts over that interval.
@@ -587,15 +585,14 @@ impl CpuSensor {
         {
             let inner = self.inner.as_ref()?;
             return match inner.power_source.as_ref()? {
-                imp::PowerSource::Energy(_) | imp::PowerSource::Rapl(_) => {
-                    if delta_ms == 0 {
+                imp::PowerSource::Energy(path) | imp::PowerSource::Rapl(path) => {
+                    // A missing counter is not a measurement of zero watts.
+                    let current = imp::read_u64(path)?;
+                    if prev_energy == 0 || delta_ms == 0 || current <= prev_energy {
                         return None;
                     }
-                    let current = self.sample_energy();
-                    let delta_uj = current.wrapping_sub(prev_energy);
-                    let joules = delta_uj as f64 / 1_000_000.0;
-                    let watts = joules / (delta_ms as f64 / 1000.0);
-                    Some(watts.clamp(0.0, 9999.0) as f32)
+                    let watts = (current - prev_energy) as f64 / (1000.0 * delta_ms as f64);
+                    (watts <= 3000.0).then_some(watts as f32)
                 }
                 imp::PowerSource::Instant(paths) => {
                     let total_microwatts: u64 =

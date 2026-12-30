@@ -493,6 +493,23 @@ function sensors() {
   let d = card(linux ? 'Linux-Sensoren' : 'LibreHardwareMonitor')
   if (linux) {
     note(d, 'hwmon liest Linux-Sensoren und bei installiertem NVIDIA-Treiber zusätzlich NVML oder nvidia-smi. Für eine lokale LHM-Quelle die HTTP-Adresse eintragen. Zuordnungen gelten je Profil.')
+    const game = fold(d, 'Spiele-FPS unter Linux · MangoHud')
+    note(game, 'FPS-Monitor im Profil einschalten und Studio vor dem Spiel starten. Die Spiel-FPS kommen aus MangoHud. Ohne aktuelle Quelle zeigt das LCD einen Strich. Die Live-View im Editor verwendet Beispielwerte.')
+    if (D.FPSLaunch) {
+      note(game, 'Steam · Eigenschaften → Startoptionen. MangoHud muss installiert sein. Diese Option schreibt alle 500 ms lokale CSV-Messwerte in den Sitzungsordner. Vorhandene Startoptionen beim Einrichten berücksichtigen.')
+      const line = el('input', game)
+      line.readOnly = true
+      line.value = D.FPSLaunch
+      line.setAttribute('aria-label', 'Steam-Startoption für MangoHud')
+      line.onclick = () => line.select()
+      btn(game, 'Startoption kopieren', async () => {
+        line.select()
+        try {
+          await navigator.clipboard.writeText(line.value)
+          msg('Startoption kopiert')
+        } catch { msg('Markierten Text mit Strg+C kopieren') }
+      })
+    } else note(game, 'Für externe FPS-Quellen siehe Linux.md. Eine gesetzte Variable TROFEO_FPS_FILE hat Vorrang.')
     btn(d, 'Linux-Sensoren verwenden', () => {
       p.C.lhm = 'true'
       p.C.lhm_url = 'hwmon'
@@ -567,6 +584,14 @@ function sensors() {
         if (bind && bind !== 'off' && !item) select.add(new Option('Nicht erreichbar',bind))
         select.value = bind
       }
+      // Keep selection and focus intact while refreshing the visible readings.
+      options.forEach((i,j) => {
+        const option = select.options[j+2]
+        const name = names.indexOf(names[j]) === names.lastIndexOf(names[j]) ? names[j] : i.Label
+        const caption = i.Value.toLocaleString('de-DE',{maximumFractionDigits:2})+' '+unit+' · '+name
+        if (option.text !== caption) option.text = caption
+        option.title = caption+' · '+i.Label+' · '+i.ID
+      })
       select.title = item ? item.Label+' · '+item.ID : bind || 'Automatisch'
       const v = item?.Value
       value.textContent = v == null ? '—' : v.toLocaleString('de-DE',{maximumFractionDigits:1})+' '+unit

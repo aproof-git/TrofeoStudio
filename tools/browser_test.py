@@ -106,8 +106,9 @@ with sync_playwright() as pw:
             .filter(has=page.locator("option[value=demo]"))
             .nth(3)
         )
+        assert "1.920 RPM" in field.locator("option[value=demo]").inner_text()
         field.select_option("demo")
-        page.locator("#body details").first.evaluate(
+        page.locator("#body details").filter(has=page.locator("#map-PUMP")).first.evaluate(
             "n=>n.scrollIntoView({block:'center'})"
         )
         shot("sensors")

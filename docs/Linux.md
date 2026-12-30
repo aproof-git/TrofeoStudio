@@ -1,4 +1,4 @@
-# Trofeo Studio für Linux · 1.3.0-beta.1
+# Trofeo Studio für Linux · 1.3.0-beta.2
 
 Die Beta kombiniert einen lokalen Dashboard-Editor mit dem nativen USB-Renderer für das Thermalright Trofeo Vision 9.16. Zielplattform ist Linux x86_64 mit glibc ab 2.39. Die Version lässt sich mit `ldd --version` prüfen. Bei älteren Systembibliotheken empfiehlt sich ein lokaler Build. Ein Browser und die beiden Programme im Paket reichen für die Layoutvorschau. Für die LCD-Ausgabe benötigt der angemeldete Benutzer Zugriff auf das USB-Gerät.
 
@@ -9,7 +9,7 @@ Unter Debian mit grafischem Desktop und systemd-logind die Laufzeitbibliotheken 
 ```bash
 sudo apt install libudev1 libpulse0 xdg-utils
 mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.3.0-beta.1-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.3.0-beta.2-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
 cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ./trofeo-studio
@@ -39,7 +39,7 @@ Der Autostart verwendet `$XDG_CONFIG_HOME/autostart/trofeo-studio.desktop` (übl
 
 ## Messwerte
 
-Neue Linux-Profile nutzen `hwmon` als Sensorquelle. Studio liest verfügbare Messwerte aus `/sys/class/hwmon` und stellt sie dem Renderer über eine lokale, sitzungsgebundene Schnittstelle bereit. LibreHardwareMonitor ist dafür nicht erforderlich. Für NVIDIA-Grafikkarten nutzt Studio zusätzlich `nvidia-smi`, sofern der NVIDIA-Treiber aktiv und das Programm im Suchpfad verfügbar ist.
+Neue Linux-Profile nutzen `hwmon` als Sensorquelle. Studio liest verfügbare Messwerte aus `/sys/class/hwmon` und stellt sie dem Renderer über eine lokale, sitzungsgebundene Schnittstelle bereit. LibreHardwareMonitor ist dafür nicht erforderlich. Für NVIDIA-Grafikkarten nutzt Studio zuerst NVML und bei Bedarf `nvidia-smi`, sofern der NVIDIA-Treiber aktiv und das Programm im Suchpfad verfügbar ist.
 
 1. Im Reiter „Sensoren“ die Sensorliste abrufen. Mit `sensors` aus dem Paket `lm-sensors` oder dem UEFI vergleichen.
 2. Radiator, Pumpe und Gehäuse über die beobachteten Drehzahlen zuordnen. Kanalnummern können sich zwischen Betriebssystemen unterscheiden.
@@ -83,3 +83,22 @@ sudo systemctl disable --now trofeo-power.service
 sudo rm /etc/systemd/system/trofeo-power.service /usr/local/lib/trofeo-power.py
 sudo systemctl daemon-reload
 ```
+
+## Hotfix für Beta 2 · Spiel-FPS und CPU-Leistung
+
+CPU-Leistung wird direkt aus dem lesbaren Energiezähler berechnet. Bei fehlendem Zugriff verwendet der Renderer einen aktuellen Wert des optionalen Watt-Dienstes, danach die Sensorbrücke. Ein unlesbarer Zähler ergibt keine künstliche Null. Der Dienst muss bei einem Update nicht neu installiert werden.
+
+Für die Spiel-FPS braucht Studio eine Quelle im Spiel. Im Profil FPS-Monitor aktivieren, ein Layout mit FPS wählen (z. B. Duel), auf das LCD anwenden und Studio gestartet lassen. Die Bildrate des LCD ist eine separate Einstellung. Die Browser-Vorschau enthält Beispieldaten.
+
+### Steam mit MangoHud
+
+1. MangoHud passend zur Steam-Installation einrichten. Für ein natives Steam unter CachyOS kann man mit `command -v mangohud` den Launcher prüfen. Bei Flatpak muss MangoHud in der Sandbox verfügbar sein und diese muss den Ausgabeordner erreichen können.
+2. Unter **Sensoren → Spiele-FPS unter Linux** die Startoption kopieren. Studio legt im normalen logind-Betrieb den Ordner `$XDG_RUNTIME_DIR/trofeo-fps` an.
+3. In Steam unter Eigenschaften des Spiels die Startoption einsetzen. Bestehende Optionen sichern und nur einmal `%command%` verwenden. Das Spiel neu starten. Die Option aktiviert die lokale MangoHud-Protokollierung mit 500 ms Intervall und zeigt im Spiel nur die FPS an. Zum Ausblenden das Overlay erst nach Beginn der Aufzeichnung umschalten.
+4. Zum Testen im entpackten Programmordner während des Spiels `./trofeo_lcd --studio-metrics` ausführen. Die Ausgabe prüft Dienst und FPS-Quelle unabhängig vom USB-Gerät. Die FPS erscheinen nach der ersten vollständigen Datenzeile. Nach fünf Sekunden ohne Aktualisierung verwirft der Renderer den Wert.
+
+MangoHud schreibt auch Systeminformationen in die CSV-Dateien. Die Dateien wachsen während des Spielens im Laufzeitverzeichnis. Nach Spielende kann man eigene Protokolle dort entfernen. Zum Abschalten die hinzugefügte Steam-Option wieder entfernen. Bei mehreren Spielen gewinnt die frischeste gültige Datei. Bei Spielen, die keine Overlays erlauben, keine Overlay-Startoption verwenden.
+
+### Externe Quelle
+
+Ein explizites `TROFEO_FPS_FILE` hat Vorrang. Andernfalls prüft der Renderer zuerst `$XDG_RUNTIME_DIR/trofeo.fps` auf eine einzelne frische Zahl und danach den MangoHud-Ordner. Die technische Diagnose gibt ausschließlich die Werte der externen FPS-Quelle und des Watt-Dienstes aus.
