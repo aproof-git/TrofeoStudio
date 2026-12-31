@@ -548,11 +548,11 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		err := displayStart(p, q.Mode)
 		return displayStatus(), err
 	case "displayStop":
-		err := displayStop()
+		err := stopOutput()
 		return displayStatus(), err
 	case "stopDriver":
 		if displayActive() {
-			err := displayStop()
+			err := stopOutput()
 			return map[string]any{"Driver": false, "PlatformInfo": platformInfo()}, err
 		}
 		if q.Mode != "stop" && q.Mode != "force" {
@@ -658,7 +658,7 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		}
 		return map[string]any{"V": v, "Status": s, "Max": high, "Issue": issue, "Log": logfile}, nil
 	case "quit":
-		if displayActive() || running() {
+		if (displaySession != nil && displayActive()) || running() {
 			select {
 			case closeEditor <- struct{}{}:
 			default:
@@ -770,6 +770,9 @@ func handler(host, prefix string) http.Handler {
 	})
 }
 func main() {
+	if serviceEntry() {
+		return
+	}
 	if runtime.GOOS == "windows" && len(os.Args) == 2 && os.Args[1] == "--startup-check" {
 		return
 	}

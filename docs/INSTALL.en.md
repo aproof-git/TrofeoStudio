@@ -1,10 +1,12 @@
 [Deutsch](INSTALL.md) · **English**
 
-# Installation from 1.8.0-beta.1
+# Installation from 1.8.0-beta.2
 
-With LCD output active, **Quit Studio** closes the editor. The background process keeps updating sensors and the display. Launch Studio again to reopen the editor. To exit completely, stop LCD output first, then quit Studio.
+Before updating, stop LCD output and exit Studio. Back up your data folder. Setup detects an existing managed installation and asks whether to replace it. Declining keeps the previous installation. Portable folders are never removed automatically.
 
-Development packages are test builds. The 1.7 downloads remain portable. Before updating, stop the LCD driver in Studio and choose **Quit Studio**. Closing the window keeps Studio running. Back up your data before switching.
+Windows Setup registers **TrofeoStudioDisplay** as an on-demand Windows service running as LocalService. Linux creates **trofeo-display.service** on demand in the systemd user session. Check with `Get-Service TrofeoStudioDisplay` or `systemctl --user status trofeo-display.service`. The transient Linux unit disappears when stopped. The service does not start automatically after reboot. Portable copies continue using the background process.
+
+On Windows, setup runs the registered uninstaller in the default folder after confirmation and stops on failure. Unattended upgrades require `/REPLACEOLD=1`. Reinstall the previous package if installation fails after removal. Linux checks the new package before switching folders. Use `python3 install.py --replace` for pre-approved unattended upgrades.
 
 ## Windows x64
 

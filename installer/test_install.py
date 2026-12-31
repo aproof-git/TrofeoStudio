@@ -22,12 +22,14 @@ with tempfile.TemporaryDirectory() as temp:
     auto.parent.mkdir(parents=True)
     auto.write_text("unrelated")
     def run(*options, ok=True, source=package):
-        p = subprocess.run([sys.executable, source / "install.py", *options], env=env, capture_output=True)
+        p = subprocess.run([sys.executable, source / "install.py", *options], env=env, input=b"n\n", capture_output=True)
         assert (p.returncode == 0) == ok, p.stderr
     run()
     assert not shortcut.exists() and menu.is_file() and "100%%" in menu.read_text()
     assert os.access(target / "trofeo-studio", os.X_OK)
-    run("--desktop")
+    run("--desktop", ok=False)
+    assert not shortcut.exists() and profile.read_text() == "unchanged"
+    run("--desktop", "--replace")
     assert shortcut.is_file() and menu.read_bytes() == shortcut.read_bytes()
     (target / "personal").write_text("private")
     run("--uninstall", source=target, ok=False)

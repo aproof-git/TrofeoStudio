@@ -27,6 +27,7 @@ jobs:
           cache-dependency-path: go.mod
       - run: go vet ./...
       - run: go test -race -count=1 ./...
+      - run: python3 tools/display_service_smoke.py
       - run: node --check web/management.js && node --check web/system.js && node --check web/setup.js && node --check web/i18n.js && node --check web/app.js && node --check web/simple.js && node --check web/editor.js
       - run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...
       - run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o TrofeoStudio.exe .
@@ -63,17 +64,14 @@ jobs:
           cargo test --release --locked --all-targets -- --test-threads=1
       - run: python3 tools/ci_package.py stamp
       - name: Test native display output offline
-        if: github.event_name == 'pull_request' || github.ref == 'refs/tags/v1.8.0-beta.1'
         working-directory: display
         run: cargo +1.91.1 test --locked --release
       - run: cargo +1.91.1 build --locked --release --manifest-path display/Cargo.toml
-        if: github.event_name == 'pull_request' || github.ref == 'refs/tags/v1.8.0-beta.1'
       - run: bash linux/build.sh
       - run: xvfb-run -a python3 tools/desktop_smoke.py dist/TrofeoStudio/trofeo-studio
       - run: python3 tools/ci_package.py linux
       - run: python3 installer/test_install.py dist/TrofeoStudio
       - uses: actions/upload-artifact@v7
-        if: github.event_name == 'pull_request' || github.ref == 'refs/tags/v1.8.0-beta.1'
         with:
           name: display-lab-linux
           path: display/target/release/trofeo-display
@@ -106,17 +104,14 @@ jobs:
       - run: New-Item -ItemType Directory -Force dist/TrofeoStudio
       - run: go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/studio.ico -o studio_windows_amd64.syso
       - run: rustup toolchain install 1.91.1 --profile minimal
-        if: github.event_name == 'pull_request' || github.ref == 'refs/tags/v1.8.0-beta.1'
       - name: Test native display output offline
-        if: github.event_name == 'pull_request' || github.ref == 'refs/tags/v1.8.0-beta.1'
         working-directory: display
         run: cargo +1.91.1 test --locked --release
       - run: cargo +1.91.1 build --locked --release --manifest-path display/Cargo.toml
-        if: github.event_name == 'pull_request' || github.ref == 'refs/tags/v1.8.0-beta.1'
       - shell: pwsh
         run: |
           $hash = ""
-          if ($env:GITHUB_EVENT_NAME -eq 'pull_request' -or $env:GITHUB_REF_NAME -eq 'v1.8.0-beta.1') {
+          if (!(Test-Path display/target/release/trofeo-display.exe)) { throw "Missing native display module" } else {
             Copy-Item display/target/release/trofeo-display.exe dist/TrofeoStudio/
             $hash = (Get-FileHash dist/TrofeoStudio/trofeo-display.exe -Algorithm SHA256).Hash.ToLowerInvariant()
           }
@@ -136,7 +131,6 @@ jobs:
       - run: ./installer/build.ps1
       - run: ./installer/smoke.ps1
       - uses: actions/upload-artifact@v7
-        if: github.event_name == 'pull_request' || github.ref == 'refs/tags/v1.8.0-beta.1'
         with:
           name: display-lab-windows
           path: display/target/release/trofeo-display.exe

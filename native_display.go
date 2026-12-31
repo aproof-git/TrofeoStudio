@@ -40,6 +40,15 @@ func displayOptions(mode string) ([]string, error) {
 }
 func displayStatus() map[string]any {
 	result := map[string]any{"Available": displayHash != "" && !offline, "Running": false}
+	if installedDisplay() {
+		result["Service"] = true
+		if pid := servicePID(); pid > 0 {
+			stats := readStats(pid)
+			result["Running"] = true
+			result["Rate"] = stats.Rate
+			result["Label"] = stats.Label
+		}
+	}
 	if d := displaySession; d != nil {
 		select {
 		case <-d.done:
@@ -53,6 +62,12 @@ func displayStatus() map[string]any {
 	return result
 }
 func displayActive() bool { return displayStatus()["Running"].(bool) }
+func stopOutput() error {
+	if installedDisplay() && servicePID() > 0 {
+		return serviceStop()
+	}
+	return displayStop()
+}
 func displayStop() error {
 	d := displaySession
 	if d == nil {
@@ -124,7 +139,7 @@ func displayStart(p Profile, mode string) error {
 	if offline || displayHash == "" || displayActive() || running() {
 		return fmt.Errorf("LCD-Treiber stoppen oder Testpaket prüfen / Stop LCD driver or check test package")
 	}
-	if !mediaOK("BG/Atlas/" + args[3] + "/" + args[2] + ".gif") {
+	if !installedDisplay() && !mediaOK("BG/Atlas/"+args[3]+"/"+args[2]+".gif") {
 		return fmt.Errorf("Atlas-GIF fehlt / Missing Atlas GIF")
 	}
 	p = db.resolveSensors(p)
@@ -132,6 +147,19 @@ func displayStart(p Profile, mode string) error {
 		if err = validateEndpoint(p); err != nil {
 			return err
 		}
+	}
+	if installedDisplay() {
+		req, e := serviceRequest(mode, p)
+		if e != nil {
+			return e
+		}
+		return serviceStart(req)
+	}
+	return launchNativeHelper(p, args)
+}
+func launchNativeHelper(p Profile, args []string) error {
+	if displayHash == "" {
+		return fmt.Errorf("missing display module")
 	}
 	exe, err := os.Executable()
 	if err != nil {

@@ -2,6 +2,12 @@
 
 # Änderungsverlauf
 
+## 1.8.0-beta.2
+
+Die Installation enthält einen eigenen Displaydienst für das Trofeo Vision 9.16. Starte ihn unter **System → Native Displaysteuerung**. Beim Beenden von Studio bleiben das Display und die Sensorabfrage aktiv. Öffne Studio erneut und wähle **Displaydienst stoppen**, um die USB-Verbindung freizugeben.
+
+Beende vor einem Update die LCD-Ausgabe und Studio. Sichere deinen Datenordner. Die Installation erkennt eine verwaltete Vorversion und fragt, ob du sie ersetzen möchtest. Bei Ablehnung bleibt sie erhalten. Portable Ordner werden nicht automatisch entfernt.
+
 ## 1.8.0-beta.1
 
 Die öffentliche Beta enthält Windows-Setup, Linux-Benutzerinstallation, Profilverwaltung, sieben Classic-Vorlagen und den visuellen Editor. Die direkte USB-Ausgabe für das Trofeo Vision 9.16 ist optional. Der bisherige Renderer bleibt Standard.

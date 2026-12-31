@@ -8,14 +8,15 @@ Mit der Desktop Edition 1.7 läuft Studio in einem eigenen Fenster. Der separate
 
 ## Entwicklung
 
-### 1.8 Public Beta 1 · Installation und Bedienung
+### 1.8 Public Beta 2 · Installation und Bedienung
 
 | Stand | Was sich für dich ändert |
 |---|---|
 | **Getestet** | Windows-Setup und Linux-Installation mit optionalem Desktop-Symbol. Installation und Autostart wurden auf beiden Systemen erprobt. Die portablen Pakete bleiben verfügbar. |
 | **Getestet** | Persönliche Profile lassen sich umbenennen, archivieren und wiederherstellen. Sieben Classic-Designs stehen als Vorlagen bereit. Die Migration sichert die Bibliothek und behält angepasste und aktive Profile. |
-| **In Entwicklung** | Im Standardeditor wählst du Elemente visuell aus und bearbeitest sie in der Vorschau. Der Expertenmodus behält die genauen Layout-Einstellungen. |
-| **Geplant** | Windows-Anwendung und Installer signieren. Die direkte USB-Ausgabe unter Windows und Linux erproben, während der bisherige Renderer verfügbar bleibt. |
+| **Beta 1** | Visueller Editor mit direkter Vorschau und Expertenmodus. |
+| **Beta 2** | Displaydienst für Windows und Linux mit optionaler USB-Ausgabe. Vorhandene Installationen lassen sich nach Bestätigung ersetzen. |
+| **Offen** | Signierung von Windows-Anwendung und Setup. Die Beta ist unsigniert. |
 
 Die öffentliche Beta enthält Windows-Setup, Linux-Benutzerinstallation, Profilverwaltung, sieben Classic-Vorlagen und den visuellen Editor. Die direkte USB-Ausgabe für das Trofeo Vision 9.16 ist optional. Der bisherige Renderer bleibt Standard. [Native Displaysteuerung](DISPLAY.md)
 

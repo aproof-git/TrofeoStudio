@@ -127,3 +127,9 @@ Ein explizites `TROFEO_FPS_FILE` hat Vorrang. Andernfalls prüft der Renderer zu
 ## Atlas
 
 [Atlas und Update](ATLAS.md) · Entpacke auch den Ordner `BG/Atlas`. Sichere vor Updates das gesamte Datenverzeichnis mit allen Medien.
+
+## 1.8 · Displaydienst
+
+Die Installation enthält einen eigenen Displaydienst für das Trofeo Vision 9.16. Starte ihn unter **System → Native Displaysteuerung**. Beim Beenden von Studio bleiben das Display und die Sensorabfrage aktiv. Öffne Studio erneut und wähle **Displaydienst stoppen**, um die USB-Verbindung freizugeben.
+
+Unter Windows registriert das Setup **TrofeoStudioDisplay** als manuell gestarteten Windows-Dienst unter LocalService. Unter Linux wird **trofeo-display.service** bei Bedarf in der systemd-Benutzersitzung angelegt. Prüfe den Status mit `Get-Service TrofeoStudioDisplay` bzw. `systemctl --user status trofeo-display.service`. Die Linux-Unit verschwindet nach dem Stopp. Der Dienst startet nach einem Neustart nicht automatisch. Die portable Ausgabe bleibt beim bisherigen Hintergrundprozess.

@@ -1,6 +1,6 @@
 **Deutsch** · [English](SYSTEM.en.md)
 
-# System und Einrichtung in Trofeo Studio 1.8 Public Beta 1
+# System und Einrichtung in Trofeo Studio 1.8 Public Beta 2
 
 Bei aktiver LCD-Ausgabe schließt **Studio beenden** den Editor. Der Hintergrundprozess aktualisiert Sensoren und Display weiter. Ein erneuter Start öffnet den Editor. Zum vollständigen Beenden zuerst die LCD-Ausgabe stoppen, dann Studio beenden.
 
@@ -57,3 +57,9 @@ Das Entfernen wirkt ab der nächsten Anmeldung. Mit **trofeo_lcd.exe beenden** b
 [Atlas und Update](ATLAS.md) · Entpacke auch den Ordner `BG/Atlas`. Sichere vor Updates das gesamte Datenverzeichnis mit allen Medien.
 
 [Profile verwalten](PROFILES.md) · Auch die Profilverwaltung nutzt die Sicherungen und die Aufbewahrungsgrenze im Systembereich.
+
+## 1.8 · Displaydienst
+
+Die Installation enthält einen eigenen Displaydienst für das Trofeo Vision 9.16. Starte ihn unter **System → Native Displaysteuerung**. Beim Beenden von Studio bleiben das Display und die Sensorabfrage aktiv. Öffne Studio erneut und wähle **Displaydienst stoppen**, um die USB-Verbindung freizugeben.
+
+Unter Windows registriert das Setup **TrofeoStudioDisplay** als manuell gestarteten Windows-Dienst unter LocalService. Unter Linux wird **trofeo-display.service** bei Bedarf in der systemd-Benutzersitzung angelegt. Prüfe den Status mit `Get-Service TrofeoStudioDisplay` bzw. `systemctl --user status trofeo-display.service`. Die Linux-Unit verschwindet nach dem Stopp. Der Dienst startet nach einem Neustart nicht automatisch. Die portable Ausgabe bleibt beim bisherigen Hintergrundprozess.

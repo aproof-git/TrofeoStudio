@@ -159,6 +159,7 @@ function nativeDisplayCard(t) {
   const box = card(t('Native Displaysteuerung','Native display control') + ' · 9.16')
   box.id = 'native-display'
   note(box, t('Die Ausgabe nutzt die gewählte Atlas-Vorlage und die Sensorzuordnung des aktuellen Profils. Editoränderungen und Audio bleiben außen vor.','Output uses the selected Atlas template and the current profile’s sensor mappings. Editor changes and audio are excluded.'))
+  if (D.NativeDisplay.Service) note(box,t('Nativer Dienst · Läuft unabhängig von Studio bis zum Stopp.','Native service · Runs independently until stopped.'))
   const fields = grid(box)
   function pick(title, options, value) {
     const label = el('label', fields, title)
@@ -172,8 +173,8 @@ function nativeDisplayCard(t) {
   const rate = pick(t('Bildrate','Frame rate'),[['24','24 FPS'],['30',t('30 FPS · experimentell','30 FPS · experimental')]])
   const chroma = pick('JPEG · Q75',[['420','4:2:0'],['422','4:2:2']])
   const controls = row(box)
-  const start = btn(controls,t('Native Ausgabe starten','Start native output'),()=>change(true),'primary')
-  const stop = btn(controls,t('Ausgabe stoppen','Stop output'),()=>change(false))
+  const start = btn(controls,D.NativeDisplay.Service ? t('Displaydienst starten','Start display service') : t('Native Ausgabe starten','Start native output'),()=>change(true),'primary')
+  const stop = btn(controls,D.NativeDisplay.Service ? t('Displaydienst stoppen','Stop display service') : t('Ausgabe stoppen','Stop output'),()=>change(false))
   const status = note(box,'')
   let busy = false
   function show(state) {

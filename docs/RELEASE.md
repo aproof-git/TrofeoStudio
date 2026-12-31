@@ -63,3 +63,9 @@ Die 40 PNG-Prüfungen betreffen 13 Atlas-Profile und sieben Classic-Vorlagen in 
 Das CI-Artefakt `studio-setup` enthält das Windows-Setup (Inno Setup 6). Bei Releases zusätzlich zum ZIP und TAR.GZ die Setup-EXE in SHA256SUMS.txt prüfen. Das Linux-Archiv enthält `install.py`.
 
 Windows- und Linux-Pakete prüfen auch bei Pull Requests beide GIF-Dateien pro Atlas-Motiv auf Vorhandensein, GIF-Kennung und Maße.
+
+## 1.8 · Displaydienst
+
+Die Installation enthält einen eigenen Displaydienst für das Trofeo Vision 9.16. Starte ihn unter **System → Native Displaysteuerung**. Beim Beenden von Studio bleiben das Display und die Sensorabfrage aktiv. Öffne Studio erneut und wähle **Displaydienst stoppen**, um die USB-Verbindung freizugeben.
+
+Unter Windows registriert das Setup **TrofeoStudioDisplay** als manuell gestarteten Windows-Dienst unter LocalService. Unter Linux wird **trofeo-display.service** bei Bedarf in der systemd-Benutzersitzung angelegt. Prüfe den Status mit `Get-Service TrofeoStudioDisplay` bzw. `systemctl --user status trofeo-display.service`. Die Linux-Unit verschwindet nach dem Stopp. Der Dienst startet nach einem Neustart nicht automatisch. Die portable Ausgabe bleibt beim bisherigen Hintergrundprozess.

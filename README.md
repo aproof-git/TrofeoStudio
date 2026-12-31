@@ -1,10 +1,12 @@
 **Deutsch** · [English](README.en.md)
 
-# Trofeo Studio 1.8.0-beta.1
+# Trofeo Studio 1.8.0-beta.2
+
+Die Installation enthält einen eigenen Displaydienst für das Trofeo Vision 9.16. Starte ihn unter **System → Native Displaysteuerung**. Beim Beenden von Studio bleiben das Display und die Sensorabfrage aktiv. Öffne Studio erneut und wähle **Displaydienst stoppen**, um die USB-Verbindung freizugeben.
 
 Die öffentliche Beta enthält Windows-Setup, Linux-Benutzerinstallation, Profilverwaltung, sieben Classic-Vorlagen und den visuellen Editor. Die direkte USB-Ausgabe für das Trofeo Vision 9.16 ist optional. Der bisherige Renderer bleibt Standard.
 
-[Public Beta 1](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.8.0-beta.1) · [Native Displaysteuerung](docs/DISPLAY.md)
+[Public Beta 2](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.8.0-beta.2) · [Native Displaysteuerung](docs/DISPLAY.md)
 
 [Editor](docs/EDITOR.md) · Elemente visuell auswählen und direkt in der Vorschau bearbeiten. Alle bisherigen Werkzeuge findest du unter **Experte**.
 

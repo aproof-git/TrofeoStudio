@@ -58,15 +58,15 @@ jobs:
           tar -tzf "$linux" >/dev/null
           sha256sum "$win" "$setup" "$linux" > SHA256SUMS.txt
           flags=()
-          if [[ "$tag" == v1.8.0-beta.1 ]]; then
+          if [[ "$tag" == v1.8.0-beta.2 ]]; then
             unzip -Z1 "$win" > windows.list
             tar -tzf "$linux" > linux.list
             grep -Fxq 'TrofeoStudio/trofeo-display.exe' windows.list
             grep -Fxq 'TrofeoStudio/trofeo-display' linux.list
             cat > beta.md <<'END'
-          **Deutsch** · Öffentliche Beta für Windows x64 und Linux x86_64. Datenordner vorher sichern. Das Windows-Setup ist unsigniert. Die optionale USB-Ausgabe für ein Trofeo Vision 9.16 startet unter **System**. TRCC und den bisherigen Renderer zuerst stoppen. Beim Schließen läuft die Anzeige weiter. [Anleitung](https://github.com/aproof-git/TrofeoStudio/blob/v1.8.0-beta.1/docs/DISPLAY.md)
+          **Deutsch** · Public Beta 2 mit nativem Displaydienst und Installationsprüfung für Windows x64 und Linux x86_64. Datenordner vorher sichern. Das Windows-Setup ist unsigniert. Die optionale USB-Ausgabe für ein Trofeo Vision 9.16 startet unter **System**. TRCC und den bisherigen Renderer zuerst stoppen. Beim Schließen läuft die Anzeige weiter. [Anleitung](https://github.com/aproof-git/TrofeoStudio/blob/v1.8.0-beta.2/docs/DISPLAY.md)
 
-          **English** · Public beta for Windows x64 and Linux x86_64. Back up your data folder first. Windows Setup is unsigned. Start optional USB output for a single Trofeo Vision 9.16 under **System**. Stop TRCC and the previous renderer first. Output continues when the editor closes. [Guide](https://github.com/aproof-git/TrofeoStudio/blob/v1.8.0-beta.1/docs/DISPLAY.en.md)
+          **English** · Public Beta 2 with native display service and installer detection for Windows x64 and Linux x86_64. Back up your data folder first. Windows Setup is unsigned. Start optional USB output for a single Trofeo Vision 9.16 under **System**. Stop TRCC and the previous renderer first. Output continues when the editor closes. [Guide](https://github.com/aproof-git/TrofeoStudio/blob/v1.8.0-beta.2/docs/DISPLAY.en.md)
           END
             flags+=(--notes-file beta.md)
           fi

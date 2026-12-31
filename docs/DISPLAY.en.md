@@ -8,7 +8,11 @@ The session uses the selected profile’s sensor mappings at startup. Restart ou
 
 Start with 24 FPS and JPEG Q75 at 4:2:0. Try 4:2:2 to assess colored text. The 30 FPS option sets an experimental target. Under Linux the tested panel completed about 24 transfers per second. Actual refresh rate remains unverified.
 
-**Stop output** releases the session. Use **Apply to LCD** to resume the regular renderer. With LCD output active, **Quit Studio** closes the editor. The background process keeps updating sensors and the display. Launch Studio again to reopen the editor. To exit completely, stop LCD output first, then quit Studio. Native mode does not enable autostart.
+The installed app includes a dedicated display service for the Trofeo Vision 9.16. Start it under **System → Native display control**. Exiting Studio keeps the LCD and sensor polling active. Reopen Studio and select **Stop display service** to release USB.
+
+Windows Setup registers **TrofeoStudioDisplay** as an on-demand Windows service running as LocalService. Linux creates **trofeo-display.service** on demand in the systemd user session. Check with `Get-Service TrofeoStudioDisplay` or `systemctl --user status trofeo-display.service`. The transient Linux unit disappears when stopped. The service does not start automatically after reboot. Portable copies continue using the background process.
+
+For custom editor layers stop the service and use **Apply to LCD**. Avoid starting the previous renderer through a separate autostart entry at the same time.
 
 ## Standalone USB test
 

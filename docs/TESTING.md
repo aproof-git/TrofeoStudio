@@ -97,3 +97,7 @@ Der Browserlauf verwendet eine isolierte Kopie des Testservers. Die Screenshots 
 CI prüft Installation, erneute Installation und Entfernung. Auf echter Hardware zusätzlich ein Profil speichern, nach dem Update erneut laden und auf das LCD anwenden.
 
 [Profile verwalten](PROFILES.md) · Ein Profil archivieren, neu starten und wiederherstellen. Bei einem Upgrade nur Atlas und persönliche Profile in der Liste erwarten. Unter Vorlagen sieben Classic-Optionen prüfen.
+
+## 1.8 · Public Beta 2
+
+Ein Update zunächst ablehnen und das alte Profil prüfen. Danach dem Update zustimmen und die Daten erneut vergleichen. Den bisherigen Renderer stoppen, den Displaydienst starten und Studio beenden. Nach einer Minute die Aktualisierung der Werte prüfen. Studio erneut öffnen, Dienst stoppen und das bisherige Profil anwenden.

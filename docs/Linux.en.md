@@ -110,3 +110,9 @@ An explicit `TROFEO_FPS_FILE` takes precedence. Otherwise the renderer checks `$
 ## Atlas
 
 [Atlas and upgrades](ATLAS.en.md) · Extract the entire `BG/Atlas` folder. Before upgrading, back up your complete data directory including media.
+
+## 1.8 · Display service
+
+The installed app includes a dedicated display service for the Trofeo Vision 9.16. Start it under **System → Native display control**. Exiting Studio keeps the LCD and sensor polling active. Reopen Studio and select **Stop display service** to release USB.
+
+Windows Setup registers **TrofeoStudioDisplay** as an on-demand Windows service running as LocalService. Linux creates **trofeo-display.service** on demand in the systemd user session. Check with `Get-Service TrofeoStudioDisplay` or `systemctl --user status trofeo-display.service`. The transient Linux unit disappears when stopped. The service does not start automatically after reboot. Portable copies continue using the background process.
