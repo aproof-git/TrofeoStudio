@@ -4,6 +4,8 @@
 
 ## 1.8.0-dev
 
+[Manage profiles](docs/PROFILES.en.md) · Search, rename and archive profiles. After backing up the library, Studio removes unchanged, inactive Classic defaults. Customized and active legacy profiles become personal profiles.
+
 [Install and update](docs/INSTALL.en.md) · Windows Setup and Linux installation with optional desktop shortcuts.
 
 ## Trofeo Studio 1.7.0 · Desktop Edition

@@ -192,6 +192,7 @@ const english = {
   "Speichern": "Save",
   "PROFILE": "PROFILES",
   "＋ Neu": "＋ New",
+  "Profile verwalten": "Manage profiles",
   "Profil duplizieren": "Duplicate profile",
   "Studio beenden": "Quit Studio",
   "Zurücksetzen": "Reset",
@@ -518,6 +519,9 @@ const germanHelp = {
   "fps_source": "auto = die Frames, die durch Windows-Ereignisse gezählt werden (wie PresentMon), sonst die Radeon-Treiberfigur; etw = nur die erste; Treiber = nur die Radeon-Treiber (exklusive Vollbildspiele). Wenn die Zahl falsch ist, führen Sie trofeo_lcd.exe --fps-diag als Administrator aus, während das Spiel vorne ist und senden Sie die Ausgabe"
 }
 const messages = {
+  "profile.protected": "Keep the active profile and at least one visible profile.",
+  "profile.name": "Enter a name of up to 120 bytes without control characters.",
+
   'Mehrere LCD-Prozesse dieser Installation aktiv. Bitte einzeln prüfen.':'Multiple LCD processes from this installation are running. Check each separately.',
   'In anderem Fenster geändert · neu laden':'Changed in another window · reload Studio',
   'Format ungültig':'Invalid format','Datei leer oder größer als 256 MiB':'File empty or larger than 256 MiB',

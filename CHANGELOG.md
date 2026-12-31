@@ -4,6 +4,8 @@
 
 ## 1.8.0-dev
 
+[Profile verwalten](docs/PROFILES.md) · Profile suchen, umbenennen und archivieren. Nach einer Sicherung entfernt Studio unveränderte, inaktive Classic-Standardprofile. Angepasste und aktive Altprofile bleiben als persönliche Profile erhalten.
+
 [Installation und Updates](docs/INSTALL.md) · Windows-Setup und Linux-Installation mit optionalem Desktop-Symbol.
 
 ## Trofeo Studio 1.7.0 · Desktop Edition

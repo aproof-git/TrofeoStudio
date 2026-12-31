@@ -2,6 +2,8 @@
 
 # Trofeo Studio 1.8.0-dev
 
+[Profile verwalten](docs/PROFILES.md) · Profile suchen, umbenennen und archivieren. Nach einer Sicherung entfernt Studio unveränderte, inaktive Classic-Standardprofile. Angepasste und aktive Altprofile bleiben als persönliche Profile erhalten.
+
 [Installation und Updates](docs/INSTALL.md) · Windows-Setup und Linux-Installation mit optionalem Desktop-Symbol. Die portablen Downloads unten beziehen sich auf 1.7.
 
 [Desktop-Modus](docs/DESKTOP.md) · Studio öffnet unter Windows und Linux ein eigenes Fenster. Beim Schließen läuft Studio weiter. Mit **Studio beenden** beendest du die Anwendung. Mit `--browser` verwendest du deinen Standardbrowser.
@@ -23,7 +25,7 @@ Bei eigenen Layouts mit Spektrum-Ebene findest du **Profil → Leistung & Audio 
 
 **Atlas · 13 Profile** – Mit dem vollständigen Grafikpaket lädt Studio die Profile und ihre animierten Hintergründe automatisch. Wähle links ein Profil und wechsle über der Vorschau die Ausrichtung. Das passende GIF wechselt mit. **Vorlagen** öffnet eine bearbeitbare Kopie. **Auf LCD anwenden** aktiviert sie.
 
-Entpacke das gesamte Paket. Jeder Ordner unter `BG/Atlas` enthält `portrait.gif` (462 × 1920) und `landscape.gif` (1920 × 462). Beim ersten Start mit diesem Paket sichert Studio eine vorhandene Bibliothek und stellt Atlas vor die bisherigen Profile. Bestehende Dateien und das aktive LCD-Profil bleiben erhalten. Ohne vollständiges Paket starten neue Bibliotheken mit den klassischen Vorlagen.
+Entpacke das gesamte Paket. Jeder Ordner unter `BG/Atlas` enthält `portrait.gif` (462 × 1920) und `landscape.gif` (1920 × 462). Nach einer Sicherung entfernt Studio unveränderte, inaktive Classic-Standardprofile. Angepasste und aktive Altprofile bleiben als persönliche Profile erhalten.
 
 <details>
 <summary><strong>Inhaltsverzeichnis</strong></summary>
@@ -184,7 +186,7 @@ Wetter und andere Onlinefunktionen des Treibers können auf externe Dienste zugr
 | **Sensoren & Maxima** | Aktuelle Werte und Maxima für CPU, GPU, Kühlung, RAM und Laufwerke |
 | **Temperatur & Takt** | Temperaturvergleich mit CPU- und GPU-Takt (GPU-Takt über die Sensorquelle) |
 
-Bestehende Bibliotheken und alle zehn bisherigen Layouts bleiben unterstützt.
+Nach einer Sicherung entfernt Studio unveränderte, inaktive Classic-Standardprofile. Angepasste und aktive Altprofile bleiben als persönliche Profile erhalten.
 
 **Profil duplizieren** übernimmt Layout und Sensorzuordnung in einen neuen Entwurf. Die Protokollierung bleibt dabei ausgeschaltet. **Zurücksetzen** stellt bei einem mitgelieferten Profil beide Ausrichtungen im Entwurf wieder her. Eigene Profile lassen sich löschen, sobald ein anderes Profil aktiv ist.
 
@@ -448,7 +450,7 @@ Das Schließen des Browsers lässt Studio weiterlaufen. Ein erneuter Start der E
 
 **Warum erscheinen Striche statt Messwerten?** Quelle und Aktivierung prüfen. Unter **Sensoren zuordnen** die lokalen Sensoren laden und den Gerätepfad kontrollieren. Weitere Hinweise zu [FPS, Drehzahl und Leistung](docs/SENSORS.md).
 
-![Profilprüfung mit Ergebnissen für die zehn Vorlagen und Optionen zum Autostart](docs/screenshots/checks.png)
+![Profilprüfung mit Ergebnissen für die Vorlagen und Optionen zum Autostart](docs/screenshots/checks.png)
 
 **Prüfung → Alle prüfen** kontrolliert beide Ausrichtungen der gespeicherten Profile. **Alle rendern** erzeugt für jede Variante ein PNG mit dem mitgelieferten Renderer und prüft beim 9.16 die Bildabmessungen. Beide Prüfungen sind ohne USB-Verbindung möglich.
 
@@ -515,7 +517,7 @@ bash linux/build.sh
 ./dist/TrofeoStudio/trofeo-studio
 ```
 
-Das Skript baut den Rust-Renderer und das Go-Programm und prüft alle zehn klassischen Profile in beiden Ausrichtungen ohne USB-Gerät.
+Das Skript baut den Rust-Renderer und das Go-Programm und prüft 13 Atlas-Profile und sieben Classic-Vorlagen in beiden Ausrichtungen ohne USB-Gerät.
 
 ### Windows-Build
 
@@ -549,7 +551,7 @@ Die Prüfsumme identifiziert den ausgewählten Build. Sie ersetzt keine Signatur
 
 ### Tests und Dokumentation
 
-Der [CI-Workflow](.github/workflows/ci.yml) testet Go auf Windows und Linux, prüft JavaScript, Rust und den Windows-Cross-Build und stellt beide Pakete als Artefakte bereit. Der Linux-Job baut den nativen Renderer und prüft die PNG-Ausgabe aller zehn klassischen Profile im Hoch- und Querformat. Windows-Prozessstart, UAC, Aufgabenplanung und USB-Ausgabe erfordern separate Tests auf dem Zielsystem. Der aktuelle Prüfumfang ist im [Prüfprotokoll](docs/TESTING.md) dokumentiert.
+Der [CI-Workflow](.github/workflows/ci.yml) testet Go auf Windows und Linux, prüft JavaScript, Rust und den Windows-Cross-Build und stellt beide Pakete als Artefakte bereit. Der Linux-Job baut den nativen Renderer und prüft die PNG-Ausgabe der 13 Atlas-Profile und sieben Classic-Vorlagen im Hoch- und Querformat. Windows-Prozessstart, UAC, Aufgabenplanung und USB-Ausgabe erfordern separate Tests auf dem Zielsystem. Der aktuelle Prüfumfang ist im [Prüfprotokoll](docs/TESTING.md) dokumentiert.
 
 <details>
 <summary>Lokale Tests und Screenshots unter Linux reproduzieren</summary>

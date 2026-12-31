@@ -28,10 +28,10 @@ func fixture(t *testing.T) {
 }
 func TestImported(t *testing.T) {
 	fixture(t)
-	if len(db.Profiles) != 10 || len(schema.Fields) != 389 || len(schema.Layouts) != 72 || len(builtins()) != 94 {
+	if len(db.Profiles) != 13 || len(classicTemplates()) != 7 || len(schema.Fields) != 389 || len(schema.Layouts) != 72 || len(builtins()) != 94 {
 		t.Fatal("count")
 	}
-	if db.Profiles[7].C["tiles_opacity"] != "40" || db.Profiles[7].C["background"] != "" || !strings.Contains(db.Profiles[8].Layout, "Sensoren @STATUS@") {
+	if factory()[7].C["tiles_opacity"] != "40" || factory()[7].C["background"] != "" || !strings.Contains(factory()[8].Layout, "Sensoren @STATUS@") {
 		t.Fatal("8/9")
 	}
 	before := contents("trofeo.conf")
@@ -54,7 +54,7 @@ func TestImported(t *testing.T) {
 		t.Log(p.Name, p.C["background"], "OK")
 	}
 	old, _ := filepath.Glob(data + "Backup/*.conf")
-	if len(old) != 10 || contents(old[0]) != before {
+	if len(old) != 13 || contents(old[0]) != before {
 		t.Fatal("backup")
 	}
 	p := db.Profiles[0]

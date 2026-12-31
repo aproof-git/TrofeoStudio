@@ -101,8 +101,14 @@ def finish(platform, go_license):
                 target = OUT / "BG" / "Atlas" / design
                 target.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(asset, target / asset.name)
-            elif os.environ.get("GITHUB_REF_TYPE") == "tag":
-                raise ValueError(f"Missing release artwork: {asset}")
+                expected = (462, 1920) if orientation == "portrait" else (1920, 462)
+                with (target / asset.name).open("rb") as stream:
+                    header = stream.read(10)
+                if (header[:6] not in (b"GIF87a", b"GIF89a") or
+                        (int.from_bytes(header[6:8], "little"), int.from_bytes(header[8:10], "little")) != expected):
+                    raise ValueError(f"Invalid Atlas GIF or dimensions: {asset}")
+            else:
+                raise ValueError(f"Missing Atlas artwork: {asset}")
         asset = Path("artwork", "Atlas", stem + ".gif")
         if asset.is_file() and subprocess.run(["git","ls-files","--error-unmatch","--",asset.as_posix()],
                 capture_output=True).returncode == 0:

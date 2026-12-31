@@ -10,7 +10,7 @@ Für 1.7 erzeugt der Windows-Job das Anwendungssymbol vor dem Go-Build mit `go r
 
 Pull Requests, Pushes nach main und develop sowie manuelle Starts lösen die Tests aus. Neue Commits ersetzen laufende Prüfungen desselben Pull Requests. Der Windows-Job baut Studio auf Windows x64. Er übernimmt den Renderer 3.20.0 und seine Quellen aus `TrofeoStudio-1.2.0-Windows-x64.zip` des GitHub-Releases v1.2.0. Das Archiv und die EXE müssen die in `tools/ci_package.py` hinterlegten SHA-256-Werte haben. Bei Abweichungen die Herkunft prüfen. Die ursprüngliche Release-Datei muss verfügbar bleiben.
 
-Linux verwendet Ubuntu 24.04, Rust 1.91.1, Cargo.lock und die Go-Version aus go.mod. Clippy, Rust-Tests, Go-Race-Tests und 20 PNG-Vorschauen ergänzen die Builds. Vor dem Taggen die [Hardwareprüfung](TESTING.md) durchführen.
+Linux verwendet Ubuntu 24.04, Rust 1.91.1, Cargo.lock und die Go-Version aus go.mod. Clippy, Rust-Tests, Go-Race-Tests und 40 PNG-Vorschauen ergänzen die Builds. Vor dem Taggen die [Hardwareprüfung](TESTING.md) durchführen.
 
 ## Veröffentlichung
 
@@ -56,8 +56,10 @@ Die Werte müssen mit den Einträgen für die jeweiligen Dateinamen übereinstim
 
 ## Atlas · 1.7.0
 
-Die 20 PNG-Prüfungen betreffen klassische Vorlagen. Für Atlas müssen im Git-Stand unter `artwork/Atlas/<Name>/` jeweils `portrait.gif` und `landscape.gif` liegen. Der Paketbau kopiert die 26 Dateien nach `BG/Atlas`. Prüfe beide Archive mit den veröffentlichten SHA-256-Werten.
+Die 40 PNG-Prüfungen betreffen 13 Atlas-Profile und sieben Classic-Vorlagen in beiden Ausrichtungen. Für Atlas müssen im Git-Stand unter `artwork/Atlas/<Name>/` jeweils `portrait.gif` und `landscape.gif` liegen. Der Paketbau kopiert die 26 Dateien nach `BG/Atlas`. Prüfe beide Archive mit den veröffentlichten SHA-256-Werten.
 
 ## 1.8 · [Installation](INSTALL.md)
 
 Das CI-Artefakt `studio-setup` enthält das Windows-Setup (Inno Setup 6). Bei Releases zusätzlich zum ZIP und TAR.GZ die Setup-EXE in SHA256SUMS.txt prüfen. Das Linux-Archiv enthält `install.py`.
+
+Windows- und Linux-Pakete prüfen auch bei Pull Requests beide GIF-Dateien pro Atlas-Motiv auf Vorhandensein, GIF-Kennung und Maße.

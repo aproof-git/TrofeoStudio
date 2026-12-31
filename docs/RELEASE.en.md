@@ -8,7 +8,7 @@ For 1.7 the Windows job generates the icon before building Go with `go run githu
 
 Download studio-windows and studio-linux from Studio checks within 14 days. Extract the GitHub artifact, then the ZIP or TAR.GZ inside. The interface displays `dev-<commit>`. Pull requests, pushes to main and develop, and manual runs trigger checks. A newer commit can supersede an earlier PR run.
 
-Windows x64 builds use the renderer and sources from TrofeoStudio-1.2.0-Windows-x64.zip in release v1.2.0. Keep this archive available. Investigate any mismatch with the pinned SHA-256 values in tools/ci_package.py. Linux uses Ubuntu 24.04, Rust 1.91.1, Cargo.lock and the Go version in go.mod. Checks include Clippy, Rust tests, Go race tests and 20 PNG previews. Complete [hardware testing](TESTING.en.md) before tagging.
+Windows x64 builds use the renderer and sources from TrofeoStudio-1.2.0-Windows-x64.zip in release v1.2.0. Keep this archive available. Investigate any mismatch with the pinned SHA-256 values in tools/ci_package.py. Linux uses Ubuntu 24.04, Rust 1.91.1, Cargo.lock and the Go version in go.mod. Checks include Clippy, Rust tests, Go race tests and 40 PNG previews. Complete [hardware testing](TESTING.en.md) before tagging.
 
 ## Publishing
 
@@ -33,8 +33,10 @@ Compare hashes against the matching entries. Studio is unsigned. Checksums insid
 
 ## Atlas · 1.7.0
 
-The 20 PNG checks cover classic templates. Each tracked `artwork/Atlas/<Name>/` directory must contain `portrait.gif` and `landscape.gif`. Packaging copies the 26 files to `BG/Atlas`. Verify both archives against the published SHA-256 checksums.
+The 40 PNG checks cover 13 Atlas profiles and seven Classic templates in both orientations. Each tracked `artwork/Atlas/<Name>/` directory must contain `portrait.gif` and `landscape.gif`. Packaging copies the 26 files to `BG/Atlas`. Verify both archives against the published SHA-256 checksums.
 
 ## 1.8 · [Installation](INSTALL.en.md)
 
 The `studio-setup` CI artifact contains Windows Setup (Inno Setup 6). For releases, verify the Setup EXE alongside the ZIP and TAR.GZ in SHA256SUMS.txt. The Linux archive includes `install.py`.
+
+Windows and Linux packaging checks both GIFs per Atlas design for presence, GIF signature and dimensions, including on pull requests.

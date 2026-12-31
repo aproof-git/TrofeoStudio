@@ -95,9 +95,9 @@ async function init(id, t = 0) {
   D = await api('state')
   setLanguage(D.UILanguage)
   choose(
-    D.DB.Profiles.find(
+    visibleProfiles().find(
       (x) => x.ID === (id || D.DB.Active?.ID || D.DB.Profiles[0].ID),
-    ) || D.DB.Profiles[0],
+    ) || visibleProfiles()[0],
     t,
   )
   if (D.Issue) msg(localMessage(D.Issue), true)
@@ -151,7 +151,8 @@ function render() {
   $('#del').hidden = D.Factory.some((x) => x.ID === p.ID) || p.ID === act?.ID
   $('#restore').hidden = !D.Factory.some((x) => x.ID === p.ID)
   $('#list').replaceChildren()
-  D.DB.Profiles.forEach((v, i) => {
+  $('#manage-profiles').disabled = false
+  visibleProfiles().forEach((v, i) => {
     let b = btn(
       $('#list'),
       '',
@@ -162,8 +163,7 @@ function render() {
     )
     if (v.ID === p.ID) b.setAttribute('aria-current','true')
     el('span', b, (i + 1 + '').padStart(2, '0'))
-    const classic = D.DB.Profiles[0].ID.startsWith('atlas-') && D.Legacy.some(item => item.ID === v.ID)
-    b.append(v.Name + (classic ? ' · Classic' : ''))
+    b.append(v.Name)
     if (v.ID === act?.ID) el('i', b, '●')
   })
   view()
@@ -228,7 +228,7 @@ function make(copy) {
   if (!discard()) return
   let name = prompt(tr('Profilname'), copy ? p.Name + tr(' Kopie') : tr('Mein Dashboard'))
   if (!name?.trim()) return
-  let x = structuredClone(copy ? p : D.Legacy[0])
+  let x = structuredClone(copy ? p : D.Classic[0])
   x.Name = name
   x.ID = 'user-' + crypto.randomUUID().slice(0, 12)
   x.Log = false
@@ -962,7 +962,7 @@ $('#atlas-open').onclick = () => {
     ['neon', 'Temperatur & Takt', 'Temperature & clocks'],
   ]
   for (const [id, de, en] of classics) {
-    const original = D.Legacy.find(x => x.ID === id)
+    const original = D.Classic.find(x => x.ID === id)
     const name = document.documentElement.lang === 'en' ? en : de
     btn(buttons, name, () => {
       if (!discard()) return

@@ -98,9 +98,6 @@ func atlas() []atlasEntry {
 func atlasDefaults() []Profile {
 	var defaults []Profile
 	for _, a := range atlas() {
-		if a.Profile.Other.C["background"] == "" {
-			return nil
-		}
 		defaults = append(defaults, a.Profile)
 	}
 	return defaults

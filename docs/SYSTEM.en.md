@@ -53,3 +53,5 @@ Removal affects future logins. Use **Stop trofeo_lcd.exe** or **Stop LCD service
 ## Atlas
 
 [Atlas and upgrades](ATLAS.en.md) · Extract the entire `BG/Atlas` folder. Before upgrading, back up your complete data directory including media.
+
+[Manage profiles](PROFILES.en.md) · Profile management also uses System backups and retention settings.
