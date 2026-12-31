@@ -97,7 +97,7 @@ def finish(platform, go_license):
                 target = OUT / "BG" / "Atlas" / design
                 target.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(asset, target / asset.name)
-            elif version() == "1.6.0":
+            elif os.environ.get("GITHUB_REF_TYPE") == "tag":
                 raise ValueError(f"Missing release artwork: {asset}")
         asset = Path("artwork", "Atlas", stem + ".gif")
         if asset.is_file() and subprocess.run(["git","ls-files","--error-unmatch","--",asset.as_posix()],

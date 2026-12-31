@@ -6,8 +6,8 @@
 
 | Version | Schwerpunkt |
 |---|---|
-| 1.7 · Desktop | Eigenes Fenster mit System-WebView und optionalem Browserstart. Beide nutzen dieselben Profile und Sicherungen. |
-| 1.8 · Display | Direkte USB-Kommunikation mit dem Trofeo Vision 9.16 auf beiden Plattformen. |
+| 1.7 · [Desktop-Modus](DESKTOP.md) | Eigenes Fenster mit System-WebView und optionalem Browserstart. Beide nutzen dieselben Profile und Sicherungen. |
+| 1.8 · USB | Eigene USB-Ansteuerung des Trofeo Vision 9.16 für Windows und Linux erproben. Der bisherige Renderer bleibt als Rückfalloption verfügbar. |
 | 1.9 · Darstellung | Die neue Displayanbindung mit Bildaufbau und Sensoraktualisierung verbinden. |
 | 2.0 · Eigenständiger Betrieb | Nach Tests an echten Displays entfällt der separate Renderer. |
 

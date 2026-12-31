@@ -2,6 +2,10 @@
 
 # Component origins
 
+## Desktop components
+
+Version 1.7 uses go-webview2, go-winloader and x/sys on Windows, purego and D-Bus on Linux, and systray. License texts are in `docs/licenses/`. The system supplies WebView2 and WebKitGTK.
+
 Trofeo Studio is available under GPL-3.0-or-later. See [LICENSE](LICENSE).
 
 ## Trofeo LCD 3.20.0
