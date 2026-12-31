@@ -41,7 +41,7 @@ fn collect(n: &Value, t: &mut Temps) {
     }
 }
 
-fn sample() -> Result<Temps> {
+pub fn tree() -> Result<Value> {
     let agent = ureq::AgentBuilder::new()
         .try_proxy_from_env(false)
         .redirects(0)
@@ -59,8 +59,11 @@ fn sample() -> Result<Temps> {
     if body.len() > 2_097_152 {
         return Err("LHM limit".into());
     }
+    Ok(serde_json::from_slice(&body)?)
+}
+fn sample() -> Result<Temps> {
     let mut t = [None; 2];
-    collect(&serde_json::from_slice(&body)?, &mut t);
+    collect(&tree()?, &mut t);
     Ok(t)
 }
 

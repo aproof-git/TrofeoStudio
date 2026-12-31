@@ -1,4 +1,6 @@
+mod atlas;
 mod live;
+mod metrics;
 use rusb::{Context, DeviceHandle, Direction, TransferType, UsbContext};
 use std::{io::Write, time::Duration};
 use trofeo_display::{chart, supported, transfer, Bulk, Result};
@@ -52,15 +54,18 @@ fn busy() -> Result<bool> {
 fn run() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let args: Vec<_> = args.iter().map(String::as_str).collect();
+    let mut scene = None;
     let mode=match args.as_slice(){
         ["probe"]=>None,
+ ["atlas","trofeo-9.16",o @ ("portrait"|"landscape"),name,root]=>{scene=Some(atlas::Atlas::open(root,name,*o=="portrait")?);Some(*o=="portrait")},
+ ["atlas-preview",o @ ("portrait"|"landscape"),name,root,file]=>return atlas::Atlas::open(root,name,*o=="portrait")?.preview(file),
         ["test"|"live","trofeo-9.16",o @ ("portrait"|"landscape")]=>Some(*o=="portrait"),
         ["preview",o @ ("portrait"|"landscape"),path]=>{
             let bytes=chart(*o=="portrait")?;
             std::fs::OpenOptions::new().write(true).create_new(true).open(path)?.write_all(&bytes)?;
             return Ok(())
         }
-        _=>return Err("trofeo-display probe | preview portrait|landscape FILE.jpg | test|live trofeo-9.16 portrait|landscape".into())
+        _=>return Err("trofeo-display probe | preview portrait|landscape FILE.jpg | test|live trofeo-9.16 portrait|landscape | atlas trofeo-9.16 portrait|landscape NAME ROOT | atlas-preview portrait|landscape NAME ROOT FILE.jpg".into())
     };
     let mut devices = vec![];
     let context = Context::new()
@@ -123,7 +128,9 @@ fn run() -> Result<()> {
     link.handle.claim_interface(iface)?;
     println!("interface={iface} IN={input:#04x} OUT={output:#04x}");
     let live = args[0] == "live";
-    let result = if live {
+    let result = if let Some(ref mut a) = scene {
+        a.run(&link, pid)
+    } else if live {
         live::run(&link, pid, portrait)
     } else {
         transfer(&link, pid, portrait)
@@ -131,7 +138,7 @@ fn run() -> Result<()> {
     let released = link.handle.release_interface(iface);
     let n = result?;
     released?;
-    if !live {
+    if !live && scene.is_none() {
         println!("Response / Antwort: {n} bytes. Check white arrow / Weißen Pfeil prüfen.");
     }
     Ok(())

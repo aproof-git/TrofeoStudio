@@ -22,3 +22,19 @@ Protokollreferenz ist [trofeo-lcd-rs von haven80](../linux/renderer/src/lib.rs) 
 Nach erfolgreichem Einzelbild bei weiterhin gestopptem Renderer `./trofeo-display.exe live trofeo-9.16 portrait` starten. Für Querformat `landscape` wählen. Das Programm startet maximal 300 Bilder in 30 Sekunden mit bis zu 10 Bildern pro Sekunde. Eine laufende Übertragung kann länger dauern. Bei USB-Fehlern endet der Test. Danach das Profil erneut auf das LCD anwenden.
 
 Das Testprogramm fragt alle zwei Sekunden lokal `http://127.0.0.1:8085/data.json` ab. Pro Kategorie zählt der höchste erkannte Celsiuswert aus CPU Package bzw. Core (Tctl/Tdie) und GPU Core. Striche bedeuten fehlende oder veraltete Daten. Ohne LibreHardwareMonitor, etwa unter Linux, laufen Zähler und Fortschrittsbalken weiter. Studio-Zuordnungen und Linux-hwmon sind hier noch nicht eingebunden.
+
+## Atlas auf dem LCD testen
+
+Der separate Test liest die 13 mitgelieferten Atlas-Layouts in beiden Ausrichtungen aus dem Build. Der letzte Pfad verweist auf den Ordner mit den Original-GIFs. Öffne das Terminal im Repository und ersetze den Programmpfad bei Bedarf. Unter Linux entfällt die Endung `.exe`.
+
+```sh
+./trofeo-display.exe atlas-preview portrait Duel artwork/Atlas duel.jpg
+./trofeo-display.exe atlas trofeo-9.16 portrait Duel artwork/Atlas
+```
+
+Der erste Aufruf erzeugt ein Standbild ohne USB-Zugriff. Vor dem zweiten Aufruf TRCC schließen und den bisherigen LCD-Treiber stoppen. Der Test läuft bis zu 30 Sekunden mit maximal 300 Bildern. Danach das Studio-Profil wieder anwenden. Für Querformat `landscape` wählen. Statt `Duel` ist jeder Ordnername aus [Atlas](../artwork/Atlas) möglich.
+
+- Das FPS-Feld zeigt die Ausgaberate des Tests. Das Audiospektrum bleibt aus.
+- Windows liest LibreHardwareMonitor auf 127.0.0.1:8085. Linux liest CPU, RAM und verfügbare Sensoren aus procfs und hwmon. GPU-Werte hängen vom Treiber ab. Fehlende Werte erscheinen als Striche und als leere Balken.
+- Das Programm verwendet die Standardlayouts, Poppins Medium und die GIF-Dateien aus dem Repository. Persönliche Studio-Zuordnungen, Medien und Editoränderungen werden nicht geladen. Lüfteranschlüsse werden nicht geraten.
+- Offline prüfen im Ordner `display` mit `cargo test --release --locked`. Für den zusätzlichen 30-Sekunden-Test mit simuliertem USB `cargo test --release --locked endurance -- --ignored --nocapture` ausführen.

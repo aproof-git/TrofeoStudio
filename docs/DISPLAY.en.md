@@ -22,3 +22,19 @@ Protocol reference [haven80’s trofeo-lcd-rs](../linux/renderer/src/lib.rs) cre
 After the single frame succeeds, keep the renderer stopped and run `./trofeo-display.exe live trofeo-9.16 portrait`. Use `landscape` for horizontal mounting. The tool starts up to 300 frames in 30 seconds at up to 10 fps. A pending transfer may take longer. USB errors stop the test. Apply your profile again afterwards.
 
 The tool polls `http://127.0.0.1:8085/data.json` locally every two seconds. It uses the highest recognized Celsius reading in each category, CPU Package or Core (Tctl/Tdie) for CPU and GPU Core for GPU. Dashes indicate missing or stale data. Without LibreHardwareMonitor, for example on Linux, the counter and progress bar still run. This test does not use Studio mappings or Linux hwmon.
+
+## Test Atlas on the LCD
+
+The standalone test embeds all 13 stock Atlas layouts in both orientations. The asset directory contains the original GIFs. Run from the repository root and adjust the executable path as needed. Omit the .exe extension on Linux.
+
+```sh
+./trofeo-display.exe atlas-preview portrait Duel artwork/Atlas duel.jpg
+./trofeo-display.exe atlas trofeo-9.16 portrait Duel artwork/Atlas
+```
+
+The first command creates a still image without USB access. Before the second, close TRCC and stop the regular LCD renderer. The test runs for up to 30 seconds with at most 300 frames. Reapply your Studio profile afterwards. Use `landscape` for a horizontal panel. Replace `Duel` with any folder name from [Atlas](../artwork/Atlas).
+
+- The FPS field shows test output throughput. The audio spectrum stays off.
+- Windows reads LibreHardwareMonitor at 127.0.0.1:8085. Linux reads CPU, memory and available sensors via procfs and hwmon. GPU data depends on the driver. Unavailable readings use dashes and empty bars.
+- This tool uses stock layouts, Poppins Medium and the repository GIFs. It does not import personal sensor mappings, media or editor changes and does not guess fan assignments.
+- From `display`, run `cargo test --release --locked` offline. For an additional 30-second simulated USB test run `cargo test --release --locked endurance -- --ignored --nocapture`.
