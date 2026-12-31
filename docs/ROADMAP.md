@@ -8,7 +8,7 @@ Mit der Desktop Edition 1.7 läuft Studio in einem eigenen Fenster. Der separate
 
 ## Entwicklung
 
-### 1.8 · Installation und Bedienung
+### 1.8 Public Beta 1 · Installation und Bedienung
 
 | Stand | Was sich für dich ändert |
 |---|---|
@@ -17,7 +17,7 @@ Mit der Desktop Edition 1.7 läuft Studio in einem eigenen Fenster. Der separate
 | **In Entwicklung** | Im Standardeditor wählst du Elemente visuell aus und bearbeitest sie in der Vorschau. Der Expertenmodus behält die genauen Layout-Einstellungen. |
 | **Geplant** | Windows-Anwendung und Installer signieren. Die direkte USB-Ausgabe unter Windows und Linux erproben, während der bisherige Renderer verfügbar bleibt. |
 
-Die Angaben beziehen sich auf Entwicklungsstände von 1.8. Für die stabile 1.7 gilt die [Desktop-Anleitung](DESKTOP.md).
+Die öffentliche Beta enthält Windows-Setup, Linux-Benutzerinstallation, Profilverwaltung, sieben Classic-Vorlagen und den visuellen Editor. Die direkte USB-Ausgabe für das Trofeo Vision 9.16 ist optional. Der bisherige Renderer bleibt Standard. [Native Displaysteuerung](DISPLAY.md)
 
 ### 1.9 bis 2.0 · Direkte Displayausgabe
 

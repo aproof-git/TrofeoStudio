@@ -8,7 +8,7 @@
 
 1. Open Horizon Pro · Classic and choose **Sensors**. On Windows run LibreHardwareMonitor as administrator and enable its local Remote Web Server. Enter `http://127.0.0.1:8085`. On Linux select **Use Linux sensors**.
 2. Open **Map sensors · per profile → Load local sensors**. Compare the device, unit and live reading at idle and under load.
-3. Fill any gaps. For Thermal tiles enter exact fan names above the mappings. Duplicate warnings indicate roles sharing a reading.
+3. Under **Sensors → Map sensors**, select the RPM reading for the radiator, case, pump and top fan. Set the labels shown on the LCD in the editor.
 4. Choose **Save as global defaults**. This saves the draft too. Profiles with the same source inherit activation, mappings and fan names. Existing overrides take precedence.
 5. Check **Global · On** in another profile. To opt out, choose **Off · this profile only** and disable sensor CSV. **Save** updates the draft. **Apply to LCD** updates the display.
 

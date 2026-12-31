@@ -1,6 +1,7 @@
 mod atlas;
 mod live;
 mod metrics;
+mod studio;
 use rusb::{Context, DeviceHandle, Direction, TransferType, UsbContext};
 use std::{io::Write, time::Duration};
 use trofeo_display::{chart, supported, transfer, Bulk, Result};
@@ -57,6 +58,10 @@ fn run() -> Result<()> {
     let mut scene = None;
     let mode=match args.as_slice(){
         ["probe"]=>None,
+ ["studio","trofeo-9.16",o @ ("portrait"|"landscape"),name,root,"24"|"30","420"|"422"]=>{
+ let mut a=atlas::Atlas::open(root,name,*o=="portrait")?;
+ a.full_chroma_y=args[6]=="422";
+ scene=Some(a);Some(*o=="portrait")},
  ["atlas","trofeo-9.16",o @ ("portrait"|"landscape"),name,root]=>{scene=Some(atlas::Atlas::open(root,name,*o=="portrait")?);Some(*o=="portrait")},
  ["atlas-preview",o @ ("portrait"|"landscape"),name,root,file]=>return atlas::Atlas::open(root,name,*o=="portrait")?.preview(file),
         ["test"|"live","trofeo-9.16",o @ ("portrait"|"landscape")]=>Some(*o=="portrait"),
@@ -128,7 +133,9 @@ fn run() -> Result<()> {
     link.handle.claim_interface(iface)?;
     println!("interface={iface} IN={input:#04x} OUT={output:#04x}");
     let live = args[0] == "live";
-    let result = if let Some(ref mut a) = scene {
+    let result = if args[0] == "studio" {
+        studio::run(&link, pid, scene.as_mut().unwrap(), args[5].parse()?)
+    } else if let Some(ref mut a) = scene {
         a.run(&link, pid)
     } else if live {
         live::run(&link, pid, portrait)

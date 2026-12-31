@@ -1,8 +1,16 @@
 [Deutsch](DISPLAY.md) · **English**
 
-# USB test pattern for the Trofeo Vision 9.16
+# Native display control · Trofeo Vision 9.16
 
-This standalone tool sends one image directly via USB. It is separate from the installer and autostart. It leaves profiles, driver bindings and services unchanged. Regular operation still uses `trofeo_lcd`.
+In 1.8 test builds with a bundled display module, open **System → Native display control**. Close TRCC and stop the regular LCD driver first. Choose one of the 13 Atlas templates, orientation, frame rate and JPEG sampling. Start output only with one Trofeo Vision 9.16 connected. The standard renderer remains available.
+
+The session uses the selected profile’s sensor mappings at startup. Restart output to pick up changes. The template uses its bundled GIF and layout. Custom editor layers, audio and game FPS are not included. Missing readings appear as dashes. The USB rate in the header measures completed transfers. The game FPS field remains separate.
+
+Start with 24 FPS and JPEG Q75 at 4:2:0. Try 4:2:2 to assess colored text. The 30 FPS option sets an experimental target. Under Linux the tested panel completed about 24 transfers per second. Actual refresh rate remains unverified.
+
+**Stop output** releases the session. Use **Apply to LCD** to resume the regular renderer. With LCD output active, **Quit Studio** closes the editor. The background process keeps updating sensors and the display. Launch Studio again to reopen the editor. To exit completely, stop LCD output first, then quit Studio. Native mode does not enable autostart.
+
+## Standalone USB test
 
 Use the matching PR artifact `display-lab-windows` or `display-lab-linux`. Alternatively, run `cargo build --release --locked` in `display` with Rust 1.91.1 and a C compiler. Look in `target/release`. On Linux, run `chmod +x ./trofeo-display` after extraction and use `./trofeo-display` below.
 

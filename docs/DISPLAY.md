@@ -1,8 +1,16 @@
 **Deutsch** · [English](DISPLAY.en.md)
 
-# USB-Testbild für das Trofeo Vision 9.16
+# Native Displaysteuerung · Trofeo Vision 9.16
 
-Das separate Testprogramm sendet ein einzelnes Bild direkt über USB. Es gehört weder zum Installer noch zum Autostart. Es ändert keine Profile, Treiberbindungen oder Dienste. Der normale Bildbetrieb bleibt bei `trofeo_lcd`.
+In Testversionen von 1.8 mit Displaymodul findest du unter **System → Native Displaysteuerung** die direkte USB-Ausgabe. Schließe TRCC und stoppe zuerst den bisherigen LCD-Treiber. Wähle eine der 13 Atlas-Vorlagen, Ausrichtung, Bildrate und JPEG-Farbabtastung. Starte die Ausgabe nur mit einem einzelnen angeschlossenen Trofeo Vision 9.16.
+
+Die Ausgabe übernimmt beim Start die Sensorzuordnungen des ausgewählten Profils. Starte sie nach Änderungen erneut. Die Vorlage verwendet das mitgelieferte GIF und Layout. Eigene Editorebenen, Audio und Spiel-FPS sind in diesem Modus noch nicht enthalten. Fehlende Messwerte erscheinen als Striche. Die USB-Rate in der Kopfzeile zählt abgeschlossene Übertragungen. Das Feld für Spiel-FPS bleibt getrennt.
+
+Beginne mit 24 FPS und JPEG Q75 bei 4:2:0. Zum Vergleich farbiger Schrift kannst du 4:2:2 wählen. 30 FPS ist ein experimenteller Zielwert. Unter Linux schaffte das getestete Gerät rund 24 Übertragungen pro Sekunde. Die physische Bildwiederholrate ist offen.
+
+**Ausgabe stoppen** gibt die Sitzung frei. Mit **Auf LCD anwenden** startest du den bisherigen Renderer wieder. Bei aktiver LCD-Ausgabe schließt **Studio beenden** den Editor. Der Hintergrundprozess aktualisiert Sensoren und Display weiter. Ein erneuter Start öffnet den Editor. Zum vollständigen Beenden zuerst die LCD-Ausgabe stoppen, dann Studio beenden. Der native Modus richtet keinen Autostart ein.
+
+## Separater USB-Test
 
 Verwende das zum Betriebssystem passende PR-Artefakt `display-lab-windows` oder `display-lab-linux`. Alternativ im Ordner `display` mit Rust 1.91.1 und C-Compiler über `cargo build --release --locked` bauen. Das Programm liegt in `target/release`. Unter Linux nach dem Entpacken `chmod +x ./trofeo-display` ausführen und unten `./trofeo-display` verwenden.
 

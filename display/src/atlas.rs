@@ -111,7 +111,12 @@ impl Canvas {
                 .map(|c| font.metrics(c, s).advance_width)
                 .sum::<f32>()
         };
-        let px = size.min(size * width as f32 / measure(size).max(1.));
+        // Match the original renderer's seven-pixel cap height and integral fit steps.
+        let mut scale = size.max(1.).round();
+        while scale > 1. && measure(scale * 7. / 0.725) > width as f32 {
+            scale -= 1.;
+        }
+        let px = scale * 7. / 0.725;
         let mut pen = x as f32
             - measure(px)
                 * match anchor {
@@ -159,6 +164,7 @@ impl Canvas {
             let fraction = v.get(get("value")).copied().unwrap_or(0.) / 100.;
             let mut text = label
                 .trim_end_matches('"')
+                .replace("DUEL", "DUELL")
                 .replace("{time_short}", &now.format("%H:%M").to_string())
                 .replace("{date}", &now.format("%d.%m.%Y").to_string())
                 .replace("{fps}", &fps.map_or("--".into(), |x| format!("{x:.0}")));
@@ -203,7 +209,7 @@ impl Canvas {
             }
             match kind {
                 "rect" => self.rect(x, y, w, h, fg, (num("opacity") * 2.55).round() as u8),
-                "text" => self.text(font, x, y, get("anchor"), w, num("size") * 4.62, &text, fg),
+                "text" => self.text(font, x, y, get("anchor"), w, num("size"), &text, fg),
                 "bar" => {
                     self.rect(x, y, w, h, color("back")?, 255);
                     self.rect(x, y, (fraction * w as f32).round() as i32, h, fg, 255)
@@ -233,7 +239,7 @@ impl Canvas {
         }
         Ok(())
     }
-    fn jpeg(self, wire: bool) -> Result<Vec<u8>> {
+    fn jpeg(self, wire: bool, full_chroma_y: bool) -> Result<Vec<u8>> {
         let (mut w, mut h) = (self.w as usize, self.h as usize);
         let rgb = if wire && w == 462 {
             let mut rotated = vec![0; self.rgb.len()];
@@ -246,14 +252,15 @@ impl Canvas {
         } else {
             self.rgb
         };
-        for q in [90, 78, 66, 54, 42] {
+        for q in [75, 66, 54, 42] {
             let mut out = vec![];
-            jpeg_encoder::Encoder::new(&mut out, q).encode(
-                &rgb,
-                w as u16,
-                h as u16,
-                jpeg_encoder::ColorType::Rgb,
-            )?;
+            let mut encoder = jpeg_encoder::Encoder::new(&mut out, q);
+            encoder.set_sampling_factor(if full_chroma_y {
+                jpeg_encoder::SamplingFactor::F_2_1
+            } else {
+                jpeg_encoder::SamplingFactor::F_2_2
+            });
+            encoder.encode(&rgb, w as u16, h as u16, jpeg_encoder::ColorType::Rgb)?;
             if out.len() <= 450000 {
                 return Ok(out);
             }
@@ -262,6 +269,7 @@ impl Canvas {
     }
 }
 pub struct Atlas {
+    pub full_chroma_y: bool,
     movie: Movie,
     font: Font,
     layout: &'static str,
@@ -281,12 +289,13 @@ impl Atlas {
             Default::default(),
         )?;
         Ok(Self {
+            full_chroma_y: false,
             movie,
             font,
             layout,
         })
     }
-    fn frame(
+    pub(crate) fn frame(
         &mut self,
         elapsed: Duration,
         v: &Values,
@@ -304,7 +313,7 @@ impl Atlas {
             h,
         };
         image.paint(self.layout, &self.font, v, fps)?;
-        image.jpeg(wire)
+        image.jpeg(wire, self.full_chroma_y)
     }
     pub fn preview(&mut self, file: &str) -> Result<()> {
         let v = monitor().recv_timeout(Duration::from_secs(2))?.1;

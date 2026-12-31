@@ -159,7 +159,7 @@ pub fn monitor() -> mpsc::Receiver<(Instant, Values)> {
             if tx.send((Instant::now(), v)).is_err() {
                 break;
             }
-            thread::sleep(Duration::from_secs(2))
+            thread::sleep(Duration::from_secs(1))
         }
     });
     rx

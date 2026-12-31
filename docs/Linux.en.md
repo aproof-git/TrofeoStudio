@@ -47,7 +47,7 @@ Studio stores `BG`, `layouts`, `StudioData` and `trofeo.conf` under `${XDG_DATA_
 cat "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/trofeo-studio.desktop"
 ```
 
-Check the `Exec=` line for `--silent` and `--data-dir`. Repeat setup if either path changes. A test installation can replace the same per-user entry. **Remove Studio autostart** affects future logins. **Quit Studio** ends the current session. The power service runs independently.
+Check the `Exec=` line for `--silent` and `--data-dir`. Repeat setup if either path changes. A test installation can replace the same per-user entry. **Remove Studio autostart** affects future logins. With LCD output active, **Quit Studio** closes the editor. The background process keeps updating sensors and the display. Launch Studio again to reopen the editor. To exit completely, stop LCD output first, then quit Studio.
 
 ## Sensors
 

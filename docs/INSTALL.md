@@ -1,6 +1,8 @@
 **Deutsch** · [English](INSTALL.en.md)
 
-# Installation ab 1.8.0-dev
+# Installation ab 1.8.0-beta.1
+
+Bei aktiver LCD-Ausgabe schließt **Studio beenden** den Editor. Der Hintergrundprozess aktualisiert Sensoren und Display weiter. Ein erneuter Start öffnet den Editor. Zum vollständigen Beenden zuerst die LCD-Ausgabe stoppen, dann Studio beenden.
 
 Die Pakete aus dem Entwicklungszweig sind Testversionen. Die Downloads für 1.7 bleiben portabel. Vor einem Update den LCD-Treiber im Studio stoppen und **Studio beenden** wählen. Das Schließen des Fensters allein reicht nicht aus. Sichere deine Daten vor dem Wechsel.
 

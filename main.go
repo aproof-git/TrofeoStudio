@@ -50,6 +50,7 @@ var mu sync.Mutex
 var live, high = values{}, values{}
 var status, issue, logfile = "START", "", ""
 var next time.Time
+var closeEditor = make(chan struct{}, 1)
 var stop = make(chan bool, 1)
 
 func init() {
@@ -501,6 +502,9 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 	mu.Lock()
 	defer mu.Unlock()
 	p := q.P
+	if (op == "apply" || op == "restore") && displayActive() {
+		return nil, fmt.Errorf("Native Ausgabe zuerst stoppen / Stop native output first")
+	}
 	switch op {
 	case "validate", "preview", "inspect", "scan", "live":
 		p = db.resolveSensors(p)
@@ -535,7 +539,22 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		}
 		return backupList()
 
+	case "displayStatus":
+		return displayStatus(), nil
+	case "displayStart":
+		if q.Version != db.Version {
+			return nil, fmt.Errorf("Neu laden / Reload")
+		}
+		err := displayStart(p, q.Mode)
+		return displayStatus(), err
+	case "displayStop":
+		err := displayStop()
+		return displayStatus(), err
 	case "stopDriver":
+		if displayActive() {
+			err := displayStop()
+			return map[string]any{"Driver": false, "PlatformInfo": platformInfo()}, err
+		}
 		if q.Mode != "stop" && q.Mode != "force" {
 			return nil, fmt.Errorf("Invalid stop mode")
 		}
@@ -591,7 +610,7 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 			lang = db.StudioLanguage
 		}
 		root, _ := os.Getwd()
-		return map[string]any{"DataDir": root, "UILanguage": lang, "FPSLaunch": fpsLaunch, "Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Atlas": atlas(), "Classic": classicTemplates(), "Factory": atlasDefaults(), "Log": logfile}, nil
+		return map[string]any{"DataDir": root, "UILanguage": lang, "FPSLaunch": fpsLaunch, "Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "NativeDisplay": displayStatus(), "Driver": running(), "Atlas": atlas(), "Classic": classicTemplates(), "Factory": atlasDefaults(), "Log": logfile}, nil
 	case "save", "apply", "delete", "global", "clearGlobal", "manage":
 		if q.Version != db.Version {
 			return nil, fmt.Errorf("In anderem Fenster geändert · neu laden")
@@ -639,6 +658,13 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		}
 		return map[string]any{"V": v, "Status": s, "Max": high, "Issue": issue, "Log": logfile}, nil
 	case "quit":
+		if displayActive() || running() {
+			select {
+			case closeEditor <- struct{}{}:
+			default:
+			}
+			return map[string]bool{"Background": true}, nil
+		}
 		select {
 		case stop <- true:
 		default:
@@ -800,14 +826,11 @@ func main() {
 		return
 	}
 	defer stopPlatform()
+	defer func() { mu.Lock(); defer mu.Unlock(); _ = displayStop() }()
 	server := http.Server{Handler: handler(host, prefix), ReadHeaderTimeout: 5 * time.Second}
 	go server.Serve(l)
 	go tick()
-	done, finished := make(chan struct{}), make(chan struct{})
-	go desktopSession(exe, u, done, finished)
-	<-stop
-	close(done)
-	<-finished
+	runEditorSessions(exe, u)
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()
 	server.Shutdown(ctx)

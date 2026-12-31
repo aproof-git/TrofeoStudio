@@ -1,8 +1,8 @@
 **Deutsch** · [English](DESKTOP.en.md)
 
-# Trofeo Studio 1.7 · Desktop Edition
+# Trofeo Studio 1.8 Public Beta 1 · Desktop Edition
 
-Starte `TrofeoStudio.exe` unter Windows oder `./trofeo-studio` unter Linux. Studio öffnet unter Windows und Linux ein eigenes Fenster. Beim Schließen läuft Studio weiter. Mit **Studio beenden** beendest du die Anwendung. Mit `--browser` verwendest du deinen Standardbrowser.
+Starte `TrofeoStudio.exe` unter Windows oder `./trofeo-studio` unter Linux. Studio öffnet unter Windows und Linux ein eigenes Fenster. Beim Schließen läuft Studio weiter.  Bei aktiver LCD-Ausgabe schließt **Studio beenden** den Editor. Der Hintergrundprozess aktualisiert Sensoren und Display weiter. Ein erneuter Start öffnet den Editor. Zum vollständigen Beenden zuerst die LCD-Ausgabe stoppen, dann Studio beenden.
 
 Unter Windows 11 folgt die Titelleiste des eingebetteten Fensters dem Windows-App-Modus. Windows steuert die Akzentfarbe der Titelleiste. Der Editor behält seine eigenen Farben.
 
@@ -21,7 +21,7 @@ Beende die bisherige Studio-Instanz und sichere Profile und Medien. Entpacke das
 | Tray | Studio anzeigen, im Browser öffnen oder den Dialog zum Beenden aufrufen. |
 | Browser verwenden | `TrofeoStudio.exe --browser` bzw. `./trofeo-studio --browser`. Änderungen vor dem Wechsel speichern und die andere Ansicht neu laden. |
 | Ohne Fenster starten | `--silent` für den Autostart. Unter Linux gibt `--no-browser` die private Sitzungsadresse aus. Diese Adresse vertraulich behandeln. |
-| Beenden | **Studio beenden** im Editor verwenden. Hinweise zum Renderer stehen unter [System](SYSTEM.md). |
+| Beenden | Bei aktiver LCD-Ausgabe schließt **Studio beenden** den Editor. Der Hintergrundprozess aktualisiert Sensoren und Display weiter. Ein erneuter Start öffnet den Editor. Zum vollständigen Beenden zuerst die LCD-Ausgabe stoppen, dann Studio beenden. |
 
 ## Wenn kein Fenster erscheint
 

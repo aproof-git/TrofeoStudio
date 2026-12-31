@@ -1,6 +1,8 @@
 **Deutsch** · [English](SYSTEM.en.md)
 
-# System und Einrichtung in Trofeo Studio 1.7
+# System und Einrichtung in Trofeo Studio 1.8 Public Beta 1
+
+Bei aktiver LCD-Ausgabe schließt **Studio beenden** den Editor. Der Hintergrundprozess aktualisiert Sensoren und Display weiter. Ein erneuter Start öffnet den Editor. Zum vollständigen Beenden zuerst die LCD-Ausgabe stoppen, dann Studio beenden.
 
 [Desktop-Modus](DESKTOP.md) · Ab 1.7 lässt das Schließen des Fensters Studio im Hintergrund weiterlaufen.
 

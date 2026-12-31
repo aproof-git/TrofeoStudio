@@ -52,39 +52,71 @@ pub fn session(
         return Err("Invalid session / Ungültige Sitzung".into());
     }
 
-    let write = |b: &[u8], secs| -> Result<()> {
-        if io.write(b, Duration::from_secs(secs))? != b.len() {
-            return Err("Short USB write / Unvollständige Übertragung".into());
-        }
-        Ok(())
-    };
-    let mut request = [0; 2048];
-    request[..2].copy_from_slice(&[2, 255]);
-    request[8] = 1;
-    write(&request, 1)?;
-    let mut reply = [0; 512];
-    let n = io.read(&mut reply, Duration::from_secs(1))?;
-    if n < 37 || reply[..2] != [3, 255] || reply[8] != 1 || !matches!(reply[20], 1..=3) {
-        return Err(format!(
-            "Unsupported response / Unbekannte Antwort (len={n}, model={:?}), no frame / kein Bild",
-            reply[..n].get(20)
-        )
-        .into());
-    }
+    let mut link = Stream::connect(io, pid)?;
     let mut last = 0;
     for _ in 0..limit {
         let Some(jpeg) = next()? else { break };
-        let wire = packetize(pid, &jpeg)?;
-        for block in wire.chunks(4096) {
-            write(block, 5)?
+        last = link.send(&jpeg)?;
+    }
+    Ok(last)
+}
+
+/// One validated panel, one reply per frame. A failed transfer invalidates the stream.
+pub struct Stream<'a, T: Bulk> {
+    io: &'a T,
+    pid: u16,
+    valid: bool,
+}
+impl<'a, T: Bulk> Stream<'a, T> {
+    pub fn connect(io: &'a T, pid: u16) -> Result<Self> {
+        if !supported(0x0416, pid) {
+            return Err("Unknown PID".into());
         }
-        let ack = io.read(&mut reply, Duration::from_secs(1))?;
+        let write = |b: &[u8], secs| -> Result<()> {
+            if io.write(b, Duration::from_secs(secs))? != b.len() {
+                return Err("Short USB write / Unvollständige Übertragung".into());
+            }
+            Ok(())
+        };
+        let mut request = [0; 2048];
+        request[..2].copy_from_slice(&[2, 255]);
+        request[8] = 1;
+        write(&request, 1)?;
+        let mut reply = [0; 512];
+        let n = io.read(&mut reply, Duration::from_secs(1))?;
+        if n < 37 || reply[..2] != [3, 255] || reply[8] != 1 || !matches!(reply[20], 1..=3) {
+            return Err(format!(
+            "Unsupported response / Unbekannte Antwort (len={n}, model={:?}), no frame / kein Bild",
+            reply[..n].get(20)
+        )
+            .into());
+        }
+
+        Ok(Self {
+            io,
+            pid,
+            valid: true,
+        })
+    }
+    pub fn send(&mut self, jpeg: &[u8]) -> Result<usize> {
+        if !self.valid {
+            return Err("Stream closed".into());
+        }
+        self.valid = false;
+        let wire = packetize(self.pid, jpeg)?;
+        for block in wire.chunks(4096) {
+            if self.io.write(block, Duration::from_secs(5))? != block.len() {
+                return Err("Short USB write / Unvollständige Übertragung".into());
+            }
+        }
+        let mut reply = [0; 512];
+        let ack = self.io.read(&mut reply, Duration::from_secs(1))?;
         if ack == 0 {
             return Err("Empty response / Leere Antwort".into());
         }
-        last = ack;
+        self.valid = true;
+        Ok(ack)
     }
-    Ok(last)
 }
 
 pub fn chart(portrait: bool) -> Result<Vec<u8>> {

@@ -1,5 +1,5 @@
 rect x=0 y=0 w=100 h=27 color=#050B14 opacity=79
-text x=6 y=2.9 anchor=l size=3 w=43 font=smooth weight=medium color=#73CBFF text="04   /   HORIZON"
+text x=6 y=2.9 anchor=l size=3 w=43 font=smooth weight=medium color=#73CBFF text="HORIZON"
 text x=94 y=2.9 anchor=r size=3 w=43 font=smooth weight=medium color=#F2F7FF text="{time_short}"
 rect x=6 y=5 w=88 h=0.13 color=#73CBFF opacity=60
 text x=6 y=8 anchor=l size=3 w=43 font=smooth weight=medium color=#73CBFF text="CPU    {cpu}"
