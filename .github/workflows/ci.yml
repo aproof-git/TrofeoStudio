@@ -66,6 +66,19 @@ jobs:
       - run: xvfb-run -a python3 tools/desktop_smoke.py dist/TrofeoStudio/trofeo-studio
       - run: python3 tools/ci_package.py linux
       - run: python3 installer/test_install.py dist/TrofeoStudio
+      - name: Test standalone USB transport offline
+        if: github.event_name == 'pull_request'
+        working-directory: display
+        run: cargo +1.91.1 test --locked --release
+      - run: cargo +1.91.1 build --locked --release --manifest-path display/Cargo.toml
+        if: github.event_name == 'pull_request'
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request'
+        with:
+          name: display-lab-linux
+          path: display/target/release/trofeo-display
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         with:
           name: studio-linux
@@ -107,6 +120,21 @@ jobs:
       - run: python tools/ci_package.py windows
       - run: ./installer/build.ps1
       - run: ./installer/smoke.ps1
+      - run: rustup toolchain install 1.91.1 --profile minimal
+        if: github.event_name == 'pull_request'
+      - name: Test standalone USB transport offline
+        if: github.event_name == 'pull_request'
+        working-directory: display
+        run: cargo +1.91.1 test --locked --release
+      - run: cargo +1.91.1 build --locked --release --manifest-path display/Cargo.toml
+        if: github.event_name == 'pull_request'
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request'
+        with:
+          name: display-lab-windows
+          path: display/target/release/trofeo-display.exe
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         with:
           name: studio-windows
