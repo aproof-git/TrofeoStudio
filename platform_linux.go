@@ -165,7 +165,7 @@ func linuxStart(host string) error {
 		default:
 		}
 	}()
-	if offline || db.Active == nil {
+	if offline || displayActive() || db.Active == nil {
 		return nil
 	}
 	if e := usbCheck(); e != nil {

@@ -96,13 +96,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--desktop", action="store_true", help="Desktop icon / Desktop-Symbol")
     parser.add_argument("--uninstall", action="store_true", help="Uninstall / Deinstallieren")
+    parser.add_argument("--replace", action="store_true", help="Confirm removal of existing program / Ersetzen bestätigen")
     args = parser.parse_args()
+    check(not (args.replace and args.uninstall), "Choose one operation")
     check(os.geteuid() != 0, "Run without sudo / Ohne sudo starten")
     check(DATA.is_absolute() and CONFIG.is_absolute(), "Invalid XDG path")
     os.umask(0o022)
     desktop = desktop_dir() / NAME
     if TARGET.exists() or TARGET.is_symlink():
         managed(TARGET)
+        for link in Path("/proc").glob("[0-9]*/exe"):
+            try:
+                exe = link.resolve(strict=True)
+            except (OSError, RuntimeError):
+                continue
+            check(TARGET not in exe.parents or exe.name not in {"trofeo-studio","trofeo-display","trofeo_lcd"},
+                  "Stop LCD output and quit Studio / LCD-Ausgabe stoppen und Studio beenden")
+        if not args.uninstall and not args.replace:
+            build = TARGET / "BUILD.txt"
+            version = build.read_text().splitlines()[0][:80] if build.is_file() and build.stat().st_size else "Trofeo Studio"
+            try:
+                answer = input(f"{version} – Alte Version entfernen und ersetzen? Daten bleiben erhalten. / Remove and replace? Data is kept. [j/y/N] ")
+            except EOFError:
+                answer = ""
+            check(answer.strip().lower() in {"j","ja","y","yes"}, "Abgebrochen / Cancelled")
     if args.uninstall:
         check(TARGET.exists(), "Not installed / Nicht installiert")
         for path in (MENU, desktop):

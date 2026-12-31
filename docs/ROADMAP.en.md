@@ -8,14 +8,15 @@ Desktop Edition 1.7 runs in its own window. A separate renderer, `trofeo_lcd`, d
 
 ## Development
 
-### 1.8 Public Beta 1 · Installation and usability
+### 1.8 Public Beta 2 · Installation and usability
 
 | Status | What changes for you |
 |---|---|
 | **Tested** | Windows Setup and Linux installation offer an optional desktop shortcut. Installation and autostart have been tested on both systems. Portable packages remain available. |
 | **Tested** | Rename, archive and restore personal profiles. Seven Classic designs are available as templates. Migration backs up the library and preserves customized and active profiles. |
-| **In development** | Pick elements visually and edit them in the preview in Standard mode. Expert mode retains precise layout controls. |
-| **Planned** | Sign the Windows application and installer. Test direct USB output on Windows and Linux while keeping the existing renderer available. |
+| **Beta 1** | Visual editor with live preview and expert mode. |
+| **Beta 2** | Windows and Linux display service with optional USB output. Replace existing installations after confirmation. |
+| **Pending** | Sign the Windows application and installer. This beta is unsigned. |
 
 The public beta includes Windows Setup, per-user Linux installation, profile management, seven Classic templates and the visual editor. Direct USB output for the Trofeo Vision 9.16 is optional. The existing renderer remains the default. [Native display output](DISPLAY.en.md)
 

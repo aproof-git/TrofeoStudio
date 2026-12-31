@@ -1,6 +1,6 @@
 **Deutsch** · [English](DESKTOP.en.md)
 
-# Trofeo Studio 1.8 Public Beta 1 · Desktop Edition
+# Trofeo Studio 1.8 Public Beta 2 · Desktop Edition
 
 Starte `TrofeoStudio.exe` unter Windows oder `./trofeo-studio` unter Linux. Studio öffnet unter Windows und Linux ein eigenes Fenster. Beim Schließen läuft Studio weiter.  Bei aktiver LCD-Ausgabe schließt **Studio beenden** den Editor. Der Hintergrundprozess aktualisiert Sensoren und Display weiter. Ein erneuter Start öffnet den Editor. Zum vollständigen Beenden zuerst die LCD-Ausgabe stoppen, dann Studio beenden.
 
@@ -35,3 +35,9 @@ Windows startet den geprüften Renderer, wenn das gespeicherte aktive Profil zur
 Bestätigt der Editor seinen Start nicht innerhalb von 20 Sekunden ab WebView2-Initialisierung, versucht Studio ein eigenes Edge-App-Fenster und bei fehlgeschlagenem Prozessstart den Standardbrowser. Um WebView2 zu umgehen, beende Studio vollständig und starte `TrofeoStudio.exe --app-window`. Mit `--browser` öffnest du den Browser direkt. Das Edge-App-Fenster verwendet ein eigenes Browserprofil. Beim Schließen läuft der lokale Server weiter. Wähle **Studio beenden** zum Beenden. Die Tray-Funktionen oben gelten für das eingebettete Fenster.
 
 In `%LOCALAPPDATA%\TrofeoStudio\startup.log` findest du Meldungen zu Fenster, Navigation und Renderer. Ein laufender Prozess allein bestätigt keine USB-Ausgabe.
+
+## 1.8 · Displaydienst
+
+Die Installation enthält einen eigenen Displaydienst für das Trofeo Vision 9.16. Starte ihn unter **System → Native Displaysteuerung**. Beim Beenden von Studio bleiben das Display und die Sensorabfrage aktiv. Öffne Studio erneut und wähle **Displaydienst stoppen**, um die USB-Verbindung freizugeben.
+
+Unter Windows registriert das Setup **TrofeoStudioDisplay** als manuell gestarteten Windows-Dienst unter LocalService. Unter Linux wird **trofeo-display.service** bei Bedarf in der systemd-Benutzersitzung angelegt. Prüfe den Status mit `Get-Service TrofeoStudioDisplay` bzw. `systemctl --user status trofeo-display.service`. Die Linux-Unit verschwindet nach dem Stopp. Der Dienst startet nach einem Neustart nicht automatisch. Die portable Ausgabe bleibt beim bisherigen Hintergrundprozess.

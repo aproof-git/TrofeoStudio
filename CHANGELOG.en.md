@@ -2,6 +2,12 @@
 
 # Changelog
 
+## 1.8.0-beta.2
+
+The installed app includes a dedicated display service for the Trofeo Vision 9.16. Start it under **System → Native display control**. Exiting Studio keeps the LCD and sensor polling active. Reopen Studio and select **Stop display service** to release USB.
+
+Before updating, stop LCD output and exit Studio. Back up your data folder. Setup detects an existing managed installation and asks whether to replace it. Declining keeps the previous installation. Portable folders are never removed automatically.
+
 ## 1.8.0-beta.1
 
 The public beta includes Windows Setup, per-user Linux installation, profile management, seven Classic templates and the visual editor. Direct USB output for the Trofeo Vision 9.16 is optional. The existing renderer remains the default.

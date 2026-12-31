@@ -68,3 +68,7 @@ Linux Go 1.25.4 race tests passed. Checks covered empty startup, ten profiles, 9
 CI checks installation, reinstallation and removal. On hardware, also save a profile, reopen it after updating and apply it to the LCD.
 
 [Manage profiles](PROFILES.en.md) · Archive a profile, restart and restore it. After an upgrade, check that only Atlas and personal profiles are listed. Verify seven Classic choices under Templates.
+
+## 1.8 · Public Beta 2
+
+Decline an upgrade and verify the previous profile. Accept the upgrade and compare data again. Stop the previous renderer, start the display service and exit Studio. Check readings after one minute. Reopen Studio, stop the service and apply the previous profile.

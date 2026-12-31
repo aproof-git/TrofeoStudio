@@ -1,10 +1,12 @@
 **Deutsch** · [English](INSTALL.en.md)
 
-# Installation ab 1.8.0-beta.1
+# Installation ab 1.8.0-beta.2
 
-Bei aktiver LCD-Ausgabe schließt **Studio beenden** den Editor. Der Hintergrundprozess aktualisiert Sensoren und Display weiter. Ein erneuter Start öffnet den Editor. Zum vollständigen Beenden zuerst die LCD-Ausgabe stoppen, dann Studio beenden.
+Beende vor einem Update die LCD-Ausgabe und Studio. Sichere deinen Datenordner. Die Installation erkennt eine verwaltete Vorversion und fragt, ob du sie ersetzen möchtest. Bei Ablehnung bleibt sie erhalten. Portable Ordner werden nicht automatisch entfernt.
 
-Die Pakete aus dem Entwicklungszweig sind Testversionen. Die Downloads für 1.7 bleiben portabel. Vor einem Update den LCD-Treiber im Studio stoppen und **Studio beenden** wählen. Das Schließen des Fensters allein reicht nicht aus. Sichere deine Daten vor dem Wechsel.
+Unter Windows registriert das Setup **TrofeoStudioDisplay** als manuell gestarteten Windows-Dienst unter LocalService. Unter Linux wird **trofeo-display.service** bei Bedarf in der systemd-Benutzersitzung angelegt. Prüfe den Status mit `Get-Service TrofeoStudioDisplay` bzw. `systemctl --user status trofeo-display.service`. Die Linux-Unit verschwindet nach dem Stopp. Der Dienst startet nach einem Neustart nicht automatisch. Die portable Ausgabe bleibt beim bisherigen Hintergrundprozess.
+
+Windows startet nach Bestätigung die registrierte Deinstallation im Standardordner und bricht bei Fehlern ab. Für unbeaufsichtigte Updates ist `/REPLACEOLD=1` erforderlich. Wenn das neue Setup nach dem Entfernen fehlschlägt, installiere das bisherige Paket erneut. Unter Linux prüft das Installationsprogramm das neue Paket vor dem Austausch. Für bestätigte Updates ohne Rückfrage verwende `python3 install.py --replace`.
 
 ## Windows x64
 
