@@ -423,8 +423,12 @@ func persist(p Profile, op string) error {
 	if e := p.checkOutputLayers(); e != nil {
 		return e
 	}
+	mode := ""
+	if !offline && displayHash != "" {
+		mode = stockMode(p)
+	}
 	p.Layout = p.outputLayout()
-	if !offline {
+	if !offline && mode == "" {
 		if e := checkOutput(); e != nil {
 			return e
 		}
@@ -463,11 +467,34 @@ func persist(p Profile, op string) error {
 	}
 	d.Active = &p
 	d.Hash = digest(p.conf())
+	previous := ""
+	if mode != "" {
+		d.NativeResume, previous, e = switchNative(p, mode)
+		if e != nil {
+			rollback()
+			return e
+		}
+	} else if !offline {
+		d.NativeResume = "off"
+		if displayActive() {
+			previous = resumeRequest()
+			if e = stopOutput(); e != nil {
+				rollback()
+				return e
+			}
+		}
+	}
 	if e = save(d); e != nil {
 		rollback()
-		return e
+		if mode != "" {
+			_ = stopOutput()
+		}
+		return restoreOutput(previous, e)
 	}
 	reset()
+	if mode != "" {
+		return nil
+	}
 	return startDriver()
 }
 
@@ -502,7 +529,7 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 	mu.Lock()
 	defer mu.Unlock()
 	p := q.P
-	if (op == "apply" || op == "restore") && displayActive() {
+	if op == "restore" && displayActive() {
 		return nil, fmt.Errorf("Native Ausgabe zuerst stoppen / Stop native output first")
 	}
 	switch op {
@@ -539,6 +566,8 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		}
 		return backupList()
 
+	case "outputPlan":
+		return map[string]bool{"Compatibility": !offline && displayHash != "" && stockMode(p) == ""}, nil
 	case "displayStatus":
 		return displayStatus(), nil
 	case "displayStart":
@@ -548,11 +577,11 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		err := displayStart(p, q.Mode)
 		return displayStatus(), err
 	case "displayStop":
-		err := stopOutput()
+		err := stopAndRemember()
 		return displayStatus(), err
 	case "stopDriver":
 		if displayActive() {
-			err := stopOutput()
+			err := stopAndRemember()
 			return map[string]any{"Driver": false, "PlatformInfo": platformInfo()}, err
 		}
 		if q.Mode != "stop" && q.Mode != "force" {
@@ -617,6 +646,9 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		}
 		if op == "manage" {
 			return nil, manageProfile(q.Mode, p)
+		}
+		if op == "apply" && !offline && displayHash != "" && stockMode(p) == "" && q.Mode != "compatibility" {
+			return nil, fmt.Errorf("Kompatibilitätsmodus bestätigen / Confirm compatibility mode")
 		}
 		return nil, persist(p, op)
 	case "validate":

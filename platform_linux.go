@@ -165,33 +165,7 @@ func linuxStart(host string) error {
 		default:
 		}
 	}()
-	if offline || displayActive() || db.Active == nil {
-		return nil
-	}
-	if e := usbCheck(); e != nil {
-		issue = e.Error()
-		return nil
-	}
-	if e := linuxVerify(); e != nil {
-		issue = e.Error()
-		return nil
-	}
-	if native(*db.Active) && current() {
-		conf := db.Active.conf()
-		old := contents("trofeo.conf")
-		if e := write("trofeo.conf", conf); e != nil {
-			return e
-		}
-		d := db
-		d.Hash = digest(conf)
-		if e := save(d); e != nil {
-			write("trofeo.conf", old)
-			return e
-		}
-	}
-	if e := startDriver(); e != nil {
-		issue = e.Error()
-	}
+	resumeNative()
 	return nil
 }
 func running() bool { driverMu.Lock(); defer driverMu.Unlock(); return child != nil }

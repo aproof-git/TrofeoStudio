@@ -12,7 +12,7 @@ Die Installation enthält einen eigenen Displaydienst für das Trofeo Vision 9.1
 
 Unter Windows registriert das Setup **TrofeoStudioDisplay** als manuell gestarteten Windows-Dienst unter LocalService. Unter Linux wird **trofeo-display.service** bei Bedarf in der systemd-Benutzersitzung angelegt. Prüfe den Status mit `Get-Service TrofeoStudioDisplay` bzw. `systemctl --user status trofeo-display.service`. Die Linux-Unit verschwindet nach dem Stopp. Der Dienst startet nach einem Neustart nicht automatisch. Die portable Ausgabe bleibt beim bisherigen Hintergrundprozess.
 
-Für eigene Editorebenen beende den Dienst und wähle **Auf LCD anwenden**. Stelle sicher, dass ein separater Autostart des bisherigen Renderers nicht gleichzeitig auf das Gerät zugreift.
+Beim Start setzt Studio die letzte native Ausgabe fort. Ein manueller Stopp bleibt erhalten. Unveränderte Atlas-Profile kannst du bei laufendem Dienst direkt auf das LCD anwenden. Studio wechselt die Ausgabe automatisch. Für Classic-Profile und eigene Layouts startet Studio trofeo_lcd erst nach Bestätigung. Deaktiviere einen separat eingerichteten Renderer-Autostart, damit das Gerät frei bleibt.
 
 ## Separater USB-Test
 

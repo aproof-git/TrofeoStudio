@@ -6,7 +6,7 @@ function systemCenter() {
   const fmt = date => new Date(date).toLocaleString(de ? 'de-DE' : 'en-US')
   const labels = {ok:'OK',warn:t('Hinweis','Warning'),error:t('Fehler','Error'),unknown:t('Unbekannt','Unknown')}
   const errors = {
-    'backup.running':t('Zuerst links den LCD-Treiber stoppen.','Stop the LCD driver in the sidebar first.'),
+    'backup.running':t('Beim Start wird trofeo_lcd beendet.','Starting native output stops trofeo_lcd.'),
     'backup.external':t('Externe Änderung an trofeo.conf. Datei sichern und Profil prüfen.','External change to trofeo.conf. Back up the file and review your profile.'),
     'backup.invalid':t('Sicherung beschädigt oder inkompatibel. Andere Version wählen.','Backup damaged or incompatible. Choose another version.'),
     'backup.verify':t('Prüfung fehlgeschlagen. Rücksicherung angefordert.','Verification failed. Rollback requested.'),
@@ -179,11 +179,13 @@ function nativeDisplayCard(t) {
   let busy = false
   function show(state) {
     D.NativeDisplay = state
-    fields.inert = busy || state.Running
-    start.disabled = busy || state.Running || D.Driver
+    fields.inert = busy
+    start.disabled = busy
+    if (state.Running) start.textContent=t('Ausgabe aktualisieren','Update output')
+    else start.textContent=state.Service?t('Displaydienst starten','Start display service'):t('Native Ausgabe starten','Start native output')
     stop.disabled = busy || !state.Running
     status.textContent = state.Running ? state.Label + ' · USB ' + (state.Rate || '…') + ' FPS'
-      : state.Error || (D.Driver ? t('Zuerst links den LCD-Treiber stoppen.','Stop the LCD driver in the sidebar first.')
+      : state.Error || (D.Driver ? t('Beim Start wird trofeo_lcd beendet.','Starting native output stops trofeo_lcd.')
         : t('Bereit. Die Ausgabe läuft nach dem Schließen weiter.','Ready. Output continues when Studio closes.'))
     updateDriverStatus()
   }
@@ -195,6 +197,7 @@ function nativeDisplayCard(t) {
     try {
       const Mode = [design,orientation,rate,chroma].map(s=>s.value).join('/')
       D.NativeDisplay = await api(on?'displayStart':'displayStop',on?{Mode,P:p,Version:D.DB.Version}:{})
+      if (on) D.Driver = false
     } catch (e) { msg(e.message,true) }
     finally { pending = busy = false; show(D.NativeDisplay) }
   }

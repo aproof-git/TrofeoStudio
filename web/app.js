@@ -129,7 +129,7 @@ $('#stop-driver').onclick = async () => {
 }
 function updateDriverStatus() {
   const active = D.NativeDisplay?.Running
-  $('#apply').disabled = !!active
+  $('#apply').disabled = false
   if (active) {
     $('#active').textContent = 'Native · ' + D.NativeDisplay.Label + ' · USB ' + (D.NativeDisplay.Rate || '…') + ' FPS'
     $('#stop-driver').textContent = document.documentElement.lang === 'de' ? 'Native Ausgabe stoppen' : 'Stop native output'
@@ -272,7 +272,17 @@ async function commit(k) {
   document.querySelector('main').inert = true
   msg(k === 'apply' ? tr('Renderer prüft das Profil …') : tr('Bitte warten …'))
   try {
-    await api(k, { P: p, Version: D.DB.Version })
+    const request = { P: structuredClone(p), Version: D.DB.Version }
+    if (k === 'apply' && D.NativeDisplay?.Available) {
+      const plan = await api('outputPlan',request)
+      if (plan.Compatibility) {
+        if (!confirm(document.documentElement.lang === 'de'
+          ? 'Dieses Layout benötigt trofeo_lcd. Für dieses Profil automatisch zur Kompatibilitätsausgabe wechseln?'
+          : 'This layout requires trofeo_lcd. Switch to compatibility output for this profile?')) { msg(''); return }
+        request.Mode = 'compatibility'
+      }
+    }
+    await api(k, request)
     await init(k === 'delete' ? '' : p.ID, tab)
     msg(
       k === 'apply' && D.Offline ? tr('Offline gespeichert · keine USB-Ausgabe') : k === 'apply'

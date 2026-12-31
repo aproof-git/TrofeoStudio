@@ -12,7 +12,7 @@ The installed app includes a dedicated display service for the Trofeo Vision 9.1
 
 Windows Setup registers **TrofeoStudioDisplay** as an on-demand Windows service running as LocalService. Linux creates **trofeo-display.service** on demand in the systemd user session. Check with `Get-Service TrofeoStudioDisplay` or `systemctl --user status trofeo-display.service`. The transient Linux unit disappears when stopped. The service does not start automatically after reboot. Portable copies continue using the background process.
 
-For custom editor layers stop the service and use **Apply to LCD**. Avoid starting the previous renderer through a separate autostart entry at the same time.
+Studio resumes the last native output when launched. An explicit stop stays in effect. Apply stock Atlas profiles directly while the service is running. Studio switches output automatically. Classic profiles and custom layouts require confirmation before Studio starts trofeo_lcd. Disable any separate renderer autostart to avoid competing for USB.
 
 ## Standalone USB test
 

@@ -62,6 +62,14 @@ with sync_playwright() as pw:
           await init('user-horizon')
         }""")
         assert f("#stop-driver").is_disabled()
+        assert page.evaluate("""() => {
+            const saved = D.NativeDisplay
+            try {
+                D.NativeDisplay = {Running:true, Label:'Duell', Rate:24}
+                updateDriverStatus()
+                return !document.querySelector('#apply').disabled
+            } finally { D.NativeDisplay=saved; updateDriverStatus() }
+        }""")
         page.wait_for_timeout(400)
         f("#list button").nth(18).click()
         shot("overview")

@@ -30,7 +30,7 @@ Windows requires the Microsoft Edge WebView2 Runtime. Linux uses GTK 3 and WebKi
 The Linux tray requires an active StatusNotifier host. Studio stores window size and position in `StudioData/window.json`. On Wayland, the compositor controls positioning. To reset window settings, rename only this file while Studio is stopped.
 
 ## Check Windows startup
-Windows starts the verified renderer when the saved active profile matches the configuration. For a fresh library choose **Apply to LCD**. Stopping the renderer affects the current session. A later Studio restart can start it again. The wizard opens automatically for pending setup without an active profile. Reopen it from **Setup**.
+Studio resumes the last native output when launched. An explicit stop stays in effect. Apply stock Atlas profiles directly while the service is running. Studio switches output automatically. Classic profiles and custom layouts require confirmation before Studio starts trofeo_lcd. Disable any separate renderer autostart to avoid competing for USB.
 
 If the editor does not confirm startup within 20 seconds of WebView2 initialization, Studio tries an Edge app window, then the default browser if Edge cannot be launched. To bypass WebView2, quit Studio completely and run `TrofeoStudio.exe --app-window`. Use `--browser` for direct browser access. The Edge app window uses a separate browser profile. Closing it leaves the local server running. Use **Quit Studio** to exit. The tray controls described above apply to the embedded window.
 

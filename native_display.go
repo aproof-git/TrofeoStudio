@@ -131,32 +131,6 @@ func displaySample(p Profile) map[string]any {
 	}
 	return out
 }
-func displayStart(p Profile, mode string) error {
-	args, err := displayOptions(mode)
-	if err != nil {
-		return err
-	}
-	if offline || displayHash == "" || displayActive() || running() {
-		return fmt.Errorf("LCD-Treiber stoppen oder Testpaket prüfen / Stop LCD driver or check test package")
-	}
-	if !installedDisplay() && !mediaOK("BG/Atlas/"+args[3]+"/"+args[2]+".gif") {
-		return fmt.Errorf("Atlas-GIF fehlt / Missing Atlas GIF")
-	}
-	p = db.resolveSensors(p)
-	if p.C["lhm"] == "true" {
-		if err = validateEndpoint(p); err != nil {
-			return err
-		}
-	}
-	if installedDisplay() {
-		req, e := serviceRequest(mode, p)
-		if e != nil {
-			return e
-		}
-		return serviceStart(req)
-	}
-	return launchNativeHelper(p, args)
-}
 func launchNativeHelper(p Profile, args []string) error {
 	if displayHash == "" {
 		return fmt.Errorf("missing display module")

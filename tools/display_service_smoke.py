@@ -19,15 +19,18 @@ def run(root):
     digest = hashlib.sha256(tool.read_bytes()).hexdigest()
     subprocess.run(["go", "build", "-buildvcs=false", "-ldflags=-X main.displayHash=" + digest, "-o", exe, "."], check=True)
     (root / ".studio-install").write_text("1\n")
-    art = root / "BG/Atlas/Duel"
-    art.mkdir(parents=True)
-    (art / "portrait.gif").write_bytes(b"GIF89a")
+    for item in json.loads(Path("templates/atlas/catalog.json").read_text()):
+        art = root / "BG/Atlas" / item["name"]
+        art.mkdir(parents=True)
+        for orientation in ("portrait","landscape"):
+            (art / (orientation+".gif")).write_bytes(b"GIF89a")
     pid = root / "manager.pid"
     ctl = root / "systemctl"
     ctl.write_text("""#!/bin/sh
 case "$2" in
 show) cat "$XDG_RUNTIME_DIR/manager.pid" 2>/dev/null || echo 0;;
-stop) kill -TERM "$(cat "$XDG_RUNTIME_DIR/manager.pid")" && rm "$XDG_RUNTIME_DIR/manager.pid";;
+stop) kill -TERM "$(cat "$XDG_RUNTIME_DIR/manager.pid")" && rm "$XDG_RUNTIME_DIR/manager.pid"
+      for i in $(seq 1 50);do test -e "$XDG_RUNTIME_DIR/trofeo-display-stats.json" || break; sleep .1;done;;
 *) exit 1;;
 esac
 """)
@@ -46,7 +49,7 @@ Path(os.environ["XDG_RUNTIME_DIR"]+"/manager.pid").write_text(str(worker.pid))
     env = dict(os.environ, PATH=str(root)+":"+os.environ["PATH"], XDG_RUNTIME_DIR=str(root), HOME=str(root))
     proc = None
     try:
-        for i in range(2):
+        for i in range(4):
             proc = subprocess.Popen([exe,"--no-browser","--data-dir",data],stdout=subprocess.PIPE,text=True,env=env)
             url = proc.stdout.readline().strip()
             def api(op, **kw):
@@ -57,23 +60,42 @@ Path(os.environ["XDG_RUNTIME_DIR"]+"/manager.pid").write_text(str(worker.pid))
                     raise RuntimeError(error.read().decode()) from error
             state=api("state")
             assert state["NativeDisplay"]["Service"]
-            if not i:
-                api("displayStart",Mode="duel/portrait/24/420",P={"C":{"lhm":"false"}},Version=state["DB"]["Version"])
+            if i==0:
+                api("displayStart",Mode="duel/portrait/30/422",P={"C":{"lhm":"false"}},Version=state["DB"]["Version"])
                 worker=int(pid.read_text())
-            else:
+                p=state["DB"]["Profiles"][1]
+                assert p["ID"]=="atlas-apex"
+                assert not api("outputPlan",P=p)["Compatibility"]
+                bad=dict(p, Layout=p["Layout"]+"\n# custom")
+                assert api("outputPlan",P=bad)["Compatibility"]
+                try:
+                    api("apply",P=bad,Version=state["DB"]["Version"])
+                    raise AssertionError("unapproved compatibility switch")
+                except RuntimeError as err:
+                    assert "compatibility" in str(err)
+                assert worker==int(pid.read_text())
+                api("apply",P=p,Version=state["DB"]["Version"])
+                assert worker!=int(pid.read_text())
+                worker=int(pid.read_text())
+                assert "Apex" in api("displayStatus")["Label"]
+                assert "30 FPS" in api("displayStatus")["Label"]
+            elif i==1:
                 assert state["NativeDisplay"]["Running"] and worker==int(pid.read_text())
+            elif i==2:
+                assert state["NativeDisplay"]["Running"] and worker!=int(pid.read_text())
+                assert "Apex" in state["NativeDisplay"]["Label"]
                 api("displayStop")
+            else:
+                assert not state["NativeDisplay"]["Running"] and not pid.exists()
             api("quit")
             assert proc.wait(timeout=10)==0
             status=root/"trofeo-display-stats.json"
-            if not i:
+            if i==0:
                 time.sleep(2)
                 assert json.loads(status.read_text())["Rate"]=="23.8"
-            else:
-                for _ in range(40):
-                    if not status.exists():
-                        break
-                    time.sleep(.1)
+            if i==1:
+                subprocess.run([ctl,"--user","stop"],env=env,check=True)
+            if i>=1:
                 assert not status.exists()
     finally:
         if proc and proc.poll() is None:

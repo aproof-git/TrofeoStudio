@@ -45,13 +45,7 @@ func show(u string) {
 func hide(cmd *exec.Cmd) { cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true} }
 func init() {
 	startPlatform = func(string) error {
-		if displayActive() || db.Active == nil || !current() {
-			startup("driver: no active profile")
-			return nil
-		}
-		if err := startDriver(); err != nil {
-			issue = err.Error()
-		}
+		resumeNative()
 		return nil
 	}
 }
