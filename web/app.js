@@ -103,6 +103,7 @@ async function init(id, t = 0) {
   if (D.Issue) msg(localMessage(D.Issue), true)
   $('#setup').disabled = false
   if (D.DB.Setup === 'pending' && !id && !D.DB.Active) openSetup()
+  window.chrome?.webview?.postMessage?.('studio.ui.ready')
 }
 $('#stop-driver').onclick = async () => {
   if (pending || !confirm(tr('LCD-Treiber stoppen? Studio und Autostart bleiben unverändert.'))) return
@@ -904,7 +905,7 @@ function checks() {
   btn(r, 'System · Autostart', () => {tab=6;view()})
   note(
     d,
-    D.Platform === 'linux' ? tr('Das Schließen des Tabs lässt Studio weiterlaufen. Ein erneuter Start öffnet die Oberfläche. Studio beenden stoppt auch den eigenen Treiber.') : tr('Fenster schließen lässt Studio weiterlaufen. Erneuter EXE-Start öffnet die Oberfläche. „Studio beenden“ stoppt den Hintergrunddienst.'),
+    D.Platform === 'linux' ? tr('Das Schließen des Fensters oder Tabs lässt Studio weiterlaufen. Ein erneuter Start öffnet die Oberfläche. Studio beenden stoppt auch den eigenen Treiber.') : tr('Fenster schließen lässt Studio weiterlaufen. Erneuter EXE-Start öffnet die Oberfläche. „Studio beenden“ stoppt den Hintergrunddienst.'),
   )
 }
 
@@ -950,12 +951,24 @@ $('#atlas-open').onclick = () => {
   if (missing) note(box, tr('Fehlende Motive kannst du unter Medien ergänzen.'))
   const legacy = fold(box, tr('Klassische Vorlagen'))
   const buttons = row(legacy)
-  for (const original of D.Legacy) {
-    btn(buttons, original.Name, () => {
+  buttons.classList.add('classic-options')
+  const classics = [
+    ['apex', 'Bildrate', 'Frame rate'],
+    ['focus', 'Systemlast', 'System load'],
+    ['mood-game', 'Spiel-Overlay', 'Game overlay'],
+    ['mood-focus', 'Uhr & Netzwerk', 'Clock & network'],
+    ['thermal', 'Kühlung', 'Cooling'],
+    ['horizon', 'Sensoren & Maxima', 'Sensors & peaks'],
+    ['neon', 'Temperatur & Takt', 'Temperature & clocks'],
+  ]
+  for (const [id, de, en] of classics) {
+    const original = D.Legacy.find(x => x.ID === id)
+    const name = document.documentElement.lang === 'en' ? en : de
+    btn(buttons, name, () => {
       if (!discard()) return
       const x = oriented(original, p.C.orientation)
       x.ID = 'user-' + crypto.randomUUID().slice(0,12)
-      x.Name += ' · Classic'
+      x.Name = name + ' · Classic'
       box.close()
       choose(x)
       mark()

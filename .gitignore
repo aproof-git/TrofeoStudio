@@ -44,3 +44,6 @@ Thumbs.db
 /trofeo-studio
 /trofeo_lcd
 /.studio.lock
+
+# Generated Windows application icon
+/studio_windows_amd64.syso

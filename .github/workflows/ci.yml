@@ -45,7 +45,7 @@ jobs:
         with:
           go-version-file: go.mod
           cache-dependency-path: go.mod
-      - run: sudo apt-get update && sudo apt-get install -y pkg-config libudev-dev libpulse-dev
+      - run: sudo apt-get update && sudo apt-get install -y pkg-config libudev-dev libpulse-dev libwebkit2gtk-4.1-0 xvfb xauth x11-utils
       - run: rustup toolchain install 1.91.1 --profile minimal --component clippy
       - uses: actions/cache@v6
         with:
@@ -63,6 +63,7 @@ jobs:
           cargo test --release --locked --all-targets -- --test-threads=1
       - run: python3 tools/ci_package.py stamp
       - run: bash linux/build.sh
+      - run: xvfb-run -a python3 tools/desktop_smoke.py dist/TrofeoStudio/trofeo-studio
       - run: python3 tools/ci_package.py linux
       - uses: actions/upload-artifact@v7
         with:
@@ -89,7 +90,15 @@ jobs:
       - run: go test -count=1 ./...
       - run: python tools/ci_package.py stamp
       - run: New-Item -ItemType Directory -Force dist/TrofeoStudio
+      - run: go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/studio.ico -o studio_windows_amd64.syso
       - run: go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o dist/TrofeoStudio/TrofeoStudio.exe .
+      - name: Check Windows GUI startup before elevation
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath '.\dist\TrofeoStudio\TrofeoStudio.exe' -ArgumentList '--startup-check' -PassThru
+          if (-not $p.WaitForExit(15000) -or $p.ExitCode -ne 0) { throw 'Studio startup failed' }
+          $env:STUDIO_TEST_EXE = (Resolve-Path '.\dist\TrofeoStudio\TrofeoStudio.exe').Path
+          go test -count=1 -v -run '^TestPackagedDesktop$' .
       - name: Fetch pinned Windows renderer and sources
         env:
           GH_TOKEN: ${{ github.token }}

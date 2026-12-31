@@ -1,19 +1,6 @@
 rect x=0 y=0 w=100 h=17 color=#050B14 opacity=69
 text x=50 y=5.8 anchor=c size=9 w=89 font=smooth weight=medium color=#FFD48B text="{time_short}"
 text x=50 y=11.3 anchor=c size=3 w=89 font=smooth weight=medium color=#F2F7FF text="{date}"
-rect x=27 y=14.4 w=1.91667 h=0.2 color=#C6E594 opacity=100
-rect x=30.5385 y=14.4 w=1.91667 h=0.2 color=#C6E594 opacity=100
-rect x=34.0769 y=14.4 w=1.91667 h=0.2 color=#C6E594 opacity=100
-rect x=37.6154 y=14.4 w=1.91667 h=0.2 color=#C6E594 opacity=100
-rect x=41.1538 y=14.4 w=1.91667 h=0.2 color=#C6E594 opacity=36
-rect x=44.6923 y=14.4 w=1.91667 h=0.2 color=#C6E594 opacity=36
-rect x=48.2308 y=14.4 w=1.91667 h=0.2 color=#C6E594 opacity=36
-rect x=51.7692 y=14.4 w=1.91667 h=0.2 color=#C6E594 opacity=36
-rect x=55.3077 y=14.4 w=1.91667 h=0.2 color=#C6E594 opacity=36
-rect x=58.8462 y=14.4 w=1.91667 h=0.2 color=#C6E594 opacity=36
-rect x=62.3846 y=14.4 w=1.91667 h=0.2 color=#C6E594 opacity=36
-rect x=65.9231 y=14.4 w=1.91667 h=0.2 color=#C6E594 opacity=36
-rect x=69.4615 y=14.4 w=1.91667 h=0.2 color=#C6E594 opacity=36
 rect x=0 y=86 w=100 h=14 color=#050B14 opacity=78
 text x=6 y=90 anchor=l size=4 w=43 font=smooth weight=medium color=#FFD48B text="CPU  {cpu_temp}"
 text x=94 y=90 anchor=r size=4 w=43 font=smooth weight=medium color=#C6E594 text="GPU  {gpu_temp}"

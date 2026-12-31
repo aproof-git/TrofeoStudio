@@ -46,6 +46,7 @@ func linuxPrepare(exe string) error {
 	}
 	root = filepath.Join(root, "trofeo-studio")
 	flag.StringVar(&root, "data-dir", root, "Directory for profiles, media and configuration")
+	flag.BoolVar(&browserOnly, "browser", false, "Open Studio in the default browser")
 	flag.BoolVar(&noBrowser, "no-browser", false, "Print the local URL only")
 	flag.BoolVar(&offline, "offline", false, "Save LCD configuration without starting a USB driver")
 	flag.Bool("silent", false, "Start in the background without opening a browser")

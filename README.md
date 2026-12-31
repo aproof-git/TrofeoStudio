@@ -1,6 +1,8 @@
 **Deutsch** · [English](README.en.md)
 
-# Trofeo Studio 1.6.0
+# Trofeo Studio 1.7.0 · Desktop Edition
+
+[Desktop-Modus](docs/DESKTOP.md) · Studio öffnet unter Windows und Linux ein eigenes Fenster. Beim Schließen läuft Studio weiter. Mit **Studio beenden** beendest du die Anwendung. Mit `--browser` verwendest du deinen Standardbrowser.
 
 ![Trofeo Studio — designed for Thermalright Trofeo Vision 9.16](docs/branding/banner.svg)
 
@@ -11,9 +13,9 @@
 ![Plattformen](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux%20x86__64-16766b)
 ![Vendor: Thermalright](https://img.shields.io/badge/vendor-Thermalright-7863ef)
 
-**Gestalte dein Dashboard für das Thermalright Trofeo Vision 9.16 im lokalen Browser.** Platziere Temperaturen, Drehzahlen und Spiel-FPS im Hoch- oder Querformat. Speichere eigene Profile und übertrage das gewünschte Layout per USB auf das Display.
+**Gestalte dein Dashboard für das Thermalright Trofeo Vision 9.16 im Studio.** Platziere Temperaturen, Drehzahlen und Spiel-FPS im Hoch- oder Querformat. Speichere eigene Profile und übertrage das gewünschte Layout per USB auf das Display.
 
-**Atlas Edition** · [Atlas und Update](docs/ATLAS.md)
+**Atlas** · [Atlas und Update](docs/ATLAS.md)
 
 Bei eigenen Layouts mit Spektrum-Ebene findest du **Profil → Leistung & Audio → Audiospektrum anzeigen**. Die Anzeige ist auch bei älteren Entwürfen zunächst aus. Die Einstellung gilt für beide Ausrichtungen des Profils. Wenn du im Editor eine Spektrum-Ebene hinzufügst, schaltet sich die Anzeige ein. Beim Ausblenden bleiben deine Ebenen erhalten. Erst beim Anwenden ändert sich das LCD. Der Musikbildschirm hat einen eigenen Schalter.
 
@@ -24,8 +26,8 @@ Entpacke das gesamte Paket. Jeder Ordner unter `BG/Atlas` enthält `portrait.gif
 <details>
 <summary><strong>Inhaltsverzeichnis</strong></summary>
 
-- [Neu in 1.6](#neu-in-16)
-- [Stabile Downloads · 1.6.0](#stabile-downloads--160)
+- [Neu in 1.7](#neu-in-17)
+- [Stabile Downloads · 1.7.0](#stabile-downloads--170)
 - [Schnellstart](#schnellstart)
 - [Kompatibilität](#kompatibilität)
 - [Profile](#profile)
@@ -43,7 +45,11 @@ Entpacke das gesamte Paket. Jeder Ordner unter `BG/Atlas` enthält `portrait.gif
 
 </details>
 
-## Neu in 1.6
+## Neu in 1.7
+
+Das Desktop-Fenster merkt sich seine Position. Über das Tray-Menü öffnest du den Editor erneut oder wechselst zum Browser. Windows startet bei gültigem aktivem Profil den LCD-Renderer. Die Vorlagenauswahl bietet sieben Classic-Designs.
+
+Studio entfernt die gestrichelten Zierlinien aus unveränderten Atlas-Layouts. Es prüft Hoch- und Querformat einzeln, auch bei Kopien. Eigene Layoutänderungen bleiben erhalten. Vor der Umstellung sichert Studio die Bibliothek unter `StudioData/Backup/*-pre-1.7.json`. Mit **Auf LCD anwenden** aktualisierst du das aktive Display.
 
 13 animierte Profile für Windows und Linux. Das passende Motiv lädt automatisch im Hoch- und Querformat.
 
@@ -51,7 +57,7 @@ Entpacke das gesamte Paket. Jeder Ordner unter `BG/Atlas` enthält `portrait.gif
 
 ### Einrichtung und System
 
-**Windows x64 und Linux x86_64** · [Pakete und Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.6.0)
+**Windows x64 und Linux x86_64** · [Pakete und Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.7.0)
 
 [Einrichtung und System](docs/SYSTEM.md) · [Sensoren](docs/SENSORS.md) · [Linux](docs/Linux.md) · [Tests](docs/TESTING.md) · [Änderungen](CHANGELOG.md)
 
@@ -67,16 +73,16 @@ Entpacke das gesamte Paket. Jeder Ordner unter `BG/Atlas` enthält `portrait.gif
 
 Wähle in der Kopfzeile **Deutsch** oder **English**. Studio merkt sich die Auswahl pro Datenordner nach der Einrichtung in `StudioData/profiles.json` und liest ältere Einstellungen aus `StudioData/language.txt`. Deine Entwürfe, die LCD-Sprache, Profilnamen, Sensor-IDs und Konfigurationsschlüssel bleiben erhalten.
 
-Studio erweitert die Sensorverwaltung für Intel-CPUs und AMD Radeon. Die [Testanleitung](docs/SENSORS.md#intel-und-radeon-in-16) beschreibt die neuen Rollen und die GPU-Auswahl. Die verfügbaren Messwerte hängen von Hardware und Treiber ab.
+Studio erweitert die Sensorverwaltung für Intel-CPUs und AMD Radeon. Die [Testanleitung](docs/SENSORS.md#intel-und-radeon-in-17) beschreibt die neuen Rollen und die GPU-Auswahl. Die verfügbaren Messwerte hängen von Hardware und Treiber ab.
 
-## Stabile Downloads · 1.6.0
+## Stabile Downloads · 1.7.0
 
 | System | Paket | Einstieg |
 |---|---|---|
-| Windows x64 | [ZIP herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.6.0/TrofeoStudio-1.6.0-Windows-x64.zip) | [Windows starten](#windows-starten) |
-| Linux x86_64 | [TAR.GZ herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.6.0/TrofeoStudio-1.6.0-Linux-x86_64.tar.gz) | [Linux starten](#linux-starten) |
+| Windows x64 | [ZIP herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.7.0/TrofeoStudio-1.7.0-Windows-x64.zip) | [Windows starten](#windows-starten) |
+| Linux x86_64 | [TAR.GZ herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.7.0/TrofeoStudio-1.7.0-Linux-x86_64.tar.gz) | [Linux starten](#linux-starten) |
 
-[SHA-256-Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.6.0/SHA256SUMS.txt) für 1.6.0. [Alle Releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Änderungen](CHANGELOG.md) · [Sensoren einrichten](docs/SENSORS.md) · [Roadmap](docs/ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [Builds und Releases](docs/RELEASE.md)
+[SHA-256-Prüfsummen](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.7.0/SHA256SUMS.txt) für 1.7.0. [Alle Releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Änderungen](CHANGELOG.md) · [Sensoren einrichten](docs/SENSORS.md) · [Roadmap](docs/ROADMAP.md) · [Mitmachen](CONTRIBUTING.md) · [Builds und Releases](docs/RELEASE.md)
 
 ![Trofeo Studio mit der Profilauswahl links, den Einstellungen in der Mitte und der Hochformatvorschau von Horizon Pro rechts](docs/screenshots/overview.png)
 
@@ -86,7 +92,7 @@ Studio erweitert die Sensorverwaltung für Intel-CPUs und AMD Radeon. Die [Testa
 
 ## Schnellstart
 
-Wähle das Paket für dein Betriebssystem aus der Tabelle. Entpacke das vollständige Archiv an einem dauerhaften Ort. Studio und der zugehörige Renderer müssen im selben Ordner bleiben. Für die erste Vorschau brauchst du einen Browser. Das LCD und zusätzliche Sensorquellen kannst du später einrichten.
+Wähle das Paket für dein Betriebssystem aus der Tabelle. Entpacke das vollständige Archiv an einem dauerhaften Ort. Studio und der zugehörige Renderer müssen im selben Ordner bleiben. Das Fenster nutzt unter Windows WebView2 und unter Linux WebKitGTK 4.1. Das LCD und zusätzliche Sensorquellen kannst du später einrichten.
 
 ### Windows starten
 
@@ -100,7 +106,7 @@ Das x86_64-Paket benötigt glibc ab 2.39, libudev und libpulse. Öffne ein Termi
 
 ```bash
 mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.6.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.7.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
 cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ```
@@ -119,10 +125,10 @@ Wenn die Prüfsummen stimmen, starte Studio als normaler Benutzer mit `./trofeo-
 
 | Merkmal | Trofeo Vision 9.16 |
 |---|---|
-| Zielplattform | Windows 11 x64 oder Linux x86_64 mit lokalem Webbrowser |
+| Zielplattform | Windows 11 x64 oder Linux x86_64 mit System-WebView oder lokalem Browser |
 | Zielgerät | Thermalright Trofeo Vision 9.16, USB-ID `0416:5408` |
 | Auflösung | 1920 × 462 Pixel im Querformat, 462 × 1920 Pixel im Hochformat |
-| Mitgelieferte Profile | 10 Profile mit je einem Layout für Hoch- und Querformat |
+| Mitgelieferte Profile | 13 Atlas-Profile und sieben klassische Vorlagen mit je einem Layout für Hoch- und Querformat |
 | Treiber | [haven80/trofeo-lcd-rs](https://github.com/haven80/trofeo-lcd-rs), mitgelieferter Build 3.20.0 |
 
 Der Treiber unterstützt auch die Modelle Trofeo Vision 11.3 und 6.86. Ihre Auflösungen und Seitenverhältnisse unterscheiden sich vom 9.16. Die mitgelieferten Layouts und die Entwurfsvorschau sind auf das 9.16 abgestimmt. Bei anderen Panelgrößen können Anpassungen erforderlich sein.
@@ -131,7 +137,7 @@ Der Treiber unterstützt auch die Modelle Trofeo Vision 11.3 und 6.86. Ihre Aufl
 
 | Funktion | Windows x64 | Linux x86_64 |
 |---|---|---|
-| Editor, 13 Atlas- und zehn klassische Profile, Hoch- und Querformat | Ja | Ja |
+| Editor, 13 Atlas- und sieben klassische Vorlagen, Hoch- und Querformat | Ja | Ja |
 | Sensorquelle für Studio | LibreHardwareMonitor (LHM) | hwmon oder lokales LHM |
 | NVIDIA GeForce RTX 4080 SUPER | LHM | NVML, eingeschränkter Ersatz über nvidia-smi |
 | CPU-Leistung im Ryzen-Testsystem | LHM, Messpunkt Package | RAPL, optionaler Watt-Dienst |
@@ -168,16 +174,15 @@ Wetter und andere Onlinefunktionen des Treibers können auf externe Dienste zugr
 
 | Profil | Schwerpunkt |
 |---|---|
-| **01 Duel** | Bildrate, CPU- und GPU-Temperatur sowie Auslastung im direkten Vergleich |
-| **02 Apex** | Großes FPS-Feld mit farbiger Skala |
-| **03 Prism** | Gaming-Messwerte und optionales Audiospektrum |
-| **04 Focus** | Uhrzeit, Systemlast und Datenträgeraktivität |
-| **05 Original** | Neon-Layout mit CPU-Takt und GPU-Leistung |
-| **06 Mood Gaming** | Kompakte Spielstatistiken mit großer Fläche für eigene Motive |
-| **07 Mood Focus** | Uhrzeit, Datum, Netzwerk und Ressourcen über einem eigenen Hintergrund |
-| **08 Thermal** | 16 Kacheln für Temperaturen, Lüfter, Pumpe, Leistung und Bildrate |
-| **09 Horizon Pro** | Aktuelle Werte und Maxima für CPU, GPU, Kühlung, RAM und Laufwerke |
-| **10 Neon** | Temperaturvergleich mit CPU- und GPU-Takt (GPU-Takt über die Sensorquelle) |
+| **Bildrate** | Großes FPS-Feld mit farbiger Skala |
+| **Systemlast** | Uhrzeit, Systemlast und Datenträgeraktivität |
+| **Spiel-Overlay** | Kompakte Spielstatistiken mit großer Fläche für eigene Motive |
+| **Uhr & Netzwerk** | Uhrzeit, Datum, Netzwerk und Ressourcen über einem eigenen Hintergrund |
+| **Kühlung** | 16 Kacheln für Temperaturen, Lüfter, Pumpe, Leistung und Bildrate |
+| **Sensoren & Maxima** | Aktuelle Werte und Maxima für CPU, GPU, Kühlung, RAM und Laufwerke |
+| **Temperatur & Takt** | Temperaturvergleich mit CPU- und GPU-Takt (GPU-Takt über die Sensorquelle) |
+
+Bestehende Bibliotheken und alle zehn bisherigen Layouts bleiben unterstützt.
 
 **Profil duplizieren** übernimmt Layout und Sensorzuordnung in einen neuen Entwurf. Die Protokollierung bleibt dabei ausgeschaltet. **Zurücksetzen** stellt bei einem mitgelieferten Profil beide Ausrichtungen im Entwurf wieder her. Eigene Profile lassen sich löschen, sobald ein anderes Profil aktiv ist.
 
@@ -400,7 +405,7 @@ Jedes erneute Anwenden beginnt eine neue Sitzung. Wenn weder dynamische Studio-P
 
 ## Autostart
 
-In 1.6 findest du den Status und die Schaltflächen unter **System**. In 1.3.0 liegen die Schaltflächen unter **Prüfung**.
+In 1.7 findest du den Status und die Schaltflächen unter **System**. In 1.3.0 liegen die Schaltflächen unter **Prüfung**.
 
 Wende das gewünschte Profil einmal mit **Auf LCD anwenden** an. Beim nächsten Anmelden soll die zuletzt angewendete Fassung erscheinen. Ein gespeicherter Entwurf allein genügt dafür nicht.
 
@@ -409,7 +414,7 @@ Wende das gewünschte Profil einmal mit **Auf LCD anwenden** an. Beim nächsten 
 1. Starte `./trofeo-studio` im normalen Betrieb ohne `--offline`. Bei einem eigenen Datenordner gib ihn wie gewohnt mit `--data-dir` an.
 2. Öffne **System → Studio-Autostart einrichten** und bestätige. Studio legt im Benutzerkonto einen XDG-Autostarteintrag an. Die [Linux-Anleitung](docs/Linux.md#studio-bei-der-desktop-anmeldung-starten) beschreibt auch den Wechsel des Datenordners.
 3. Melde dich vom grafischen Desktop ab und wieder an. Studio startet im Hintergrund ohne Browserfenster. Bei aktivem Profil und zugänglichem USB-Display startet Studio den Renderer selbst.
-4. Zum Bearbeiten starte Studio mit demselben Datenordner erneut. Dadurch öffnet sich die laufende Sitzung im Browser.
+4. Zum Bearbeiten starte Studio mit demselben Datenordner erneut. Dadurch öffnet sich die laufende Sitzung.
 
 Der Eintrag liegt normalerweise unter `~/.config/autostart/trofeo-studio.desktop`. Prüfe den tatsächlich hinterlegten Programm- und Datenpfad im Terminal.
 

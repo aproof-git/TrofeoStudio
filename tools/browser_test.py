@@ -29,10 +29,12 @@ with sync_playwright() as pw:
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda e: print(e.text[:140]) if e.type == "error" else None)
         page.set_default_timeout(7500)
+        page.add_init_script("window.chrome ??= {}; window.chrome.webview = {postMessage: m => window.uiReady = m}")
         page.goto(url)
         f = page.locator
         f("#list button").first.wait_for()
         f("#wizard[open]").wait_for()
+        page.wait_for_function("() => window.uiReady === 'studio.ui.ready'")
         f("#cancel-setup").click()
         f("#setup").click()
         f("#skip-setup").click()
@@ -46,6 +48,14 @@ with sync_playwright() as pw:
         shot("overview")
         f("#atlas-open").click()
         assert f(".atlas-card").count() == 13
+        assert f(".classic-options button").count() == 7
+        assert page.evaluate("D.Legacy.length===10")
+        for i in range(7):
+            f(".classic-options button").nth(i).evaluate("b=>b.click()")
+            assert page.evaluate("p.ID.startsWith('user-') && p.Name.endsWith(' · Classic') && dirty && D.DB.Profiles.length===10")
+            assert page.evaluate("oriented(p,'landscape').C.orientation==='landscape'")
+            page.evaluate("choose(D.DB.Profiles[8])")
+            f("#atlas-open").click()
         f(".atlas-card").first.click()
         assert page.evaluate("p.ID.startsWith('user-') && dirty && D.DB.Profiles.length===10 && !p.ShowSpectrum")
         f("#orientation").select_option("landscape")

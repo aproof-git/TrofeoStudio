@@ -165,7 +165,7 @@ const english = {
   "Studio-Aufgabe ": "Studio startup task · ",
   "einrichten oder ersetzen?": "create or replace?",
   "Autostart geändert": "Autostart updated",
-  "Das Schließen des Tabs lässt Studio weiterlaufen. Ein erneuter Start öffnet die Oberfläche. Studio beenden stoppt auch den eigenen Treiber.": "Closing the tab leaves Studio running. Launch it again to reopen the interface. Quit Studio also stops the driver it started.",
+  "Das Schließen des Fensters oder Tabs lässt Studio weiterlaufen. Ein erneuter Start öffnet die Oberfläche. Studio beenden stoppt auch den eigenen Treiber.": "Closing the window or tab leaves Studio running. Launch it again to reopen the interface. Quit Studio also stops the driver it started.",
   "Fenster schließen lässt Studio weiterlaufen. Erneuter EXE-Start öffnet die Oberfläche. „Studio beenden“ stoppt den Hintergrunddienst.": "Closing the window leaves Studio running. Run the EXE again to reopen the interface. Quit Studio stops the background service.",
   "Template-Editor": "Template editor",
   "Als Ebenen laden": "Load as layers",

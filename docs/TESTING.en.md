@@ -2,6 +2,21 @@
 
 # Testing and acceptance
 
+## 1.7 · Desktop window acceptance criteria
+
+The Windows CI job launches the packaged editor if WebView2 is available and checks its readiness signal. Screenshots use example data. USB output requires physical hardware.
+
+| Scenario | Expected behavior |
+|---|---|
+| First launch | One window opens without a separate browser tab. Setup works in German and English. |
+| Second launch | The existing window gains focus. Only one Studio instance runs. |
+| Silent launch | Autostart with `--silent` opens neither a window nor a tab. |
+| Browser mode | Both interfaces share profiles, media and backups. |
+| Upgrade | A copy of the 1.6 library retains sensor mappings, custom media and both Atlas orientations. |
+| Usability | Keyboard focus stays visible. Save and Apply remain accessible at 1280 × 720 with scaling up to 150%. |
+| Shutdown | Studio and the LCD renderer can be stopped independently. |
+| External links | Documentation opens in the default browser. The local session address stays inside Studio. |
+
 ## 1.6 · Atlas
 
 Extract to a new folder. Use an empty data directory to check all 13 designs in both orientations and languages. Switch to custom media. Use a copy of an earlier library to verify the backup and restart twice to check for duplicates. Compare preview, PNG and physical LCD separately.

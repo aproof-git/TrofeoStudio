@@ -1,6 +1,8 @@
 **Deutsch** · [English](SYSTEM.en.md)
 
-# System und Einrichtung in Trofeo Studio 1.6
+# System und Einrichtung in Trofeo Studio 1.7
+
+[Desktop-Modus](DESKTOP.md) · Ab 1.7 lässt das Schließen des Fensters Studio im Hintergrund weiterlaufen.
 
 [Startseite](../README.md) · [Sensoren](SENSORS.md) · [Linux](Linux.md) · [Testanleitung](TESTING.md)
 

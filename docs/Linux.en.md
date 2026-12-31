@@ -1,25 +1,25 @@
 [Deutsch](Linux.md) · **English**
 
-# Trofeo Studio on Linux · 1.6
+# Trofeo Studio on Linux · 1.7
 
 Manage autostart under [System](SYSTEM.en.md).
 
-The 1.6.0 binaries target x86_64 with glibc 2.39 or later. Check with `ldd --version`. Build locally for older libraries. Use a graphical session with logind. For audio use PulseAudio or the PulseAudio interface of PipeWire. FFmpeg handles video and playerctl supplies optional media information.
+The 1.7.0 binaries target x86_64 with glibc 2.39 or later. Check with `ldd --version`. Build locally for older libraries. Use a graphical session with logind. For audio use PulseAudio or the PulseAudio interface of PipeWire. FFmpeg handles video and playerctl supplies optional media information.
 
 ## Start
 
 On Debian-based systems install the runtime libraries and extract the package. Verify all hashes before starting.
 
 ```bash
-sudo apt install libudev1 libpulse0 xdg-utils
+sudo apt install libudev1 libpulse0 xdg-utils libwebkit2gtk-4.1-0
 mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.6.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.7.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
 cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ./trofeo-studio
 ```
 
-Studio prints a private session URL. Use `--no-browser` to skip opening the browser. A second launch with the same data folder reopens the existing session. Ctrl+C stops Studio and its renderer. Closing the tab leaves them running.
+[Desktop mode](DESKTOP.en.md) · Desktop Edition uses WebKitGTK 4.1. Use `--browser` to open a browser or `--no-browser` to print the private session URL only. Launch again with the same data directory to activate the running session.
 
 ## USB access
 

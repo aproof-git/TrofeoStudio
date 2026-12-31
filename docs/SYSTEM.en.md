@@ -1,6 +1,8 @@
 [Deutsch](SYSTEM.md) · **English**
 
-# System and setup in Trofeo Studio 1.6
+# System and setup in Trofeo Studio 1.7
+
+[Desktop mode](DESKTOP.en.md) · In 1.7, closing the window leaves Studio running in the background.
 
 [Home](../README.en.md) · [Sensors](SENSORS.en.md) · [Linux](Linux.en.md) · [Testing](TESTING.en.md)
 

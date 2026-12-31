@@ -120,3 +120,42 @@ func libraryDefaults(d DB) []Profile {
 	}
 	return defaults
 }
+
+// Only refresh exact factory layouts. The active LCD snapshot changes on Apply.
+var atlas16Layouts = map[string]string{
+	"394af573889bc056450d97136f53a4de3a6e8fd823080a08fd21b1b4e76bab4a": "allstars.wide.layout",
+	"fcb6de1bc5ab2bd57f61f6b1ed01289baedfce879afe0856cea7ded1d2a4750f": "apex.layout",
+	"f0f8818a2c3956075106716effb3ea50cf12f732f88ef688aeb223ae73a046d2": "apex.wide.layout",
+	"624f99a3594f0f07b4f70c13e9af45defd80af6ce7408f62fb0a7cc3bf091947": "aura.layout",
+	"47b38bba326a3e8ad9ad304022438025a4406c9fdbf3227a80d4bc1ca52aaa48": "aura.wide.layout",
+	"4d9bfcd1f06bd6362b0b9401ab4f4728f498975791dc0c5d538ac5119e228647": "duel.layout",
+	"c2089d0d805aa48b4895c1d691a724837ecc822b7ff60a17e552b7646df0cf02": "duel.wide.layout",
+	"325010c0f20ad87de26ce11e04be79716357b949d9ab07a0f0877a50361af7ee": "ember.layout",
+	"21ef4e92a63273b4b07bdc0b46b04b211889c9567d5f499204b1838d82a77d77": "ember.wide.layout",
+	"7fb98ae9c868940813c19dfaf5f3af2a93d63c22c30f53c14790d026e0c7de24": "glacier.layout",
+	"da67dea36bee4979461db2ae46b2dbd748b4ade64ee50046b428cec50c5bcaa5": "ion.layout",
+	"929983973ba97b97c2691fd8f3fa878fa9fee0d98638be0b8e7b9c448657eda7": "ion.wide.layout",
+	"d54309396311502d8195d4015ed424a822d886f43d3452cddfa415c11f748ed4": "meadow.layout",
+	"3099d0698271dc34da6cbe6cc816051487e9b26c3d567218fdabab2d14a0e8a2": "prism.wide.layout",
+	"fc1084694d637a0c672a09aab0133f4dcaf34b4057e3f11c2f01f868cb0c61c5": "raptor.wide.layout",
+	"f8603be0a01b88409b9be480dbed1b9d7091491b5fdf14e477fe387f659d6ff6": "rooms.layout",
+}
+
+func refreshAtlasLayouts(profiles []Profile) bool {
+	changed := false
+	refresh := func(layout *string) {
+		if file, ok := atlas16Layouts[digest(*layout)]; ok {
+			if next := templateText("atlas/" + file); next != "" && next != *layout {
+				*layout = next
+				changed = true
+			}
+		}
+	}
+	for i := range profiles {
+		refresh(&profiles[i].Layout)
+		if profiles[i].Other != nil {
+			refresh(&profiles[i].Other.Layout)
+		}
+	}
+	return changed
+}

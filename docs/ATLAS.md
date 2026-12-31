@@ -1,13 +1,15 @@
 **Deutsch** · [English](ATLAS.en.md)
 
-# Atlas Edition · 1.6.0
+# Atlas · Desktop Edition 1.7.0
+
+Studio entfernt die gestrichelten Zierlinien aus unveränderten Atlas-Layouts. Es prüft Hoch- und Querformat einzeln, auch bei Kopien. Eigene Layoutänderungen bleiben erhalten. Vor der Umstellung sichert Studio die Bibliothek unter `StudioData/Backup/*-pre-1.7.json`. Mit **Auf LCD anwenden** aktualisierst du das aktive Display.
 
 ## Ein Profil verwenden
 
-Entpacke das [Paket für dein System](../README.md#stabile-downloads--160) vollständig in einen neuen Ordner. Starte Studio und wähle links ein Profil. Die 13 Atlas-Profile sind mit allen 26 GIFs im Download enthalten.
+Entpacke das [Paket für dein System](../README.md#stabile-downloads--170) vollständig in einen neuen Ordner. Starte Studio und wähle links ein Profil. Die 13 Atlas-Profile sind mit allen 26 GIFs im Download enthalten.
 
 1. Wähle über der Vorschau **Hochformat** oder **Querformat**. Prüfe, ob das Motiv und die Messwerte zum Einbau des Panels passen.
-2. Unter **Vorlagen** erstellst du eine eigene Kopie. Dort findest du unter **Klassische Vorlagen** auch die zehn bisherigen Designs. Das klassische **Horizon Pro** und **Horizon** aus Atlas sind getrennte Vorlagen.
+2. Unter **Vorlagen → Klassische Vorlagen** findest du sieben bearbeitbare Alternativen. Bestehende Profile einschließlich Horizon Pro bleiben erhalten.
 3. Prüfe die [Sensorzuordnung](SENSORS.md). Aktiviere bei Bedarf unter **Profil → Leistung & Audio** das Audiospektrum. Die Einstellung gilt für beide Ausrichtungen.
 4. **Speichern** behält den Entwurf. Mit **Auf LCD anwenden** überträgst du ihn auf das Display.
 

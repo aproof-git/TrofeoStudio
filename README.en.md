@@ -1,6 +1,8 @@
 [Deutsch](README.md) · **English**
 
-# Trofeo Studio 1.6.0
+# Trofeo Studio 1.7.0 · Desktop Edition
+
+[Desktop mode](docs/DESKTOP.en.md) · Studio opens in its own window on Windows and Linux. Close the window to keep Studio running. Use **Quit Studio** to exit. Choose `--browser` to use your default browser.
 
 ![Trofeo Studio — designed for Thermalright Trofeo Vision 9.16](docs/branding/banner.svg)
 
@@ -11,9 +13,9 @@
 ![Platforms](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux%20x86__64-16766b)
 ![Vendor: Thermalright](https://img.shields.io/badge/vendor-Thermalright-7863ef)
 
-Design dashboards for the Thermalright Trofeo Vision 9.16 in a local browser. Arrange temperatures, fan speeds and game FPS in portrait or landscape, save profiles and send a dashboard to the display over USB.
+Design dashboards for the Thermalright Trofeo Vision 9.16 in Studio. Arrange temperatures, fan speeds and game FPS in portrait or landscape, save profiles and send a dashboard to the display over USB.
 
-**Atlas Edition** · [Atlas and upgrades](docs/ATLAS.en.md)
+**Atlas** · [Atlas and upgrades](docs/ATLAS.en.md)
 
 In custom layouts with a spectrum layer, enable **Profile → Performance & audio → Show audio spectrum**. It starts off, including for earlier drafts. The setting covers both orientations of this profile. Adding a spectrum layer in the editor enables it. Hiding it keeps your layers intact. Apply the profile to change the LCD. The music screen has its own setting.
 
@@ -24,8 +26,8 @@ Keep the entire package together. Each folder under `BG/Atlas` contains `portrai
 <details>
 <summary><strong>Contents</strong></summary>
 
-- [New in 1.6](#new-in-16)
-- [Stable downloads · 1.6.0](#stable-downloads--160)
+- [New in 1.7](#new-in-17)
+- [Stable downloads · 1.7.0](#stable-downloads--170)
 - [Quick start](#quick-start)
 - [Compatibility](#compatibility)
 - [Profiles](#profiles)
@@ -41,7 +43,11 @@ Keep the entire package together. Each folder under `BG/Atlas` contains `portrai
 
 </details>
 
-## New in 1.6
+## New in 1.7
+
+The desktop window remembers its position. The tray menu can reopen the editor or launch the browser. Windows restores a valid active LCD profile on startup. The template picker offers seven Classic designs.
+
+Studio removes decorative dashes from unchanged Atlas layouts in both orientations. It compares each orientation separately, including copies. Custom layouts stay intact. Before updating, Studio saves the library to `StudioData/Backup/*-pre-1.7.json`. Use **Apply to LCD** to update the active display.
 
 13 animated profiles for Windows and Linux. Each orientation loads its own artwork automatically.
 
@@ -49,7 +55,7 @@ Keep the entire package together. Each folder under `BG/Atlas` contains `portrai
 
 ### Setup and system
 
-**Windows x64 and Linux x86_64** · [Packages and checksums](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.6.0)
+**Windows x64 and Linux x86_64** · [Packages and checksums](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.7.0)
 
 [Setup and System](docs/SYSTEM.en.md) · [Sensors](docs/SENSORS.en.md) · [Linux](docs/Linux.en.md) · [Tests](docs/TESTING.en.md) · [Changes](CHANGELOG.en.md)
 
@@ -65,14 +71,14 @@ Keep the entire package together. Each folder under `BG/Atlas` contains `portrai
 
 Choose **Deutsch** or **English** in the header. After setup Studio stores the language in `StudioData/profiles.json`. Earlier installations use `StudioData/language.txt`. Changing the interface language leaves your draft, LCD language, profile names, sensor IDs and configuration keys intact. See [Intel and Radeon testing](docs/SENSORS.en.md#intel-and-radeon) for hardware-specific limitations. Screenshots use sample data.
 
-## Stable downloads · 1.6.0
+## Stable downloads · 1.7.0
 
 | System | Package | Setup |
 |---|---|---|
-| Windows x64 | [ZIP](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.6.0/TrofeoStudio-1.6.0-Windows-x64.zip) | [Windows](#windows) |
-| Linux x86_64 | [TAR.GZ](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.6.0/TrofeoStudio-1.6.0-Linux-x86_64.tar.gz) | [Linux](#linux) |
+| Windows x64 | [ZIP](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.7.0/TrofeoStudio-1.7.0-Windows-x64.zip) | [Windows](#windows) |
+| Linux x86_64 | [TAR.GZ](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.7.0/TrofeoStudio-1.7.0-Linux-x86_64.tar.gz) | [Linux](#linux) |
 
-[SHA-256 checksums](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.6.0/SHA256SUMS.txt) · [All releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Changes](CHANGELOG.en.md) · [Roadmap](docs/ROADMAP.en.md) · [Contributing](CONTRIBUTING.en.md) · [Builds and releases](docs/RELEASE.en.md)
+[SHA-256 checksums](https://github.com/aproof-git/TrofeoStudio/releases/download/v1.7.0/SHA256SUMS.txt) · [All releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Changes](CHANGELOG.en.md) · [Roadmap](docs/ROADMAP.en.md) · [Contributing](CONTRIBUTING.en.md) · [Builds and releases](docs/RELEASE.en.md)
 
 ![Horizon Pro in portrait mode](docs/screenshots/overview-en.png)
 
@@ -86,7 +92,7 @@ Extract the complete package to a permanent writable folder. Keep Studio and its
 
 The Windows executable is unsigned and requests administrator privileges. Extract it into a writable directory where only trusted users can modify files.
 
-On Windows 11 x64, verify the [package hashes](docs/RELEASE.en.md), then start `TrofeoStudio.exe`. The browser opens locally. Keep `trofeo_lcd.exe` beside Studio. For hardware readings, enable the local web server in [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor). Close other software controlling the display.
+On Windows 11 x64, verify the [package hashes](docs/RELEASE.en.md), then start `TrofeoStudio.exe`. Windows uses WebView2 for the editor. Keep `trofeo_lcd.exe` beside Studio. For hardware readings, enable the local web server in [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor). Close other software controlling the display.
 
 ### Linux
 
@@ -94,7 +100,7 @@ Use a graphical session with glibc 2.39 or newer, libudev and libpulse. See the 
 
 ```bash
 mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.6.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.7.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
 cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ```
@@ -115,13 +121,13 @@ Check that every file passes verification. Run `./trofeo-studio` as your normal 
 | Target device | Thermalright Trofeo Vision 9.16 |
 | USB ID | `0416:5408` |
 | Resolution | 1920 × 462 landscape; 462 × 1920 portrait |
-| Built-in profiles | 10, each with both orientations |
+| Built-in profiles | 13 Atlas profiles and seven Classic choices, each with both orientations |
 
 The upstream renderer also supports the Trofeo Vision 11.3 and 6.86. Studio layouts and previews target the 9.16; other panel sizes may require adjustments. Practical tests used AMD Ryzen and NVIDIA GeForce. Intel and Radeon hardware validation remains open; see the [roadmap](docs/ROADMAP.en.md).
 
 | Component | Windows x64 | Linux x86_64 |
 |---|---|---|
-| Editor and profiles | Local browser | Local browser |
+| Editor and profiles | WebView2 or browser | WebKitGTK or browser |
 | Renderer | Bundled 3.20.0 executable | Native Rust build |
 | Sensor sources | Local LHM server | hwmon, optional NVML or nvidia-smi, local LHM |
 | Game FPS | Renderer FPS monitor | MangoHud or external file |
@@ -158,16 +164,15 @@ Weather and other online renderer features may contact external services. Defaul
 
 | Profile | Focus |
 |---|---|
-| 01 Duel | Compare CPU and GPU temperatures and load alongside FPS |
-| 02 Apex | Large FPS readout with a colour scale |
-| 03 Prism | Gaming metrics and an optional audio spectrum |
-| 04 Focus | Clock, system load and disk activity |
-| 05 Original | Neon layout with CPU clock and GPU power |
-| 06 Mood Gaming | Compact game metrics over your artwork |
-| 07 Mood Focus | Time, date, networking and resources over your background |
-| 08 Thermal | Sixteen tiles for temperatures, cooling, power and FPS |
-| 09 Horizon Pro | Current and peak readings for CPU, GPU, cooling, RAM and drives |
-| 10 Neon | Temperatures and clock speeds from CPU and GPU sensors |
+| **Frame rate** | Large FPS readout with a colour scale |
+| **System load** | Clock, system load and disk activity |
+| **Game overlay** | Compact game metrics over your artwork |
+| **Clock & network** | Time, date, networking and resources over your background |
+| **Cooling** | Sixteen tiles for temperatures, cooling, power and FPS |
+| **Sensors & peaks** | Current and peak readings for CPU, GPU, cooling, RAM and drives |
+| **Temperature & clocks** | Temperatures and clock speeds from CPU and GPU sensors |
+
+Existing libraries and all ten legacy layouts remain supported.
 
 **Duplicate profile** copies the layout and sensor choices with logging disabled. **Reset** restores both built-in orientations in the draft. To delete a custom profile, activate another one first.
 
@@ -238,7 +243,7 @@ Each application starts a new session. If neither dynamic Studio placeholders no
 
 ## Autostart
 
-In 1.6, open **System** for status and controls. In 1.3.0, use **Checks**.
+In 1.7, open **System** for status and controls. In 1.3.0, use **Checks**.
 
 Apply a profile first. Closing the browser leaves Studio running. Launch Studio again to reopen the interface.
 
