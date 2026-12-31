@@ -81,7 +81,7 @@ function systemCenter() {
   }
   function showPoints(data) {
     points.replaceChildren()
-    const kinds={manual:t('Manuell','Manual'),restore:t('Vor Wiederherstellung','Before restore'),setup:t('Vor Einrichtung','Before setup'),apply:t('Vor Übernahme','Before apply')}
+    const kinds={profiles:t('Vor Profiländerung','Before profile change'),manual:t('Manuell','Manual'),restore:t('Vor Wiederherstellung','Before restore'),setup:t('Vor Einrichtung','Before setup'),apply:t('Vor Übernahme','Before apply')}
     const bar=row(points)
     const clean=()=>{
       if(!dirty&&!rawBad)return true

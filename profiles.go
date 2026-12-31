@@ -25,6 +25,7 @@ type Profile struct {
 	LocalActivation       bool `json:",omitempty"`
 }
 type DB struct {
+	Archived       map[string]bool           `json:",omitempty"`
 	Setup          string                    `json:",omitempty"`
 	StudioLanguage string                    `json:",omitempty"`
 	Defaults       map[string]SensorDefaults `json:",omitempty"`

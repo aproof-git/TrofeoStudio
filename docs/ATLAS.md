@@ -9,7 +9,7 @@ Studio entfernt die gestrichelten Zierlinien aus unveränderten Atlas-Layouts. E
 Entpacke das [Paket für dein System](../README.md#stabile-downloads--170) vollständig in einen neuen Ordner. Starte Studio und wähle links ein Profil. Die 13 Atlas-Profile sind mit allen 26 GIFs im Download enthalten.
 
 1. Wähle über der Vorschau **Hochformat** oder **Querformat**. Prüfe, ob das Motiv und die Messwerte zum Einbau des Panels passen.
-2. Unter **Vorlagen → Klassische Vorlagen** findest du sieben bearbeitbare Alternativen. Bestehende Profile einschließlich Horizon Pro bleiben erhalten.
+2. Die sieben Classic-Designs findest du ausschließlich unter **Vorlagen → Klassische Vorlagen**. Erst beim Speichern entsteht ein persönliches Profil.
 3. Prüfe die [Sensorzuordnung](SENSORS.md). Aktiviere bei Bedarf unter **Profil → Leistung & Audio** das Audiospektrum. Die Einstellung gilt für beide Ausrichtungen.
 4. **Speichern** behält den Entwurf. Mit **Auf LCD anwenden** überträgst du ihn auf das Display.
 
@@ -25,6 +25,6 @@ Jedes Motiv hat zwei eigene Dateien. Bei Duel lädt Studio im Hochformat `BG/Atl
 
 Beende Studio und Renderer. Sichere den vollständigen Datenordner einschließlich `BG`. Eine [Profilsicherung](SYSTEM.md) enthält keine Medien. Bei einem separaten Datenordner kopiert Studio fehlende Atlas-Dateien und lässt vorhandene Dateien unverändert.
 
-Bei einer bisherigen Standardbibliothek mit Duel an erster Stelle stellt Studio die Atlas-Profile vor die bisherigen Einträge. Vor der Änderung legt es `StudioData/Backup/*-pre-1.6.json` an. Die klassischen Standardprofile erkennst du am Zusatz „· Classic“. Das Update überträgt keinen Entwurf aufs LCD.
+Nach einer Sicherung entfernt Studio unveränderte, inaktive Classic-Standardprofile. Angepasste und aktive Altprofile bleiben als persönliche Profile erhalten.
 
-**Nur klassische Profile sichtbar?** Prüfe zuerst, ob du das komplette Paket entpackt hast. Kontrolliere die beiden Dateien je Motiv im Datenordner, unter Linux auch die Großschreibung. Sichere eigene Dateien vor dem Ersetzen und starte Studio erneut. Eine unvollständige Sammlung kann dazu führen, dass eine neue Bibliothek mit klassischen Profilen startet.
+**Motiv fehlt?** Prüfe beide GIF-Dateien im Ordner des Motivs und die Großschreibung unter Linux. Wähle das Motiv unter Vorlagen erneut aus.

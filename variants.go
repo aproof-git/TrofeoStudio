@@ -104,6 +104,9 @@ func upgrade(d *DB) bool {
 }
 func (p Profile) activeFile() string {
 	old := parseConf(contents("trofeo.conf"))["layout"]
+	if id, ok := strings.CutPrefix(p.ID, "user-legacy-"); ok && idRE.MatchString(id) && (old == "xs-"+id || old == "xs-x3d-"+id || (id == "neon" && old == "xs-neon-x3d")) {
+		return "layouts/" + old + ".layout"
+	}
 	if old == "xs-x3d-"+p.ID || (p.ID == "neon" && old == "xs-neon-x3d") {
 		return "layouts/" + old + ".layout"
 	}

@@ -6,7 +6,7 @@ import "testing"
 
 func TestSensorDefaults(t *testing.T) {
 	fixture(t)
-	p := factory()[0]
+	p := atlasDefaults()[0]
 	p.C["lhm_cpu_fan"] = "Fan #1"
 	p.Top = "Fan #3"
 	p.Bindings = map[string]string{"PUMP": "fan6", "HOT": "off", "CPU_W": "package"}
@@ -22,7 +22,7 @@ func TestSensorDefaults(t *testing.T) {
 			t.Fatal(draft.Name)
 		}
 	}
-	q := factory()[1]
+	q := atlasDefaults()[1]
 	q.Bindings = map[string]string{"PUMP": "other", "HOT": "@auto"}
 	q.C["lhm_cpu_fan"] = "Fan #2"
 	if err := persist(q, "apply"); err != nil {
@@ -32,7 +32,7 @@ func TestSensorDefaults(t *testing.T) {
 	if a.Bindings["PUMP"] != "other" || a.Bindings["HOT"] != "" || a.Bindings["CPU_W"] != "package" || a.pins()["RAD"] != "Fan #2" || db.Profiles[1].Bindings["HOT"] != "@auto" {
 		t.Fatal(a.Bindings)
 	}
-	other := factory()[2]
+	other := atlasDefaults()[2]
 	other.C["lhm_url"] = "http://127.0.0.1:1234"
 	if len(db.resolveSensors(other).Bindings) != 0 {
 		t.Fatal("endpoint leak")
@@ -54,7 +54,7 @@ func TestSensorDefaults(t *testing.T) {
 
 func TestGlobalActivation(t *testing.T) {
 	fixture(t)
-	p := factory()[0]
+	p := atlasDefaults()[0]
 	p.C["lhm"] = "true"
 	if err := persist(p, "global"); err != nil {
 		t.Fatal(err)
@@ -88,7 +88,7 @@ func TestGlobalActivation(t *testing.T) {
 	if err := persist(q, "save"); err != nil || db.resolveSensors(db.Profiles[1]).C["lhm"] != "true" {
 		t.Fatal("inherit again", err)
 	}
-	other := factory()[3]
+	other := atlasDefaults()[3]
 	other.C["lhm_url"] = "http://127.0.0.1:1234"
 	if db.resolveSensors(other).C["lhm"] != "false" {
 		t.Fatal("endpoint leak")

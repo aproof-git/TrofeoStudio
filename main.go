@@ -90,28 +90,28 @@ func load() error {
 	b, e := os.ReadFile(dbfile)
 	if os.IsNotExist(e) {
 		defaults := atlasDefaults()
-		if len(defaults) == 0 {
-			defaults = factory()
-		}
 		return save(DB{Profiles: defaults, Setup: "pending"})
 	}
 	if e != nil {
 		return e
 	}
-	if json.Unmarshal(b, &db) != nil || len(db.Profiles) == 0 {
+	var loaded DB
+	if json.Unmarshal(b, &loaded) != nil || !loaded.archiveValid() {
 		return fmt.Errorf("StudioData/profiles.json beschädigt. Bitte Sicherung wiederherstellen.")
 	}
+	db = loaded
 	changed := upgrade(&db)
-	if db.Profiles[0].ID == "duel" {
-		if a := atlasDefaults(); len(a) > 0 {
-			db.Profiles = append(a, db.Profiles...)
-			changed = true
-		}
-	}
 	suffix := "-pre-1.6.json"
 	if refreshAtlasLayouts(db.Profiles) {
 		changed = true
 		suffix = "-pre-1.7.json"
+	}
+	if d, migrated := migrateLibrary(db); migrated {
+		// Preserve the original before replacing any old defaults.
+		if err := saveManaged(d); err != nil {
+			return fmt.Errorf("Classic migration / Profilübernahme: %w", err)
+		}
+		return checkActive()
 	}
 	if changed {
 		if e := write(data+"Backup/"+time.Now().Format("20060102-150405.000000000")+suffix, string(b)); e != nil {
@@ -121,6 +121,9 @@ func load() error {
 			return e
 		}
 	}
+	return checkActive()
+}
+func checkActive() error {
 	if db.Active != nil && (!current() || validate(*db.Active) != nil) {
 		db.Active = nil
 		issue = "Extern geänderte Konfiguration oder fehlendes Medium. Profil erneut anwenden."
@@ -379,7 +382,12 @@ func persist(p Profile, op string) error {
 			return fmt.Errorf("Standardprofil oder gerade aktiv")
 		}
 		d.Profiles = slices.Delete(d.Profiles, i, i+1)
-		return save(d)
+		d.Archived = maps.Clone(db.Archived)
+		delete(d.Archived, p.ID)
+		return saveManaged(d)
+	}
+	if (i < 0 && !strings.HasPrefix(p.ID, "user-")) || d.Archived[p.ID] {
+		return fmt.Errorf("profile.protected")
 	}
 	if p.C == nil {
 		return fmt.Errorf("Profilkonfiguration fehlt")
@@ -583,10 +591,13 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 			lang = db.StudioLanguage
 		}
 		root, _ := os.Getwd()
-		return map[string]any{"DataDir": root, "UILanguage": lang, "FPSLaunch": fpsLaunch, "Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Atlas": atlas(), "Legacy": factory(), "Factory": libraryDefaults(db), "Log": logfile}, nil
-	case "save", "apply", "delete", "global", "clearGlobal":
+		return map[string]any{"DataDir": root, "UILanguage": lang, "FPSLaunch": fpsLaunch, "Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "Driver": running(), "Atlas": atlas(), "Classic": classicTemplates(), "Factory": atlasDefaults(), "Log": logfile}, nil
+	case "save", "apply", "delete", "global", "clearGlobal", "manage":
 		if q.Version != db.Version {
 			return nil, fmt.Errorf("In anderem Fenster geändert · neu laden")
+		}
+		if op == "manage" {
+			return nil, manageProfile(q.Mode, p)
 		}
 		return nil, persist(p, op)
 	case "validate":

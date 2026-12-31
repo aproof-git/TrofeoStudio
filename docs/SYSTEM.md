@@ -53,3 +53,5 @@ Das Entfernen wirkt ab der nächsten Anmeldung. Mit **trofeo_lcd.exe beenden** b
 ## Atlas
 
 [Atlas und Update](ATLAS.md) · Entpacke auch den Ordner `BG/Atlas`. Sichere vor Updates das gesamte Datenverzeichnis mit allen Medien.
+
+[Profile verwalten](PROFILES.md) · Auch die Profilverwaltung nutzt die Sicherungen und die Aufbewahrungsgrenze im Systembereich.

@@ -95,3 +95,5 @@ Der Browserlauf verwendet eine isolierte Kopie des Testservers. Die Screenshots 
 ## 1.8 · [Installation](INSTALL.md)
 
 CI prüft Installation, erneute Installation und Entfernung. Auf echter Hardware zusätzlich ein Profil speichern, nach dem Update erneut laden und auf das LCD anwenden.
+
+[Profile verwalten](PROFILES.md) · Ein Profil archivieren, neu starten und wiederherstellen. Bei einem Upgrade nur Atlas und persönliche Profile in der Liste erwarten. Unter Vorlagen sieben Classic-Optionen prüfen.

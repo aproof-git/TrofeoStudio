@@ -19,7 +19,7 @@ const backupDir = data + "Backup/"
 const retentionFile = data + "retention"
 const journal = data + "restore.pending"
 
-var backupName = regexp.MustCompile(`^[0-9]{8}-[0-9]{6}\.[0-9]{9}-v1-(manual|apply|setup|restore)$`)
+var backupName = regexp.MustCompile(`^[0-9]{8}-[0-9]{6}\.[0-9]{9}-v1-(manual|apply|setup|restore|profiles)$`)
 
 type recoveryPoint struct {
 	ID, Kind string
@@ -150,7 +150,7 @@ func trimPoints() error {
 }
 func validateLibrary(d DB) error {
 	factoryProfiles := libraryDefaults(d)
-	if len(d.Profiles) < len(factoryProfiles) {
+	if !d.archiveValid() || len(d.Profiles) < len(factoryProfiles) {
 		return errors.New("backup.invalid")
 	}
 	seen := map[string]bool{}
@@ -237,6 +237,7 @@ func restoreWith(id string, put func(string, string) error) error {
 	if e = validateLibrary(d); e != nil {
 		return e
 	}
+	d, _ = migrateLibrary(d)
 	if db.Active != nil && !current() {
 		return errors.New("backup.external")
 	}

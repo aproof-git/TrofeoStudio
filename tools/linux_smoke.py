@@ -22,12 +22,12 @@ def run(root, exe):
                 raise RuntimeError(ex.read().decode()) from ex
         state=api('state')
         assert state['Platform']=='linux' and not state['Offline']
-        assert len(state['Factory'])==10
+        assert len(state['Factory'])==13 and len(state['Classic'])==7
         assert subprocess.check_output([exe,'--no-browser','--data-dir',str(root)],text=True,timeout=10).strip()==url
         assert api("scan",P=state['Factory'][0]) is not None
         original=(root/'trofeo.conf').read_bytes()
         (root/'BG'/'test.gif').write_bytes(base64.b64decode("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="))
-        for p in state['Factory']:
+        for p in state['Factory'] + state['Classic']:
             assert p['C']['lhm_url']=='hwmon'
             if p['ID']=='mood-game':
                 p["C"]["background"]="BG/test.gif"

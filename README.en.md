@@ -2,6 +2,8 @@
 
 # Trofeo Studio 1.8.0-dev
 
+[Manage profiles](docs/PROFILES.en.md) · Search, rename and archive profiles. After backing up the library, Studio removes unchanged, inactive Classic defaults. Customized and active legacy profiles become personal profiles.
+
 [Install and update](docs/INSTALL.en.md) · Windows Setup and Linux installation with optional desktop shortcuts. The portable downloads below are for 1.7.
 
 [Desktop mode](docs/DESKTOP.en.md) · Studio opens in its own window on Windows and Linux. Close the window to keep Studio running. Use **Quit Studio** to exit. Choose `--browser` to use your default browser.
@@ -23,7 +25,7 @@ In custom layouts with a spectrum layer, enable **Profile → Performance & audi
 
 **Atlas · 13 profiles** — With the complete artwork pack, Studio loads these profiles and their animated backgrounds automatically. Select a profile in the sidebar. Switch orientation above the preview to load the matching GIF. **Templates** opens an editable copy. **Apply to LCD** activates it.
 
-Keep the entire package together. Each folder under `BG/Atlas` contains `portrait.gif` (462 × 1920) and `landscape.gif` (1920 × 462). On first launch with this pack, Studio adds Atlas ahead of the existing profiles and backs up the old library. Studio preserves existing files and your active LCD profile. Without a complete pack, new libraries start with the classic set.
+Keep the entire package together. Each folder under `BG/Atlas` contains `portrait.gif` (462 × 1920) and `landscape.gif` (1920 × 462). After backing up the library, Studio removes unchanged, inactive Classic defaults. Customized and active legacy profiles become personal profiles.
 
 <details>
 <summary><strong>Contents</strong></summary>
@@ -174,7 +176,7 @@ Weather and other online renderer features may contact external services. Defaul
 | **Sensors & peaks** | Current and peak readings for CPU, GPU, cooling, RAM and drives |
 | **Temperature & clocks** | Temperatures and clock speeds from CPU and GPU sensors |
 
-Existing libraries and all ten legacy layouts remain supported.
+After backing up the library, Studio removes unchanged, inactive Classic defaults. Customized and active legacy profiles become personal profiles.
 
 **Duplicate profile** copies the layout and sensor choices with logging disabled. **Reset** restores both built-in orientations in the draft. To delete a custom profile, activate another one first.
 
@@ -318,7 +320,7 @@ Get-FileHash .\dist\trofeo_lcd.exe -Algorithm SHA256
 
 ### Tests and documentation
 
-The [CI workflow](.github/workflows/ci.yml) tests Go on Windows and Linux, checks JavaScript, Rust and the Windows cross-build, and provides both packages as artifacts. The Linux job builds the native renderer and checks PNG output for all ten classic profiles in both orientations. Windows process startup, UAC, scheduled tasks and physical USB output require separate target-system tests.
+The [CI workflow](.github/workflows/ci.yml) tests Go on Windows and Linux, checks JavaScript, Rust and the Windows cross-build, and provides both packages as artifacts. The Linux job builds the native renderer and checks PNG output for 13 Atlas profiles and seven Classic templates in both orientations. Windows process startup, UAC, scheduled tasks and physical USB output require separate target-system tests.
 
 ```bash
 go vet ./...
