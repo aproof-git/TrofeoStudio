@@ -16,3 +16,9 @@ For offline testing, `./trofeo-display.exe preview portrait panel.jpg` creates a
 Candidates are 0416:5408 and 0416:5409. Only model bytes 1 through 3 are allowed for this test. Other responses, multiple candidates or ambiguous bulk endpoints block image transfer. Process checks recognize common names and cannot replace coordination with other applications.
 
 Protocol reference [haven80’s trofeo-lcd-rs](../linux/renderer/src/lib.rs) credits thermalright-trcc-linux. The prototype uses rusb, libusb and jpeg-encoder. See [Cargo.lock](../display/Cargo.lock) for versions.
+
+## Live test on the 9.16
+
+After the single frame succeeds, keep the renderer stopped and run `./trofeo-display.exe live trofeo-9.16 portrait`. Use `landscape` for horizontal mounting. The tool starts up to 300 frames in 30 seconds at up to 10 fps. A pending transfer may take longer. USB errors stop the test. Apply your profile again afterwards.
+
+The tool polls `http://127.0.0.1:8085/data.json` locally every two seconds. It uses the highest recognized Celsius reading in each category, CPU Package or Core (Tctl/Tdie) for CPU and GPU Core for GPU. Dashes indicate missing or stale data. Without LibreHardwareMonitor, for example on Linux, the counter and progress bar still run. This test does not use Studio mappings or Linux hwmon.

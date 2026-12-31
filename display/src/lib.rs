@@ -38,7 +38,20 @@ fn packetize(pid: u16, jpeg: &[u8]) -> Result<Vec<u8>> {
     Ok(wire)
 }
 pub fn transfer(io: &impl Bulk, pid: u16, portrait: bool) -> Result<usize> {
-    let wire = packetize(pid, &chart(portrait)?)?;
+    let jpeg = chart(portrait)?;
+    session(io, pid, || Ok(Some(jpeg.clone())), 1)
+}
+
+pub fn session(
+    io: &impl Bulk,
+    pid: u16,
+    mut next: impl FnMut() -> Result<Option<Vec<u8>>>,
+    limit: usize,
+) -> Result<usize> {
+    if !supported(0x0416, pid) || !(1..=300).contains(&limit) {
+        return Err("Invalid session / Ungültige Sitzung".into());
+    }
+
     let write = |b: &[u8], secs| -> Result<()> {
         if io.write(b, Duration::from_secs(secs))? != b.len() {
             return Err("Short USB write / Unvollständige Übertragung".into());
@@ -58,14 +71,20 @@ pub fn transfer(io: &impl Bulk, pid: u16, portrait: bool) -> Result<usize> {
         )
         .into());
     }
-    for block in wire.chunks(4096) {
-        write(block, 5)?
+    let mut last = 0;
+    for _ in 0..limit {
+        let Some(jpeg) = next()? else { break };
+        let wire = packetize(pid, &jpeg)?;
+        for block in wire.chunks(4096) {
+            write(block, 5)?
+        }
+        let ack = io.read(&mut reply, Duration::from_secs(1))?;
+        if ack == 0 {
+            return Err("Empty response / Leere Antwort".into());
+        }
+        last = ack;
     }
-    let ack = io.read(&mut reply, Duration::from_secs(1))?;
-    if ack == 0 {
-        return Err("Empty response / Leere Antwort".into());
-    }
-    Ok(ack)
+    Ok(last)
 }
 
 pub fn chart(portrait: bool) -> Result<Vec<u8>> {
@@ -186,6 +205,21 @@ mod tests {
             assert!(transfer(&io, 0x5408, true).is_err());
             assert_eq!(*io.writes.borrow(), [2048]);
         }
+    }
+    #[test]
+    fn repeated_frames() {
+        let io = Fake {
+            model: 2,
+            len: 512,
+            ack: 512,
+            ..Default::default()
+        };
+        assert_eq!(
+            session(&io, 0x5408, || Ok(Some(vec![4; 200])), 300).unwrap(),
+            512
+        );
+        assert_eq!(io.reads.get(), 301);
+        assert_eq!(io.writes.borrow().len(), 301);
     }
     #[test]
     fn one_frame() {
