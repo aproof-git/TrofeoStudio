@@ -2,6 +2,8 @@
 
 # Trofeo Studio 1.8.0-dev
 
+[Editor](docs/EDITOR.en.md) · Pick elements visually and edit them in the preview. The previous tools are available under **Expert**.
+
 [Manage profiles](docs/PROFILES.en.md) · Search, rename and archive profiles. After backing up the library, Studio removes unchanged, inactive Classic defaults. Customized and active legacy profiles become personal profiles.
 
 [Install and update](docs/INSTALL.en.md) · Windows Setup and Linux installation with optional desktop shortcuts. The portable downloads below are for 1.7.
@@ -194,7 +196,7 @@ When upgrading from Windows 1.1.0, you can retain the verified 3.20.0 renderer. 
 
 ![Layer editor](docs/screenshots/editor-en.png)
 
-Choose `custom` for editable layers. Duplicate a profile before loading a template, as loading replaces its draft layers. Select a layer or drag it in the preview. Use percentages for position and size. Check anchors, colour, opacity and layer order. Built-in tile layouts use their own arrangement. To edit a layout directly, open the layout source and update the layers after editing.
+In **Standard**, choose **Add element** to start. **Expert** lets you select `custom` for editable layers. Duplicate a profile before loading a template, as loading replaces its draft layers. Select a layer or drag it in the preview. Use percentages for position and size. Check anchors, colour, opacity and layer order. Built-in tile layouts use their own arrangement. To edit a layout directly, open the layout source and update the layers after editing.
 
 ```text
 rect x=0 y=0 w=100 h=19 color=#061322 opacity=70

@@ -4,6 +4,8 @@
 
 ## 1.8.0-dev
 
+[Editor](docs/EDITOR.en.md) · Pick elements visually and edit them in the preview. The previous tools are available under **Expert**.
+
 [Manage profiles](docs/PROFILES.en.md) · Search, rename and archive profiles. After backing up the library, Studio removes unchanged, inactive Classic defaults. Customized and active legacy profiles become personal profiles.
 
 [Install and update](docs/INSTALL.en.md) · Windows Setup and Linux installation with optional desktop shortcuts.

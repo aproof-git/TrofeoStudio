@@ -84,6 +84,7 @@ window.onbeforeunload = (e) => {
   if (dirty) e.returnValue = true
 }
 function choose(x, t = 0) {
+  resetTools()
   p = structuredClone(x)
   dirty = rawBad = false
   sel = -1
@@ -215,6 +216,7 @@ function switchOrientation(to) {
     $('#orientation').value = p.C.orientation
     return msg(tr('Konfiguration erst korrigieren.'), true)
   }
+  resetTools()
   p = oriented(p, to)
   sel = -1
   mark()
@@ -452,6 +454,7 @@ function spectrumControl(parent) {
   toggle.checked = !!p.ShowSpectrum
   el('span', label, tr('Audiospektrum anzeigen'))
   toggle.onchange = () => {
+    if (!expertMode) remember()
     p.ShowSpectrum = toggle.checked
     mark()
   }

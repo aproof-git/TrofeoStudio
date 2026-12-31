@@ -2,6 +2,8 @@
 
 # Trofeo Studio 1.8.0-dev
 
+[Editor](docs/EDITOR.md) · Elemente visuell auswählen und direkt in der Vorschau bearbeiten. Alle bisherigen Werkzeuge findest du unter **Experte**.
+
 [Profile verwalten](docs/PROFILES.md) · Profile suchen, umbenennen und archivieren. Nach einer Sicherung entfernt Studio unveränderte, inaktive Classic-Standardprofile. Angepasste und aktive Altprofile bleiben als persönliche Profile erhalten.
 
 [Installation und Updates](docs/INSTALL.md) · Windows-Setup und Linux-Installation mit optionalem Desktop-Symbol. Die portablen Downloads unten beziehen sich auf 1.7.
@@ -222,8 +224,8 @@ Prüfe Sensoren und Vorschau und wende dein Profil erneut an. Wenn sich der Prog
 ### Ein Dashboard gestalten
 
 1. **Neu** legt ein Profil mit Uhr und Temperaturen an. Alternativ ein vorhandenes Profil duplizieren.
-2. Unter **Profil** die Ausrichtung festlegen. Im **Editor** das freie Layout `custom` wählen. Über **Als Ebenen laden** lässt sich eine der 47 Vorlagen in der passenden Ausrichtung übernehmen. Die Auswahl ersetzt die Ebenen des Entwurfs nach Bestätigung.
-3. Über **＋ Ebene** beispielsweise ein Textfeld, einen Balken oder ein Audiospektrum hinzufügen. Das Element in der Vorschau verschieben oder über die nummerierte Liste auswählen.
+2. Unter **Profil** die Ausrichtung festlegen. Unter **Editor → Experte** das freie Layout `custom` wählen. Über **Als Ebenen laden** lässt sich eine der 47 Vorlagen in der passenden Ausrichtung übernehmen. Die Auswahl ersetzt die Ebenen des Entwurfs nach Bestätigung.
+3. Unter **Standard → ＋ Element hinzufügen** beispielsweise ein Textfeld, einen Balken oder ein Audiospektrum hinzufügen. Das Element in der Vorschau verschieben oder über die nummerierte Liste auswählen.
 4. Position (`x`, `y`) und Größe (`w`, `h`) in Prozent einstellen. Der Anker legt fest, welcher Punkt des Elements an den Koordinaten liegt. `anchor=c` zentriert das Element, `anchor=l` und `anchor=r` richten es links oder rechts aus.
 5. Das Ergebnis mit **Trofeo-PNG** prüfen. Für den Vergleich stehen die Zustände Standard, Wiedergabe, Musik und Gaming zur Verfügung.
 
