@@ -4,6 +4,8 @@
 
 ## 1.8.0-dev
 
+[Editor](docs/EDITOR.md) · Elemente visuell auswählen und direkt in der Vorschau bearbeiten. Alle bisherigen Werkzeuge findest du unter **Experte**.
+
 [Profile verwalten](docs/PROFILES.md) · Profile suchen, umbenennen und archivieren. Nach einer Sicherung entfernt Studio unveränderte, inaktive Classic-Standardprofile. Angepasste und aktive Altprofile bleiben als persönliche Profile erhalten.
 
 [Installation und Updates](docs/INSTALL.md) · Windows-Setup und Linux-Installation mit optionalem Desktop-Symbol.
