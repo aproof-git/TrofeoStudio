@@ -57,3 +57,7 @@ Die Werte müssen mit den Einträgen für die jeweiligen Dateinamen übereinstim
 ## Atlas · 1.7.0
 
 Die 20 PNG-Prüfungen betreffen klassische Vorlagen. Für Atlas müssen im Git-Stand unter `artwork/Atlas/<Name>/` jeweils `portrait.gif` und `landscape.gif` liegen. Der Paketbau kopiert die 26 Dateien nach `BG/Atlas`. Prüfe beide Archive mit den veröffentlichten SHA-256-Werten.
+
+## 1.8 · [Installation](INSTALL.md)
+
+Das CI-Artefakt `studio-setup` enthält das Windows-Setup (Inno Setup 6). Bei Releases zusätzlich zum ZIP und TAR.GZ die Setup-EXE in SHA256SUMS.txt prüfen. Das Linux-Archiv enthält `install.py`.

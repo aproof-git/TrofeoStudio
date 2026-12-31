@@ -74,8 +74,17 @@ func startDriver() error {
 		return err
 	}
 	// Keep a hidden console for targeted CTRL_BREAK. --hide-console detaches it.
-	cmd := exec.Command(path)
-	cmd.Dir = filepath.Dir(path)
+	args, err := rendererArgs()
+	if err != nil {
+		return err
+	}
+	cmd := exec.Command(path, args...)
+	if len(args) > 0 {
+		cmd.Dir = filepath.Dir(args[1])
+		cmd.Env = append(os.Environ(), "TROFEO_LAYOUTS_DIR="+filepath.Join(cmd.Dir, "layouts"))
+	} else {
+		cmd.Dir = filepath.Dir(path)
+	}
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: syscall.CREATE_NEW_PROCESS_GROUP}
 	if e := cmd.Start(); e != nil {
 		startup("driver: launch failed")

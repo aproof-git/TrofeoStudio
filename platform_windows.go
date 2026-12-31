@@ -46,7 +46,7 @@ func rendererIDs() ([]uint32, error) {
 	var ids []uint32
 	p.Size = uint32(unsafe.Sizeof(p))
 	for e = syscall.Process32First(h, &p); e == nil; e = syscall.Process32Next(h, &p) {
-		if strings.EqualFold(syscall.UTF16ToString(p.ExeFile[:]), driver) {
+		if strings.EqualFold(syscall.UTF16ToString(p.ExeFile[:]), filepath.Base(driver)) {
 			handle, err := localRenderer(p.ProcessID, false)
 			if err == nil {
 				ids = append(ids, p.ProcessID)

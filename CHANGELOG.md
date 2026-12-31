@@ -2,6 +2,10 @@
 
 # Änderungsverlauf
 
+## 1.8.0-dev
+
+[Installation und Updates](docs/INSTALL.md) · Windows-Setup und Linux-Installation mit optionalem Desktop-Symbol.
+
 ## Trofeo Studio 1.7.0 · Desktop Edition
 
 - [Desktop-Modus](docs/DESKTOP.md) für Windows und Linux mit optionalem Browserstart, Fensterwiederherstellung und Tray-Menü.

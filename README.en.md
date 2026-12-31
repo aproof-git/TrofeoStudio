@@ -1,6 +1,8 @@
 [Deutsch](README.md) · **English**
 
-# Trofeo Studio 1.7.0 · Desktop Edition
+# Trofeo Studio 1.8.0-dev
+
+[Install and update](docs/INSTALL.en.md) · Windows Setup and Linux installation with optional desktop shortcuts. The portable downloads below are for 1.7.
 
 [Desktop mode](docs/DESKTOP.en.md) · Studio opens in its own window on Windows and Linux. Close the window to keep Studio running. Use **Quit Studio** to exit. Choose `--browser` to use your default browser.
 
