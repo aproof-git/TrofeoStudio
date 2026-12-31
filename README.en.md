@@ -19,6 +19,8 @@
 
 Design dashboards for the Thermalright Trofeo Vision 9.16 in Studio. Arrange temperatures, fan speeds and game FPS in portrait or landscape, save profiles and send a dashboard to the display over USB.
 
+[Roadmap](docs/ROADMAP.en.md) · [Hardware validation](docs/ROADMAP.en.md#hardware) · [Version history](docs/ROADMAP.en.md#version-history)
+
 **Atlas** · [Atlas and upgrades](docs/ATLAS.en.md)
 
 In custom layouts with a spectrum layer, enable **Profile → Performance & audio → Show audio spectrum**. It starts off, including for earlier drafts. The setting covers both orientations of this profile. Adding a spectrum layer in the editor enables it. Hiding it keeps your layers intact. Apply the profile to change the LCD. The music screen has its own setting.
@@ -127,7 +129,7 @@ Check that every file passes verification. Run `./trofeo-studio` as your normal 
 | Resolution | 1920 × 462 landscape; 462 × 1920 portrait |
 | Built-in profiles | 13 Atlas profiles and seven Classic choices, each with both orientations |
 
-The upstream renderer also supports the Trofeo Vision 11.3 and 6.86. Studio layouts and previews target the 9.16; other panel sizes may require adjustments. Practical tests used AMD Ryzen and NVIDIA GeForce. Intel and Radeon hardware validation remains open; see the [roadmap](docs/ROADMAP.en.md).
+The upstream renderer also supports the Trofeo Vision 11.3 and 6.86. Studio layouts and previews target the 9.16; other panel sizes may require adjustments. Display tests used AMD Ryzen and NVIDIA GeForce. Studio also recognizes [Intel CPUs and AMD Radeon](docs/SENSORS.en.md#intel-and-radeon) when the sensor source exposes readings. See [hardware validation](docs/ROADMAP.en.md#hardware) for Windows and Linux coverage.
 
 | Component | Windows x64 | Linux x86_64 |
 |---|---|---|

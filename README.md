@@ -19,6 +19,8 @@
 
 **Gestalte dein Dashboard für das Thermalright Trofeo Vision 9.16 im Studio.** Platziere Temperaturen, Drehzahlen und Spiel-FPS im Hoch- oder Querformat. Speichere eigene Profile und übertrage das gewünschte Layout per USB auf das Display.
 
+[Roadmap](docs/ROADMAP.md) · [Hardware-Teststand](docs/ROADMAP.md#hardware) · [Versionsgeschichte](docs/ROADMAP.md#versionsgeschichte)
+
 **Atlas** · [Atlas und Update](docs/ATLAS.md)
 
 Bei eigenen Layouts mit Spektrum-Ebene findest du **Profil → Leistung & Audio → Audiospektrum anzeigen**. Die Anzeige ist auch bei älteren Entwürfen zunächst aus. Die Einstellung gilt für beide Ausrichtungen des Profils. Wenn du im Editor eine Spektrum-Ebene hinzufügst, schaltet sich die Anzeige ein. Beim Ausblenden bleiben deine Ebenen erhalten. Erst beim Anwenden ändert sich das LCD. Der Musikbildschirm hat einen eigenen Schalter.
@@ -148,7 +150,7 @@ Der Treiber unterstützt auch die Modelle Trofeo Vision 11.3 und 6.86. Ihre Aufl
 | Spiel-FPS | Windows-Renderer mit ETW | MangoHud oder externe FPS-Datei |
 | Autostart | Aufgabenplanung | XDG |
 
-Die Praxistests erfolgten mit AMD Ryzen und NVIDIA GeForce. Verfügbare Messpunkte hängen von Hardware und Treiber ab. Angaben zu Intel-CPUs und AMD-GPUs stehen in der [Roadmap](docs/ROADMAP.md).
+Am Display getestet wurden AMD Ryzen und NVIDIA GeForce. Studio erkennt auch [Intel-CPUs und AMD Radeon](docs/SENSORS.md#intel-und-radeon-in-17), soweit die Sensorquelle Messwerte liefert. Die [Hardwareübersicht](docs/ROADMAP.md#hardware) zeigt den Teststand für Windows und Linux.
 
 ### Aufgaben der Komponenten
 
