@@ -35,10 +35,10 @@ func TestPackagedDesktop(t *testing.T) {
 	prefix := "/" + rand.Text() + "/"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { handler(r.Host, prefix).ServeHTTP(w, r) }))
 	defer server.Close()
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 80*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, exe, "--studio-window")
-	cmd.Env = append(os.Environ(), "LOCALAPPDATA="+root)
+	cmd.Env = append(os.Environ(), "LOCALAPPDATA="+root, "STUDIO_TEST_COLD_WEBVIEW=1")
 	in, err := cmd.StdinPipe()
 	if err != nil {
 		t.Fatal(err)
@@ -46,10 +46,41 @@ func TestPackagedDesktop(t *testing.T) {
 	if err = cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
-	defer func() { in.Close(); cancel(); cmd.Wait() }()
+	// EOF tells runWindow to post its normal stop message. Give the
+	// controller time to close before canceling a stuck process.
+	defer func() {
+		in.Close()
+		done := make(chan error, 1)
+		go func() { done <- cmd.Wait() }()
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Errorf("desktop process: %v", err)
+			}
+		case <-time.After(8 * time.Second):
+			cancel()
+			<-done
+			t.Error("desktop did not stop after stdin EOF")
+		}
+		// BrowserMetrics may outlive the controller. Only touch this test's
+		// isolated profile, never a user's WebView2 processes or data.
+		profile := filepath.Join(root, "TrofeoStudio", "WebView2-HF2")
+		deadline := time.Now().Add(12 * time.Second)
+		for {
+			err := os.RemoveAll(profile)
+			if err == nil {
+				break
+			}
+			if time.Now().After(deadline) {
+				t.Errorf("WebView2 cleanup: %v", err)
+				break
+			}
+			time.Sleep(200 * time.Millisecond)
+		}
+	}()
 	fmt.Fprintln(in, server.URL+prefix, "de", false)
 	log := filepath.Join(root, "TrofeoStudio", "startup.log")
-	for i := 0; i < 230; i++ {
+	for deadline := time.Now().Add(65 * time.Second); time.Now().Before(deadline); {
 		s := contents(log)
 		if strings.Contains(s, "window: UI ready") {
 			return
