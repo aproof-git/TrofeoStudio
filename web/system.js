@@ -21,6 +21,7 @@ function systemCenter() {
     el('span',line,detail)
   }
   function go(to) {tab=to;view()}
+  nativeDisplayCard(t)
   const healthBox=card(t('Systemzustand','System Health Center'))
   const buttons=row(healthBox)
   btn(buttons,t('Erneut prüfen','Recheck'),view,'primary').id='health-retry'
@@ -132,7 +133,7 @@ function systemCenter() {
       unknown:['unknown',t('USB nicht geprüft. Verbindung am Gerät prüfen.','USB unverified. Check the display connection.')]
     }[h.USB]||['unknown','—']
     report(rows,usb[0],'USB',usb[1])
-    report(rows,!h.Verified?'error':h.Driver?'ok':'warn','Renderer',
+    report(rows,!h.Verified?'error':h.Driver?'ok':'warn','trofeo_lcd',
       !h.Verified?t('Passenden Renderer aus demselben Paket verwenden.','Use the matching renderer from this package.'):
       (h.Driver?tr('Treiber läuft'):tr('Treiber inaktiv'))+' · '+(h.Panel?h.Panel+' · '+tr(h.Orientation==='portrait'?'Hochformat':'Querformat'):tr('Noch kein Studio-Profil aktiv')))
     report(rows,h.Config||h.External||h.Issue?'error':'ok',t('Konfiguration','Configuration'),
@@ -151,3 +152,64 @@ function systemCenter() {
   api('loginStatus').then(showStartup).catch(e=>failure(state,e))
   api('health',{P:p}).then(showHealth).catch(e=>failure(rows,e))
 }
+
+// A temporary hardware session, independent of the saved renderer configuration.
+function nativeDisplayCard(t) {
+  if (!D.NativeDisplay?.Available) return
+  const box = card(t('Native Displaysteuerung','Native display control') + ' · 9.16')
+  box.id = 'native-display'
+  note(box, t('Die Ausgabe nutzt die gewählte Atlas-Vorlage und die Sensorzuordnung des aktuellen Profils. Editoränderungen und Audio bleiben außen vor.','Output uses the selected Atlas template and the current profile’s sensor mappings. Editor changes and audio are excluded.'))
+  const fields = grid(box)
+  function pick(title, options, value) {
+    const label = el('label', fields, title)
+    const sel = el('select', label)
+    for (const [id, name] of options) el('option', sel, name).value = id
+    if (value && options.some(([id]) => id === value)) sel.value = value
+    return sel
+  }
+  const design = pick(t('Vorlage','Template'), D.Atlas.map(a => [a.ID, a.ID === 'duel' ? t('Duell','Duel') : a.Name]),p.ID.replace(/^atlas-/, ''))
+  const orientation = pick(t('Ausrichtung','Orientation'),[['portrait',tr('Hochformat')],['landscape',tr('Querformat')]], p.C.orientation)
+  const rate = pick(t('Bildrate','Frame rate'),[['24','24 FPS'],['30',t('30 FPS · experimentell','30 FPS · experimental')]])
+  const chroma = pick('JPEG · Q75',[['420','4:2:0'],['422','4:2:2']])
+  const controls = row(box)
+  const start = btn(controls,t('Native Ausgabe starten','Start native output'),()=>change(true),'primary')
+  const stop = btn(controls,t('Ausgabe stoppen','Stop output'),()=>change(false))
+  const status = note(box,'')
+  let busy = false
+  function show(state) {
+    D.NativeDisplay = state
+    fields.inert = busy || state.Running
+    start.disabled = busy || state.Running || D.Driver
+    stop.disabled = busy || !state.Running
+    status.textContent = state.Running ? state.Label + ' · USB ' + (state.Rate || '…') + ' FPS'
+      : state.Error || (D.Driver ? t('Zuerst links den LCD-Treiber stoppen.','Stop the LCD driver in the sidebar first.')
+        : t('Bereit. Die Ausgabe läuft nach dem Schließen weiter.','Ready. Output continues when Studio closes.'))
+    updateDriverStatus()
+  }
+  async function change(on) {
+    if (busy || pending) return
+    if (on && !confirm(t('Trofeo Vision 9.16 angeschlossen und TRCC geschlossen?','Trofeo Vision 9.16 connected and TRCC closed?'))) return
+    pending = busy = true
+    show(D.NativeDisplay)
+    try {
+      const Mode = [design,orientation,rate,chroma].map(s=>s.value).join('/')
+      D.NativeDisplay = await api(on?'displayStart':'displayStop',on?{Mode,P:p,Version:D.DB.Version}:{})
+    } catch (e) { msg(e.message,true) }
+    finally { pending = busy = false; show(D.NativeDisplay) }
+  }
+  show(D.NativeDisplay)
+  box.refreshNative = show
+}
+setInterval(async () => {
+  if (typeof D === 'undefined' || !D?.NativeDisplay?.Available || pending) return
+  const box = $('#native-display')
+  if (!box && !D.NativeDisplay.Running) return
+  try {
+    const state = await api('displayStatus')
+    if (pending) return
+    if (D.NativeDisplay.Running && !state.Running && state.Error) msg(state.Error,true)
+    D.NativeDisplay = state
+    if (box?.isConnected) box.refreshNative(state)
+    else updateDriverStatus()
+  } catch {}
+}, 1500)

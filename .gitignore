@@ -47,3 +47,4 @@ Thumbs.db
 
 # Generated Windows application icon
 /studio_windows_amd64.syso
+/display/target/

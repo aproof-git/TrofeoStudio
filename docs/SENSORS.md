@@ -8,7 +8,7 @@
 
 1. **Horizon Pro · Classic → Sensoren** öffnen. Unter Windows in LibreHardwareMonitor den Remote Web Server starten und in Studio `http://127.0.0.1:8085` eintragen. Unter Linux **Linux-Sensoren verwenden** wählen.
 2. **Sensoren zuordnen · je Profil → Lokale Sensoren laden** öffnen. Gerät, Einheit und Live-Wert vergleichen. Die laufende Anzeige bei Lastwechsel prüfen.
-3. Fehlende Messpunkte zuweisen. Für die Kacheln in Thermal auch die Lüfternamen oben eintragen. Eine Markierung wegen Mehrfachbelegung zeigt, dass mehrere Rollen denselben Messpunkt nutzen.
+3. Wähle unter **Sensoren → Sensoren zuordnen** für Radiator, Gehäuse, Pumpe und oberen Lüfter jeweils den passenden RPM-Messpunkt. Die Beschriftung auf dem LCD legst du im Editor fest.
 4. **Als globalen Standard speichern** speichert auch die übrigen Änderungen am Entwurf. Alle Profile mit derselben Quelladresse erben die Zuordnung und Aktivierung. Eigene Zuweisungen bleiben erhalten.
 5. In einem zweiten Profil **Global · Ein** prüfen. Für ein Profil ohne Messwerte **Aus · nur dieses Profil** wählen und die Sensor-CSV deaktivieren. **Speichern** aktualisiert den Entwurf. **Auf LCD anwenden** aktualisiert die Ausgabe.
 

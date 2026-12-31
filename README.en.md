@@ -1,14 +1,20 @@
 [Deutsch](README.md) · **English**
 
-# Trofeo Studio 1.8.0-dev
+# Trofeo Studio 1.8.0-beta.1
+
+The public beta includes Windows Setup, per-user Linux installation, profile management, seven Classic templates and the visual editor. Direct USB output for the Trofeo Vision 9.16 is optional. The existing renderer remains the default.
+
+[Public Beta 1](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.8.0-beta.1) · [Native display output](docs/DISPLAY.en.md)
 
 [Editor](docs/EDITOR.en.md) · Pick elements visually and edit them in the preview. The previous tools are available under **Expert**.
+
+Back up the data folder before updating. This Windows beta is unsigned.
 
 [Manage profiles](docs/PROFILES.en.md) · Search, rename and archive profiles. After backing up the library, Studio removes unchanged, inactive Classic defaults. Customized and active legacy profiles become personal profiles.
 
 [Install and update](docs/INSTALL.en.md) · Windows Setup and Linux installation with optional desktop shortcuts. The portable downloads below are for 1.7.
 
-[Desktop mode](docs/DESKTOP.en.md) · Studio opens in its own window on Windows and Linux. Close the window to keep Studio running. Use **Quit Studio** to exit. Choose `--browser` to use your default browser.
+[Desktop](docs/DESKTOP.en.md) · With LCD output active, **Quit Studio** closes the editor. The background process keeps updating sensors and the display. Launch Studio again to reopen the editor. To exit completely, stop LCD output first, then quit Studio.
 
 ![Trofeo Studio — designed for Thermalright Trofeo Vision 9.16](docs/branding/banner.svg)
 
@@ -190,7 +196,7 @@ Choose portrait or landscape before arranging elements. Each orientation stores 
 
 ## Updates and backup
 
-Quit Studio, stop the renderer and back up the entire data folder. Windows stores `StudioData`, `BG`, `layouts` and `trofeo.conf` next to the executable. Copy these into the new installation. Linux uses `${XDG_DATA_HOME:-$HOME/.local/share}/trofeo-studio` unless you specified `--data-dir`. Reuse that folder. Keep the two binaries from the same package.
+Stop the renderer, quit Studio and back up the entire data folder. Windows stores `StudioData`, `BG`, `layouts` and `trofeo.conf` next to the executable. Copy these into the new installation. Linux uses `${XDG_DATA_HOME:-$HOME/.local/share}/trofeo-studio` unless you specified `--data-dir`. Reuse that folder. Keep the two binaries from the same package.
 
 When upgrading from Windows 1.1.0, you can retain the verified 3.20.0 renderer. Studio backs up the old profile library under `StudioData/Backup/` before adding the second orientation to built-in profiles. Review layouts, media and sensor IDs after migration. Reapply the profile and update startup paths if you moved the programs.
 
@@ -267,7 +273,7 @@ See [XDG autostart](docs/Linux.en.md#desktop-login) for removal and troubleshoot
 
 ### Windows login
 
-Use the [renderer instructions](https://github.com/haven80/trofeo-lcd-rs/blob/main/docs/AUTOSTART.md) for the LCD. Check the path of any existing `TrofeoLCD` task. For live placeholders and CSV, enable Studio autostart under **System**. This creates or updates the separate Studio task. **Remove Studio autostart** removes only that task. Arrange for LHM to start if you use it. **Quit Studio** stops logging and live readings. The Windows renderer may continue displaying other elements.
+Use the [renderer instructions](https://github.com/haven80/trofeo-lcd-rs/blob/main/docs/AUTOSTART.md) for the LCD. Check the path of any existing `TrofeoLCD` task. For live placeholders and CSV, enable Studio autostart under **System**. This creates or updates the separate Studio task. **Remove Studio autostart** removes only that task. Arrange for LHM to start if you use it. With LCD output active, **Quit Studio** closes the editor. The background process keeps updating sensors and the display. Launch Studio again to reopen the editor. To exit completely, stop LCD output first, then quit Studio.
 
 ## Troubleshooting
 
@@ -355,3 +361,7 @@ CHROME=/usr/bin/chromium python tools/browser_test.py /tmp/trofeo-studio-test --
 Trofeo Studio is released under [GPL-3.0-or-later](LICENSE). It uses [trofeo-lcd-rs](https://github.com/haven80/trofeo-lcd-rs). See [third-party notices](THIRD_PARTY.en.md).
 
 Trofeo Studio is an independent open-source project targeting the Thermalright Trofeo Vision 9.16. It is not affiliated with, endorsed by, or sponsored by Thermalright.
+
+## Display control in 1.8 test builds
+
+[Native display control and USB tests](docs/DISPLAY.en.md) for the Trofeo Vision 9.16.

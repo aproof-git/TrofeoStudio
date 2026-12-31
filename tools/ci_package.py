@@ -60,8 +60,8 @@ def windows():
     shutil.copyfile("docs/RELEASE.md", OUT / "RELEASE.md")
 
 
-def licenses(packages):
-    with zipfile.ZipFile(SOURCE / "crate-licenses.zip", "w", zipfile.ZIP_DEFLATED) as z:
+def licenses(packages, name="crate-licenses.zip"):
+    with zipfile.ZipFile(SOURCE / name, "w", zipfile.ZIP_DEFLATED) as z:
         records = []
         for item in sorted(packages, key=lambda p: p["id"]):
             if not item["source"]:
@@ -181,6 +181,19 @@ def main(action):
         stamp()
     elif action in ("linux", "windows"):
         SOURCE.mkdir(parents=True, exist_ok=True)
+        helper = OUT / ("trofeo-display.exe" if action == "windows" else "trofeo-display")
+        beta = os.environ.get("GITHUB_REF_NAME") == "v1.8.0-beta.1"
+        if beta and not helper.is_file():
+            raise ValueError("Missing native display binary")
+        if helper.exists():
+            if not beta and os.environ.get("GITHUB_EVENT_NAME") != "pull_request":
+                raise ValueError("Unexpected native test binary")
+            target = "x86_64-pc-windows-msvc" if action == "windows" else "x86_64-unknown-linux-gnu"
+            deps = json.loads(subprocess.check_output(
+                ["cargo", "+1.91.1", "metadata", "--locked", "--format-version=1", "--filter-platform", target],
+                cwd="display"))["packages"]
+            licenses(deps, "display-licenses.zip")
+            shutil.copyfile("linux/renderer/assets/OFL.txt", SOURCE / "display-Poppins-OFL.txt")
         if action == "windows":
             windows()
         else:

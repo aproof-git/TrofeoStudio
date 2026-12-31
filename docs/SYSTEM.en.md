@@ -1,6 +1,8 @@
 [Deutsch](SYSTEM.md) · **English**
 
-# System and setup in Trofeo Studio 1.7
+# System and setup in Trofeo Studio 1.8 Public Beta 1
+
+With LCD output active, **Quit Studio** closes the editor. The background process keeps updating sensors and the display. Launch Studio again to reopen the editor. To exit completely, stop LCD output first, then quit Studio.
 
 [Desktop mode](DESKTOP.en.md) · In 1.7, closing the window leaves Studio running in the background.
 

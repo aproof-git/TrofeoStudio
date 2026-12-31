@@ -62,10 +62,23 @@ jobs:
           # Render timing tests measure optimized frames at panel resolution.
           cargo test --release --locked --all-targets -- --test-threads=1
       - run: python3 tools/ci_package.py stamp
+      - name: Test native display output offline
+        if: github.event_name == 'pull_request' || github.ref == 'refs/tags/v1.8.0-beta.1'
+        working-directory: display
+        run: cargo +1.91.1 test --locked --release
+      - run: cargo +1.91.1 build --locked --release --manifest-path display/Cargo.toml
+        if: github.event_name == 'pull_request' || github.ref == 'refs/tags/v1.8.0-beta.1'
       - run: bash linux/build.sh
       - run: xvfb-run -a python3 tools/desktop_smoke.py dist/TrofeoStudio/trofeo-studio
       - run: python3 tools/ci_package.py linux
       - run: python3 installer/test_install.py dist/TrofeoStudio
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request' || github.ref == 'refs/tags/v1.8.0-beta.1'
+        with:
+          name: display-lab-linux
+          path: display/target/release/trofeo-display
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         with:
           name: studio-linux
@@ -92,7 +105,22 @@ jobs:
       - run: python tools/ci_package.py stamp
       - run: New-Item -ItemType Directory -Force dist/TrofeoStudio
       - run: go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/studio.ico -o studio_windows_amd64.syso
-      - run: go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o dist/TrofeoStudio/TrofeoStudio.exe .
+      - run: rustup toolchain install 1.91.1 --profile minimal
+        if: github.event_name == 'pull_request' || github.ref == 'refs/tags/v1.8.0-beta.1'
+      - name: Test native display output offline
+        if: github.event_name == 'pull_request' || github.ref == 'refs/tags/v1.8.0-beta.1'
+        working-directory: display
+        run: cargo +1.91.1 test --locked --release
+      - run: cargo +1.91.1 build --locked --release --manifest-path display/Cargo.toml
+        if: github.event_name == 'pull_request' || github.ref == 'refs/tags/v1.8.0-beta.1'
+      - shell: pwsh
+        run: |
+          $hash = ""
+          if ($env:GITHUB_EVENT_NAME -eq 'pull_request' -or $env:GITHUB_REF_NAME -eq 'v1.8.0-beta.1') {
+            Copy-Item display/target/release/trofeo-display.exe dist/TrofeoStudio/
+            $hash = (Get-FileHash dist/TrofeoStudio/trofeo-display.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          }
+          go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui -X main.displayHash=$hash" -o dist/TrofeoStudio/TrofeoStudio.exe .
       - name: Check Windows GUI startup before elevation
         shell: pwsh
         run: |
@@ -107,6 +135,13 @@ jobs:
       - run: python tools/ci_package.py windows
       - run: ./installer/build.ps1
       - run: ./installer/smoke.ps1
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request' || github.ref == 'refs/tags/v1.8.0-beta.1'
+        with:
+          name: display-lab-windows
+          path: display/target/release/trofeo-display.exe
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         with:
           name: studio-windows

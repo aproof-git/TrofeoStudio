@@ -1,14 +1,20 @@
 **Deutsch** · [English](README.en.md)
 
-# Trofeo Studio 1.8.0-dev
+# Trofeo Studio 1.8.0-beta.1
+
+Die öffentliche Beta enthält Windows-Setup, Linux-Benutzerinstallation, Profilverwaltung, sieben Classic-Vorlagen und den visuellen Editor. Die direkte USB-Ausgabe für das Trofeo Vision 9.16 ist optional. Der bisherige Renderer bleibt Standard.
+
+[Public Beta 1](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.8.0-beta.1) · [Native Displaysteuerung](docs/DISPLAY.md)
 
 [Editor](docs/EDITOR.md) · Elemente visuell auswählen und direkt in der Vorschau bearbeiten. Alle bisherigen Werkzeuge findest du unter **Experte**.
+
+Sichere vor dem Update den Datenordner. Die Windows-Beta ist nicht signiert.
 
 [Profile verwalten](docs/PROFILES.md) · Profile suchen, umbenennen und archivieren. Nach einer Sicherung entfernt Studio unveränderte, inaktive Classic-Standardprofile. Angepasste und aktive Altprofile bleiben als persönliche Profile erhalten.
 
 [Installation und Updates](docs/INSTALL.md) · Windows-Setup und Linux-Installation mit optionalem Desktop-Symbol. Die portablen Downloads unten beziehen sich auf 1.7.
 
-[Desktop-Modus](docs/DESKTOP.md) · Studio öffnet unter Windows und Linux ein eigenes Fenster. Beim Schließen läuft Studio weiter. Mit **Studio beenden** beendest du die Anwendung. Mit `--browser` verwendest du deinen Standardbrowser.
+[Desktop](docs/DESKTOP.md) · Bei aktiver LCD-Ausgabe schließt **Studio beenden** den Editor. Der Hintergrundprozess aktualisiert Sensoren und Display weiter. Ein erneuter Start öffnet den Editor. Zum vollständigen Beenden zuerst die LCD-Ausgabe stoppen, dann Studio beenden.
 
 ![Trofeo Studio — designed for Thermalright Trofeo Vision 9.16](docs/branding/banner.svg)
 
@@ -213,7 +219,7 @@ Prüfe Sensoren und Vorschau und wende dein Profil erneut an. Wenn sich der Prog
 
 ### Frühere Windows-Profile aus Version 1.1.0
 
-1. Studio über **Studio beenden** schließen und den Installationsordner sichern.
+1. LCD-Ausgabe stoppen, Studio beenden und den Installationsordner sichern.
 2. Bei unverändertem Renderer 3.20.0 genügt es, `TrofeoStudio.exe` im bisherigen Ordner zu ersetzen. Die Prüfsumme des Renderers steht unter [Entwicklung](#entwicklung).
 3. Beim ersten Start legt Studio vor der Umstellung eine Kopie der bisherigen Profilbibliothek unter `StudioData/Backup/` an. Die mitgelieferten Profile erhalten die zweite Ansicht. Unveränderte Hochformatvorlagen, die bereits auf Querformat eingestellt waren, erhalten das neue Querformatlayout.
 4. Bei eigenen Profilen dient das vorhandene Layout als Ausgangspunkt für die zweite Ansicht. Individuell bearbeitete Querformate bleiben erhalten. Positionen und Größen bei Bedarf im Editor anpassen.
@@ -276,7 +282,7 @@ Bei zu dunklen Motiven zuerst `background_dim` reduzieren. Im Profil Thermal zus
 
 ## Sensoren
 
-**Thermal** und **Horizon Pro** verwenden unterschiedliche Datenwege. Für die Kacheln von Thermal wertet der Trofeo-Treiber die eingetragenen Lüfternamen aus. Für Horizon Pro und die Sensor-CSV liest Studio die gewählte Quelle. [Anleitung mit Beispielen für Windows und Linux](docs/SENSORS.md). Bei Verwendung beider Profile lohnt es sich, die Zuordnung für beide Ansichten zu überprüfen.
+Wähle unter **Sensoren → Sensoren zuordnen** für Radiator, Gehäuse, Pumpe und oberen Lüfter jeweils den passenden RPM-Messpunkt. Die Beschriftung auf dem LCD legst du im Editor fest.
 
 ### Linux mit hwmon
 
@@ -299,18 +305,18 @@ Die Nummerierung von Lüftern wie `Fan #1` (LHM) oder `fan1` (hwmon) hängt vom 
 
 | Physischer Anschluss | Feld in Studio | Treiberparameter | Studio-Rolle |
 |---|---|---|---|
-| CPU- oder Radiatorlüfter | CPU / Radiator · Name | `lhm_cpu_fan` | `RAD` |
-| Gehäuselüfter | Gehäuse · Name | `lhm_case_fan` | `REAR` |
-| Pumpe einer Wasserkühlung | Pumpe · Name | `lhm_pump` | `PUMP` |
-| Weiterer Gehäuselüfter | Oberer Lüfter · Name | Nur in Studio verfügbar | `TOP` |
+| CPU- oder Radiatorlüfter | `RAD` | `lhm_cpu_fan` | `RAD` |
+| Gehäuselüfter | `REAR` | `lhm_case_fan` | `REAR` |
+| Pumpe einer Wasserkühlung | `PUMP` | `lhm_pump` | `PUMP` |
+| Weiterer Gehäuselüfter | `TOP` | Nur in Studio verfügbar | `TOP` |
 
-Im Namensfeld den genauen Namen der Quelle eintragen, beispielsweise `Fan #2` oder `fan2`. Studio ergänzt die Anführungszeichen in der Treiberkonfiguration. Der Treiber kann Teilnamen auswerten und mehrere Gehäuselüfter mitteln. Für die Drehzahl eines einzelnen Lüfters empfiehlt sich die explizite Auswahl des Messpunkts in Studio.
+Prüfe bei Unsicherheit die Verkabelung und vergleiche die Drehzahlen mit den Angaben im BIOS.
 
 ### Globale Zuordnung und Ausnahmen
 
 1. Im eingerichteten Profil unter **Sensoren** die Zuordnung prüfen und **Als globalen Standard speichern** wählen. Das speichert den Entwurf und übernimmt feste Messpunkte, deaktivierte Rollen und Lüfternamen für dieselbe Quelle. Automatische Rollen bleiben automatisch.
 2. Andere Profile erben die Zuordnung. Eigene Messpunkte und Lüfternamen behalten Vorrang. Ein globaler Standard aktiviert die Sensoren bei allen Profilen dieser Quelle, auch bei bereits gespeicherten Standards. „Aus · nur dieses Profil“ setzt eine Ausnahme, „Global · Ein“ hebt sie auf. Intervall, Warnwerte und CSV bleiben pro Profil. Für LHM und hwmon gelten getrennte Standards.
-3. Im Zielprofil bei Bedarf einzelne Rollen ändern. „Automatisch im Profil“ umgeht eine globale feste ID. Leere Namensfelder erben globale Lüfternamen. **Profil auf Standard zurücksetzen** entfernt lokale Zuordnungen und die Aktivierungsausnahme im Entwurf. Anschließend speichern.
+3. Bei Bedarf einzelne Rollen im Zielprofil ändern. Die übrigen Zuordnungen bleiben erhalten.
 4. **Auf LCD anwenden** aktualisiert das aktive Profil. **Globalen Standard entfernen** speichert den Entwurf und entfernt die Vorgabe dieser Quelle. Lokale Ausnahmen bleiben bestehen.
 
 ### Messpunkte je Profil auswählen
@@ -336,7 +342,7 @@ Die Auswahllisten filtern nach Einheit. Bei mehreren gleichnamigen Sensoren den 
 | `VRAM_USED`, `VRAM_TOTAL` | Belegter und gesamter Grafikspeicher in MiB |
 | `BOARD`, `CHIPSET` | Mainboard- und Chipsatztemperatur, sofern eindeutig identifiziert |
 
-**Automatisch** verwendet bekannte Sensornamen und die eingegebenen Lüfternamen. Bei mehreren Treffern bleibt das Feld leer. **Nicht verbaut** nimmt eine Rolle aus der Vollständigkeitsprüfung. Für eine explizite Zuordnung speichert Studio die Sensor-ID oder, falls diese fehlt, eine Kennung aus Gerätepfad und Einheit.
+**Automatisch** verwendet die erkannten Messpunkte. Bei ähnlichen Bezeichnungen den Messpunkt explizit auswählen.
 
 Nach der Zuordnung **Auf LCD anwenden** wählen und die Anzeige mit den Werten der gewählten Quelle vergleichen. Nach Hardwarewechseln oder umbenannten Sensoren die Messpunkte erneut laden.
 
@@ -430,7 +436,7 @@ Der Eintrag liegt normalerweise unter `~/.config/autostart/trofeo-studio.desktop
 grep '^Exec=' "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/trofeo-studio.desktop"
 ```
 
-Die Zeile enthält den Programmpfad, `--silent` und `--data-dir`. Nach einem Umzug richte den Autostart aus dem neuen Ordner erneut ein. **System → Studio-Autostart entfernen** löscht den Eintrag. **Studio beenden** stoppt die aktuelle Sitzung samt dem von Studio gestarteten Renderer. Das Schließen des Browser-Tabs lässt beide weiterlaufen.
+Die Zeile enthält den Programmpfad, `--silent` und `--data-dir`. Nach einem Umzug richte den Autostart aus dem neuen Ordner erneut ein. **System → Studio-Autostart entfernen** löscht den Eintrag. Bei aktiver LCD-Ausgabe schließt **Studio beenden** den Editor. Der Hintergrundprozess aktualisiert Sensoren und Display weiter. Ein erneuter Start öffnet den Editor. Zum vollständigen Beenden zuerst die LCD-Ausgabe stoppen, dann Studio beenden.
 
 Wenn das Display nach der Anmeldung dunkel bleibt, prüfe [USB-Rechte](docs/Linux.md#usb-ausgabe), aktives Profil und den Pfad in der Exec-Zeile. Schließe ein verspätet erkanntes Display an und wende das Profil erneut an. Bei Rendererfehlern hilft `StudioData/renderer.log` im Datenordner.
 
@@ -446,7 +452,7 @@ Richte die benötigten Komponenten für die Windows-Anmeldung einzeln ein.
 
 Die Studio-Aufgabe allein startet den LCD-Treiber nicht. **Studio-Autostart entfernen** löscht ausschließlich die Studio-Aufgabe.
 
-Das Schließen des Browsers lässt Studio weiterlaufen. Ein erneuter Start der EXE öffnet die Oberfläche wieder. **Studio beenden** stoppt die Aufzeichnung und setzt dynamische Messwerte auf Striche. Der Treiber kann die übrigen Elemente weiterhin anzeigen.
+Bei aktiver LCD-Ausgabe schließt **Studio beenden** den Editor. Der Hintergrundprozess aktualisiert Sensoren und Display weiter. Ein erneuter Start öffnet den Editor. Zum vollständigen Beenden zuerst die LCD-Ausgabe stoppen, dann Studio beenden.
 
 ## Fehlersuche
 
@@ -593,3 +599,7 @@ Trofeo Studio ist ein unabhängiges Projekt auf Basis von [haven80/trofeo-lcd-rs
 Studio steht unter [GPL-3.0-or-later](LICENSE). Angaben zu den übernommenen Komponenten und ihren Lizenzen enthält [THIRD_PARTY.md](THIRD_PARTY.md). Weitere Informationen enthalten die [Paketbeschreibung](docs/RELEASE.md) und der [Änderungsverlauf](CHANGELOG.md).
 
 Trofeo Studio ist ein unabhängiges Open-Source-Projekt für das Thermalright Trofeo Vision 9.16. Es steht in keiner offiziellen Verbindung zu Thermalright und wird nicht vom Hersteller unterstützt oder gesponsert.
+
+## Displaysteuerung in Testversionen von 1.8
+
+[Native Displaysteuerung und USB-Tests](docs/DISPLAY.md) für das Trofeo Vision 9.16.

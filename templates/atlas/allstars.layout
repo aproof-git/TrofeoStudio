@@ -1,5 +1,5 @@
 rect x=0 y=0 w=100 h=19 color=#050B14 opacity=85
-text x=6 y=2.9 anchor=l size=3 w=43 font=smooth weight=medium color=#FE4449 text="10   /   ALLSTARS"
+text x=6 y=2.9 anchor=l size=3 w=43 font=smooth weight=medium color=#FE4449 text="ALLSTARS"
 text x=94 y=2.9 anchor=r size=3 w=43 font=smooth weight=medium color=#F2F7FF text="{time_short}"
 rect x=6 y=5 w=88 h=0.13 color=#FE4449 opacity=60
 text x=6 y=11 anchor=l size=10 w=51 font=smooth weight=medium color=#F2F7FF text="{fps}"

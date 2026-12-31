@@ -1,8 +1,8 @@
 [Deutsch](DESKTOP.md) · **English**
 
-# Trofeo Studio 1.7 · Desktop Edition
+# Trofeo Studio 1.8 Public Beta 1 · Desktop Edition
 
-Launch `TrofeoStudio.exe` on Windows or `./trofeo-studio` on Linux. Studio opens in its own window on Windows and Linux. Close the window to keep Studio running. Use **Quit Studio** to exit. Choose `--browser` to use your default browser.
+Launch `TrofeoStudio.exe` on Windows or `./trofeo-studio` on Linux. Studio opens in its own window on Windows and Linux. Close the window to keep Studio running.  With LCD output active, **Quit Studio** closes the editor. The background process keeps updating sensors and the display. Launch Studio again to reopen the editor. To exit completely, stop LCD output first, then quit Studio.
 
 On Windows 11 the embedded window follows the Windows app theme. Windows controls the title bar accent color. The editor keeps its own colors.
 
@@ -21,7 +21,7 @@ Quit any earlier Studio instance and back up your profiles and media. Extract th
 | Tray menu | Show Studio, open the browser or request the quit dialog. |
 | Browser mode | Use `TrofeoStudio.exe --browser` or `./trofeo-studio --browser`. Save before switching views and reload the other view. |
 | Background launch | Use `--silent` for autostart. On Linux, `--no-browser` prints the private session URL. Keep that URL confidential. |
-| Exit | Select **Quit Studio** in the editor. See [System](SYSTEM.en.md) for renderer behavior. |
+| Exit | With LCD output active, **Quit Studio** closes the editor. The background process keeps updating sensors and the display. Launch Studio again to reopen the editor. To exit completely, stop LCD output first, then quit Studio. |
 
 ## If the window does not appear
 

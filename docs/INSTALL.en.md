@@ -1,6 +1,8 @@
 [Deutsch](INSTALL.md) · **English**
 
-# Installation from 1.8.0-dev
+# Installation from 1.8.0-beta.1
+
+With LCD output active, **Quit Studio** closes the editor. The background process keeps updating sensors and the display. Launch Studio again to reopen the editor. To exit completely, stop LCD output first, then quit Studio.
 
 Development packages are test builds. The 1.7 downloads remain portable. Before updating, stop the LCD driver in Studio and choose **Quit Studio**. Closing the window keeps Studio running. Back up your data before switching.
 

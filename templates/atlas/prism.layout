@@ -1,5 +1,5 @@
 rect x=0 y=0 w=100 h=24 color=#050B14 opacity=69
-text x=6 y=2.9 anchor=l size=3 w=43 font=smooth weight=medium color=#42DFFF text="03   /   PRISM"
+text x=6 y=2.9 anchor=l size=3 w=43 font=smooth weight=medium color=#42DFFF text="PRISM"
 text x=94 y=2.9 anchor=r size=3 w=43 font=smooth weight=medium color=#F2F7FF text="{time_short}"
 rect x=6 y=5 w=88 h=0.13 color=#42DFFF opacity=60
 ring x=26 y=12.5 anchor=c w=43 h=10.3 value=cpu color=#42DFFF back=#293646 thick=10 text="{cpu}"

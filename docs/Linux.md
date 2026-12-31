@@ -54,7 +54,7 @@ cat "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/trofeo-studio.desktop"
 
 Die Zeile `Exec=` enthält `--silent` und `--data-dir`. Nach einem Wechsel des Programm- oder Datenordners den Autostart neu einrichten. Für eine andere Testinstallation überschreibt eine erneute Einrichtung denselben benutzerspezifischen Eintrag.
 
-**System → Studio-Autostart entfernen** löscht den Eintrag für künftige Anmeldungen. Zum Beenden der laufenden Sitzung **Studio beenden** wählen. Der optionale Watt-Dienst ist davon unabhängig.
+**System → Studio-Autostart entfernen** löscht den Eintrag für künftige Anmeldungen. Bei aktiver LCD-Ausgabe schließt **Studio beenden** den Editor. Der Hintergrundprozess aktualisiert Sensoren und Display weiter. Ein erneuter Start öffnet den Editor. Zum vollständigen Beenden zuerst die LCD-Ausgabe stoppen, dann Studio beenden.
 
 ## Messwerte
 

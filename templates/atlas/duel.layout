@@ -1,5 +1,5 @@
 rect x=0 y=0 w=100 h=22 color=#050B14 opacity=85
-text x=6 y=2.9 anchor=l size=3 w=43 font=smooth weight=medium color=#FF4749 text="01   /   DUEL"
+text x=6 y=2.9 anchor=l size=3 w=43 font=smooth weight=medium color=#FF4749 text="DUEL"
 text x=94 y=2.9 anchor=r size=3 w=43 font=smooth weight=medium color=#F2F7FF text="{time_short}"
 rect x=6 y=5 w=88 h=0.13 color=#FF4749 opacity=60
 text x=6 y=8 anchor=l size=4 w=43 font=smooth weight=medium color=#FF4749 text="CPU"

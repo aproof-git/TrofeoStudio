@@ -2,7 +2,13 @@
 
 # Changelog
 
-## 1.8.0-dev
+## 1.8.0-beta.1
+
+The public beta includes Windows Setup, per-user Linux installation, profile management, seven Classic templates and the visual editor. Direct USB output for the Trofeo Vision 9.16 is optional. The existing renderer remains the default.
+
+With LCD output active, **Quit Studio** closes the editor. The background process keeps updating sensors and the display. Launch Studio again to reopen the editor. To exit completely, stop LCD output first, then quit Studio.
+
+Under **Sensors → Map sensors**, select the RPM reading for the radiator, case, pump and top fan. Set the labels shown on the LCD in the editor.
 
 [Editor](docs/EDITOR.en.md) · Pick elements visually and edit them in the preview. The previous tools are available under **Expert**.
 
