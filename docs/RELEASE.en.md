@@ -34,3 +34,7 @@ Compare hashes against the matching entries. Studio is unsigned. Checksums insid
 ## Atlas · 1.7.0
 
 The 20 PNG checks cover classic templates. Each tracked `artwork/Atlas/<Name>/` directory must contain `portrait.gif` and `landscape.gif`. Packaging copies the 26 files to `BG/Atlas`. Verify both archives against the published SHA-256 checksums.
+
+## 1.8 · [Installation](INSTALL.en.md)
+
+The `studio-setup` CI artifact contains Windows Setup (Inno Setup 6). For releases, verify the Setup EXE alongside the ZIP and TAR.GZ in SHA256SUMS.txt. The Linux archive includes `install.py`.

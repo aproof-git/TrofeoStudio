@@ -82,6 +82,10 @@ def finish(platform, go_license):
     if f"<small>{version()}</small>" not in INDEX.read_text(encoding="utf-8"):
         raise ValueError("Run stamp before building")
     shutil.copytree("docs", OUT / "docs", dirs_exist_ok=True)
+    if platform == "linux":
+        shutil.copyfile("web/studio.png", OUT / "studio.png")
+        shutil.copyfile("installer/install.py", OUT / "install.py")
+        (OUT / "install.py").chmod(0o755)
     # Package only catalog art explicitly tracked in the repository.
     for entry in json.loads(Path("templates/atlas/catalog.json").read_text(encoding="utf-8")):
         stem = entry["file"]

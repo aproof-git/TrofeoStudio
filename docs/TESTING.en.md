@@ -62,3 +62,7 @@ Linux x86_64 with Go 1.25.4, Rust 1.91.1 and Chromium passed local race, editor 
 ### Completed checks
 
 Linux Go 1.25.4 race tests passed. Checks covered empty startup, ten profiles, 94 templates, migration, backups, PNG dimensions, landscape text, mock LHM and CSV, decimal parsing, stopped fans, duplicate names, IDs, missing hardware, temperature differences, invalid paths, origins and stale drafts. Chromium tested GIF import, mood selection, mapping, layer edits and profile changes. Go vet, JS syntax and Windows cross-build passed. Use the isolated [browser test](../README.en.md#tests-and-documentation) with --screenshots to refresh images.
+
+## 1.8 · [Installation](INSTALL.en.md)
+
+CI checks installation, reinstallation and removal. On hardware, also save a profile, reopen it after updating and apply it to the LCD.

@@ -2,6 +2,10 @@
 
 # Changelog
 
+## 1.8.0-dev
+
+[Install and update](docs/INSTALL.en.md) · Windows Setup and Linux installation with optional desktop shortcuts.
+
 ## Trofeo Studio 1.7.0 · Desktop Edition
 
 - [Desktop mode](docs/DESKTOP.en.md) for Windows and Linux with optional browser launch, window restoration and a tray menu.

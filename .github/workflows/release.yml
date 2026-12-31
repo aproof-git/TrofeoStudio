@@ -39,7 +39,7 @@ jobs:
           pattern: studio-*
           merge-multiple: true
           path: assets
-      - name: Verify tag and publish both packages
+      - name: Verify tag and publish packages
         working-directory: assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,11 +52,13 @@ jobs:
           prefix="TrofeoStudio-${tag#v}"
           win="$prefix-Windows-x64.zip"
           linux="$prefix-Linux-x86_64.tar.gz"
+          setup="$prefix-Windows-x64-Setup.exe"
+          test -s "$setup"
           unzip -tq "$win"
           tar -tzf "$linux" >/dev/null
-          sha256sum "$win" "$linux" > SHA256SUMS.txt
+          sha256sum "$win" "$setup" "$linux" > SHA256SUMS.txt
           flags=()
           if [[ "$CHANNEL" == develop ]]; then flags+=(--prerelease --latest=false); fi
-          gh release create "$tag" "$win" "$linux" SHA256SUMS.txt \
+          gh release create "$tag" "$win" "$setup" "$linux" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
             --title "Trofeo Studio ${tag#v}" "${flags[@]}"
