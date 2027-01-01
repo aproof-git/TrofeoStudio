@@ -84,13 +84,18 @@ func TestPulseInstalledPackages(t *testing.T) {
 	hash, e := digest(next)
 	check(e)
 	pkg := updates.Result{Path: next, Digest: hash, Version: "1.8.4"}
-	yes := func(action func() error) {
+	yes := func(replace bool, action func() error) {
 		t.Helper()
 		r, w, e := os.Pipe()
 		check(e)
 		defer r.Close()
 		_, e = fmt.Fprintln(w, "j")
 		check(e)
+		// The Linux installer asks for its own consent after the helper.
+		if replace {
+			_, e = fmt.Fprintln(w, "j")
+			check(e)
+		}
 		check(w.Close())
 		saved := os.Stdin
 		os.Stdin = r
@@ -121,7 +126,7 @@ func TestPulseInstalledPackages(t *testing.T) {
 			}
 		}
 	}
-	yes(func() error { return installUpdate(runtime.GOOS, pkg) })
+	yes(runtime.GOOS == "linux", func() error { return installUpdate(runtime.GOOS, pkg) })
 	verify(root)
 	check(matches(data, before))
 	if launcher != "" {
@@ -150,12 +155,12 @@ func TestPulseInstalledPackages(t *testing.T) {
 	}
 	check(matches(filepath.Join(dir, "data"), before))
 	writeTest(t, data, "trofeo.conf", "# modified after upgrade\n")
-	yes(func() error { return restore(dir) })
+	yes(false, func() error { return restore(dir) })
 	check(matches(data, before))
 	verify(root)
 	t.Log("PASS data restore with upgraded binaries")
 	if runtime.GOOS == "linux" {
-		yes(func() error { return installUpdate("linux-portable", pkg) })
+		yes(false, func() error { return installUpdate("linux-portable", pkg) })
 		verify(filepath.Join(parent, "TrofeoStudio-"+pkg.Version))
 		check(matches(data, before))
 		t.Log("PASS Linux portable extraction and data")

@@ -16,7 +16,7 @@ def run(*args, **kwargs):
 def overlay(folder):
     src = Path("cmd/pulse-update/install.go").resolve()
     old = b" -Verb RunAs -Wait -PassThru"
-    silent = b" -Verb RunAs -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /TASKS=desktopicon' -Wait -PassThru"
+    silent = b" -Verb RunAs -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /REPLACEOLD=1 /TASKS=desktopicon' -Wait -PassThru"
     code = src.read_bytes()
     if code.count(old) != 1:
         raise SystemExit("Check Setup invocation")
