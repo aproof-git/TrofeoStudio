@@ -2,7 +2,7 @@
 
 # An Trofeo Studio mitarbeiten
 
-Neue Funktionen und Fehlerkorrekturen beginnen auf einem eigenen Branch ab `develop`. Pull Requests gegen `develop` beschreiben die Änderung, die geprüften Plattformen und offene Hardwaretests. Bei Änderungen der Oberfläche gern einen Screenshot mit Beispieldaten beilegen.
+Neue Funktionen beginnen auf einem eigenen Branch ab `develop`. Für 1.8.x starten `fix/*` und `hotfix/*` auf `maintenance/1.8` und gehen per PR dorthin. Pull Requests gegen `develop` beschreiben die Änderung, die geprüften Plattformen und offene Hardwaretests. Bei Änderungen der Oberfläche gern einen Screenshot mit Beispieldaten beilegen.
 
 Oberfläche und Dokumentation bei Änderungen auf Deutsch und Englisch pflegen. Technische Schlüssel und Einheiten beibehalten.
 

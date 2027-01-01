@@ -2,7 +2,7 @@ name: Studio checks
 on:
   pull_request:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'maintenance/*']
   workflow_dispatch:
   workflow_call:
 
