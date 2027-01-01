@@ -2,7 +2,7 @@
 
 ![Trofeo Studio](docs/branding/banner.svg)
 
-# Trofeo Studio 1.8.2 · Pulse
+# Trofeo Studio · Pulse
 
 [![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
@@ -19,15 +19,18 @@
 
 ## Downloads and requirements
 
-Choose your package under **Assets**. The download badge totals downloads across releases. The table covers Pulse 1.8.0.
+Open **Assets** in the [latest stable release](https://github.com/aproof-git/TrofeoStudio/releases/latest) and match the end of the filename to your system. The download badge counts downloads across all releases.
 
-| System | Package | Requirements |
+| System | Filename ends in | Requirements |
 |---|---|---|
-| Windows x64 | `TrofeoStudio-1.8.0-Windows-x64-Setup.exe` | WebView2 and administrator rights for setup |
-| Windows x64, portable | `TrofeoStudio-1.8.0-Windows-x64.zip` | WebView2, extract the entire ZIP |
-| Linux x86_64 | `TrofeoStudio-1.8.0-Linux-x86_64.tar.gz` | GTK 3, WebKitGTK 4.1, Python 3 for installation and USB access |
+| Windows x64 | `-Windows-x64-Setup.exe` | WebView2 and administrator rights for setup |
+| Windows x64, portable | `-Windows-x64.zip` | WebView2, extract the entire ZIP |
+| Linux x86_64 | `-Linux-x86_64.tar.gz` | GTK 3, WebKitGTK 4.1, Python 3 for installation and USB access |
 
-Download `SHA256SUMS.txt` from the same release. On Windows compare the result of `Get-FileHash .\TrofeoStudio-1.8.2-Windows-x64-Setup.exe -Algorithm SHA256` with the installer entry. On Linux run `sha256sum -c --ignore-missing SHA256SUMS.txt` and check for **OK** next to your archive. Windows Setup is unsigned.
+Download `SHA256SUMS.txt` from the same release. Place the package and checksum file in an empty folder and open a terminal there.
+
+- **Windows** · Run `Get-FileHash -Path .\TrofeoStudio-*-Windows-x64* -Algorithm SHA256` in PowerShell. Compare the hash with the entry for that exact filename. Windows Setup is unsigned.
+- **Linux** · Run `sha256sum -c --ignore-missing SHA256SUMS.txt`. Look for **OK** next to your archive.
 
 ## Quick start
 
@@ -55,38 +58,38 @@ Windows reads LibreHardwareMonitor through its local web server. Linux uses hwmo
 
 ## Studio in pictures
 
-These screenshots show earlier Studio versions with sample data. Some controls and templates have changed in Pulse.
+These images show Studio on Linux in offline mode with simulated sensor and system data. In this mode, the apply button saves the draft without sending data over USB.
 
 <details>
 <summary>Profiles and both orientations</summary>
 
-![Atlas · Portrait](docs/screenshots/atlas-en.png)
+![Meadow in portrait](docs/screenshots/atlas-en.png)
 
-![Horizon Pro in portrait mode](docs/screenshots/overview-en.png)
+![Horizon profile settings and upright preview](docs/screenshots/overview-en.png)
 
-![Atlas · Landscape](docs/screenshots/atlas-wide-en.png)
+![Meadow in landscape](docs/screenshots/atlas-wide-en.png)
 
-![Landscape preview](docs/screenshots/landscape-en.png)
+![Horizon with a wide preview above the settings](docs/screenshots/landscape-en.png)
 
 </details>
 
 <details>
 <summary>Editor, sensors and parameters</summary>
 
-![Layer editor](docs/screenshots/editor-en.png)
+![Horizon in the editor with layers and text formatting](docs/screenshots/editor-en.png)
 
-![Sensor assignments](docs/screenshots/sensors-en.png)
+![Linux sensors with simulated temperatures](docs/screenshots/sensors-en.png)
 
-![Parameter search](docs/screenshots/parameters-en.png)
+![Browse parameters by category](docs/screenshots/parameters-en.png)
 
 </details>
 
 <details>
 <summary>System and checks</summary>
 
-![System Health Center with sample data](docs/screenshots/system-en.png)
+![System health and startup with simulated data](docs/screenshots/system-en.png)
 
-![Checks and startup settings](docs/screenshots/checks-en.png)
+![Profile validation and startup options](docs/screenshots/checks-en.png)
 
 </details>
 
@@ -95,9 +98,11 @@ These screenshots show earlier Studio versions with sample data. Some controls a
 1. Open **Templates** to start a personal copy. Atlas provides 13 starter profiles. **Happy New 2027** and seven Classic designs are available in the picker. Edited older profiles are retained.
 2. Switch between portrait (462 × 1920) and landscape (1920 × 462). Each of the 14 animated designs has a folder under `BG/Atlas` containing `portrait.gif` and `landscape.gif`. Keep both files together.
 3. Open **Editor → Add element**. Drag the layer in the preview. Hold **Alt** to move without snapping. Check each orientation separately.
-4. **Save** stores your draft. **Pulse PNG** renders the current view without USB. **Apply to LCD** transfers supported layers. Starting output under **System** uses a stock template with current sensor assignments.
+4. **Save** stores your draft. **Pulse PNG** renders the LCD output without USB. **Apply to LCD** transfers supported layers. Starting output under **System** uses a stock template with current sensor assignments.
 
-For LCD output select `custom`, scaling `contain`, no effects or rotation, zero offset and zero dimming. Try an unchanged template first if output fails. Custom media remain available in the editor. Back up your media separately.
+Is the display mounted upside down? Enable **Profile → Rotate 180°** and select **Apply to LCD**. The background and layers rotate together in portrait and landscape. **Pulse PNG** shows the rotated output without USB. The live preview and editor stay upright.
+
+For LCD output select `custom`, scaling `contain`, no effects, zero offset and zero dimming. Try an unchanged template first if output fails. Custom media remain available in the editor. Back up your media separately.
 
 <details>
 <summary>Example with two text layers</summary>
