@@ -1,5 +1,9 @@
 **Deutsch** · [English](CHANGELOG.en.md)
 
+## 1.8.2 · Pulse
+
+Die 180°-Drehung gilt für LCD und Pulse PNG im Hoch- und Querformat. Live-Vorschau und Editor bleiben aufrecht. Verschieben und Skalieren funktionieren wie gewohnt.
+
 ## 1.8.1 · Pulse
 
 Windows überträgt lange Layouts beim Anwenden vollständig in kurzen Dienstargumenten. Identische Wiederholungen erzeugen keine zusätzlichen automatischen Sicherungen. Setup und Systembereich erkennen den alten Windows-Treiber trofeo_lcd.exe.
