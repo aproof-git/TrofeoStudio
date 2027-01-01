@@ -77,6 +77,11 @@ Path(os.environ["XDG_RUNTIME_DIR"]+"/manager.pid").write_text(str(worker.pid))
                 worker=int(pid.read_text())
                 assert "Apex" in api("displayStatus")["Label"]
                 assert "30 FPS" in api("displayStatus")["Label"]
+                state=api("state")
+                refreshed=api("displayStart",Mode="current/keep/24/420",P={},Version=state["DB"]["Version"])
+                assert "Apex" in refreshed["Label"] and "24 FPS" in refreshed["Label"], refreshed
+                assert refreshed["Output"]["Chroma"]=="420"
+                worker=int(pid.read_text())
             elif i==1:
                 assert state["NativeDisplay"]["Running"] and worker==int(pid.read_text())
             elif i==2:

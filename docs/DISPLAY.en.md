@@ -23,3 +23,9 @@ Missing values appear as dashes. If busy, check other display software, cables a
 Studio resumes the last output on launch. A manual stop persists. Portable Studio may remain in the background to keep output alive.
 
 [Installation](INSTALL.en.md) · [Linux](Linux.en.md)
+
+## Update the running display
+
+While output is running, **System → Native display control** defaults to **Current output**. **Update output** applies the frame rate and JPEG chroma subsampling. The LCD keeps its layout, background, orientation, rotation and sensor assignments even when a different profile is open in the editor.
+
+Choose a template explicitly to switch to its stock layout. Use **Apply to LCD** to send an edited profile or a different profile orientation.

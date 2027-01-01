@@ -149,8 +149,21 @@ func switchNative(p Profile, mode string) (string, string, error) {
 	return req, previous, nil
 }
 func displayStart(p Profile, mode string) error {
-	p.Layout = ""
-	req, previous, e := switchNative(db.resolveSensors(p), mode)
+	if strings.HasPrefix(mode, "current/") {
+		if !displayActive() {
+			return fmt.Errorf("Ausgabe nicht mehr aktiv / Output is no longer active")
+		}
+		var err error
+		p, mode, err = refreshDisplayOptions(resumeRequest(), mode)
+		if err != nil {
+			return err
+		}
+	} else {
+		// An explicit template selection intentionally uses its stock layout.
+		p.Layout = ""
+		p = db.resolveSensors(p)
+	}
+	req, previous, e := switchNative(p, mode)
 	if e != nil {
 		return e
 	}
@@ -161,4 +174,30 @@ func displayStart(p Profile, mode string) error {
 		return restoreOutput(previous, e)
 	}
 	return nil
+}
+
+// Reuse the exact applied layout and resolved sensors, even when the editor
+// has since opened another profile. Only transport settings may change.
+func refreshDisplayOptions(request, mode string) (Profile, string, error) {
+	p, args, err := parseServiceRequest(request)
+	parts := strings.Split(mode, "/")
+	if err != nil || len(parts) != 4 || parts[0] != "current" || parts[1] != "keep" {
+		return Profile{}, "", fmt.Errorf("LCD-Profil erneut anwenden / Reapply the LCD profile")
+	}
+	id := ""
+	if args[3] == "Classic" {
+		id = "classic"
+	} else {
+		for _, design := range gallery {
+			if design.Name == args[3] {
+				id = design.ID
+				break
+			}
+		}
+	}
+	next := strings.Join([]string{id, args[2], parts[2], parts[3]}, "/")
+	if _, err := displayOptions(next); err != nil {
+		return Profile{}, "", err
+	}
+	return p, next, nil
 }
