@@ -29,7 +29,7 @@ The screenshot uses sample data. Open **System** and select **Recheck** after ma
 | USB and renderer | USB detection and process status are separate signals. Model and orientation come from the active profile. Verify the image on the physical panel. |
 | Configuration and media | Check for external edits to `trofeo.conf`, errors in either orientation and missing media. |
 | Sensors and mapping | Studio queries the selected draft. The timestamp and latency describe the query. Individual hardware readings may have no source timestamp. Review missing or duplicate roles under **Sensors**. |
-| Performance | With performance logging enabled, Studio reads the last line if it matches the renderer format and the log is at most two minutes old. FPS here measures LCD rendering. Game FPS is tracked separately. |
+| USB rate | During output Studio shows transmitted frames per second when the service reports them. |
 
 ## Manage autostart
 
@@ -37,8 +37,6 @@ Open **System → Studio autostart** to check the current entry. After moving St
 
 - **Windows** checks the `TrofeoStudio` and `TrofeoStudioX3D` tasks. If both exist, review them in Task Scheduler. The LCD task remains independent.
 - **Linux** checks the [XDG entry](Linux.en.md#desktop-login) against the program and data paths. The optional power service remains independent.
-
-
 
 ## Restore a profile library
 

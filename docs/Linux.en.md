@@ -4,8 +4,6 @@
 
 Manage autostart under [System](SYSTEM.en.md).
 
-
-
 ## Start
 
 On Debian-based systems install the runtime libraries and extract the package. Verify all hashes before starting.
@@ -31,17 +29,16 @@ sudo udevadm control --reload-rules
 sudo udevadm trigger --action=add --subsystem-match=usb --attr-match=idVendor=0416
 ```
 
-The rule covers 0416:5408, 0416:5409 and 0416:5302. Reconnect the device or reboot if access has not updated. Close other LCD software. Verify orientation and the PNG preview, then apply the profile. Check `StudioData/renderer.log` if the display stays blank.
+Reconnect the device to activate the rule. The rule covers several USB IDs. Pulse supports one Trofeo Vision 9.16 with 0416:5408. Close other LCD software, verify orientation with Pulse PNG and apply. Check service status under System if necessary.
 
 ## Data
 
-Studio stores `BG`, `layouts`, `StudioData` and `trofeo.conf` under `${XDG_DATA_HOME:-$HOME/.local/share}/trofeo-studio`. Use `--data-dir "/your/path"` for a different private directory. Test with `--offline` and a separate folder to avoid USB output. Studio checks the bundled renderer hash. Keep the programs together and back up your data before updates. Windows profiles do not import automatically. Copy media into BG, reselect it and review paths and sensor IDs.
+The data directory is `${XDG_DATA_HOME:-$HOME/.local/share}/trofeo-studio`. Use `--data-dir` to change it. Test with `--offline` and an empty directory. Studio verifies the hash of `trofeo-display`. Keep both programs together and back up your data directory before updates. Review media and sensor IDs after switching systems.
 
 ## Desktop login
 
 1. Start Studio normally from its permanent location without `--offline`. Apply a profile and check the LCD.
 2. Select **System → Enable Studio autostart**. In German use **System → Studio-Autostart einrichten**. Studio stores absolute program and data paths.
-
 
 ```bash
 cat "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/trofeo-studio.desktop"
@@ -55,12 +52,24 @@ The default hwmon source reads `/sys/class/hwmon` and supplies data through a lo
 
 Open **Sensors → Map sensors · per profile → Load local sensors**. The list refreshes at the sampling interval. Save global defaults to share mappings and fan names for a source. Use profile overrides for exceptions. Apply to update the LCD. See [sensor setup](SENSORS.en.md).
 
-Studio loads NVIDIA NVML through `libnvidia-ml.so.1` when available and falls back to `nvidia-smi` on PATH. The single fan readout uses the higher RPM of the first two available channels. Use `@GPU1@` and `@GPU2@` separately in custom layouts. Reset old motherboard assignments for these roles to automatic. Percentages stay separate from RPM. Built-in tiles use their own filters.
-
-
+Studio loads NVIDIA NVML through `libnvidia-ml.so.1` when available and falls back to `nvidia-smi` on PATH. The single fan readout uses the higher RPM of the first two available channels. Use `@GPU1@` and `@GPU2@` separately in custom layouts. Reset old motherboard assignments for these roles to automatic. Percentages stay separate from RPM.
 
 [Build](RELEASE.en.md)
 
 ## Pulse
 
 **Trofeo Display** handles USB output for a single Thermalright Trofeo Vision 9.16 on Windows and Linux. Studio and the display service run independently. [Display](DISPLAY.en.md)
+## Optional power service
+
+Studio first reads the energy counter for CPU_W. The optional service can help if `/sys/class/powercap/intel-rapl:0/energy_uj` exists but is unreadable by your user. It runs separately from the display service. Review both files in the extracted Linux package before installing system-wide.
+
+```sh
+sudo install -D -m 0644 trofeo-power.py /usr/local/lib/trofeo-power.py
+sudo install -m 0644 trofeo-power.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now trofeo-power.service
+systemctl status trofeo-power.service
+cat /run/trofeo-power/watts
+```
+
+Allow a few seconds for the first reading. Run `sudo systemctl disable --now trofeo-power.service` to stop and disable this service.

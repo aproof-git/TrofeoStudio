@@ -8,8 +8,6 @@ Unter Windows 11 folgt die Titelleiste des eingebetteten Fensters dem Windows-Ap
 
 ## Vor dem ersten Start
 
-
-
 ```bash
 ./trofeo-studio --offline --data-dir "$HOME/.local/share/trofeo-desktop-test"
 ```
@@ -30,7 +28,6 @@ Windows benötigt die Microsoft Edge WebView2 Runtime. Linux verwendet GTK 3 und
 Das Tray benötigt unter Linux eine aktive StatusNotifier-Unterstützung. Fenstergröße und Position liegen in `StudioData/window.json`. Unter Wayland bestimmt der Compositor die Position. Zum Zurücksetzen nur diese Datei bei beendetem Studio umbenennen.
 
 ## Windows-Start prüfen
-
 
 Bestätigt der Editor seinen Start nicht innerhalb von 20 Sekunden ab WebView2-Initialisierung, versucht Studio ein eigenes Edge-App-Fenster und bei fehlgeschlagenem Prozessstart den Standardbrowser. Um WebView2 zu umgehen, beende Studio vollständig und starte `TrofeoStudio.exe --app-window`. Mit `--browser` öffnest du den Browser direkt. Das Edge-App-Fenster verwendet ein eigenes Browserprofil. Beim Schließen läuft der lokale Server weiter. Wähle **Studio beenden** zum Beenden. Die Tray-Funktionen oben gelten für das eingebettete Fenster.
 

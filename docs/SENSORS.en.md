@@ -40,13 +40,13 @@ Intervals, logging and warning thresholds belong to individual profiles. Default
 
 On the test system fans #1, #2, #3 and #6 correspond to radiator, rear, top and pump. Verify your wiring. Zero RPM is valid for a stopped fan. Dashes mean unavailable. BOARD and CHIPSET are optional, so their absence can coexist with OK status.
 
-For FPS, enable monitoring and choose a layout containing `{fps}`. Restart the Windows renderer after configuration and keep the game in the foreground. On Linux follow [MangoHud setup](Linux.en.md#steam-and-mangohud). The preview uses sample values.
+**Why are game FPS missing?** Pulse does not transmit a game FPS reading to the LCD. System reports USB throughput. The editor preview contains sample data.
 
 For support, record the source, profile, OS and Studio version. Load sensors and choose **Export diagnostics**. Review sensor names for private information before sharing.
 
 ## Intel and Radeon
 
-Studio 1.7 extends Studio, custom layouts and CSV. Built-in renderer tiles have independent sources.
+Studio and CSV readings depend on the hardware, driver and source. LCD output also requires support for the specific field in Trofeo Display.
 
 - **Windows** — Check Intel CPU Package, P/E cores, GPU Core, Hot Spot, memory and fans in LHM. Mark CCD as **Not installed** for Intel.
 - **Linux** — Use hwmon with coretemp and cpufreq for Intel. Radeon uses amdgpu and available DRM values. CPU package power requires a readable counter or the optional service.
