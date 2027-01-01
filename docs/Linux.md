@@ -8,8 +8,6 @@ Trofeo Studio kombiniert einen lokalen Dashboard-Editor mit dem nativen USB-Rend
 
 ## Start
 
-
-
 ```bash
 sudo apt install libudev1 xdg-utils libwebkit2gtk-4.1-0
 mkdir -p "$HOME/.local/opt"
@@ -31,11 +29,11 @@ sudo udevadm control --reload-rules
 sudo udevadm trigger --action=add --subsystem-match=usb --attr-match=idVendor=0416
 ```
 
-Falls die Berechtigung erst nach einer erneuten Geräteerkennung greift, den Rechner neu starten. Die Regel berücksichtigt 0416:5408, 0416:5409 und 0416:5302. Andere Programme mit Zugriff auf dasselbe Display schließen. In Studio das Profil wählen, Ausrichtung und PNG-Vorschau prüfen, dann „Auf LCD anwenden“ wählen. Bei Fehlern den Reiter „Prüfung“ und `StudioData/renderer.log` im Datenordner prüfen.
+Trenne das Gerät und verbinde es erneut, damit die Regel greift. Die Regel umfasst mehrere USB-Kennungen. Pulse unterstützt ein Trofeo Vision 9.16 mit 0416:5408. Schließe andere LCD-Programme, prüfe die Ausrichtung über Pulse PNG und wende das Profil an. Prüfe bei Problemen den Dienst unter System.
 
 ## Daten und Autostart
 
-Standardmäßig liegen `BG`, `layouts`, `StudioData` und `trofeo.conf` unter `${XDG_DATA_HOME:-$HOME/.local/share}/trofeo-studio`. Mit `--data-dir "/eigener/pfad"` lässt sich ein eigener Benutzerordner auswählen. `--offline` dient dem Bearbeiten ohne USB-Prozess. Zum Testen empfiehlt sich ein separater Datenordner. Die Binärdateien müssen zusammenbleiben, Studio prüft die Prüfsumme des zugehörigen Renderers.
+Der Datenordner liegt unter `${XDG_DATA_HOME:-$HOME/.local/share}/trofeo-studio`. Wähle mit `--data-dir` ein anderes Verzeichnis. Verwende für Tests `--offline` und einen leeren Ordner. Studio prüft den Hash von `trofeo-display`. Halte beide Programme zusammen und sichere das Datenverzeichnis vor Updates. Prüfe nach einem Systemwechsel Medien und Sensor-IDs.
 
 Medien ins Verzeichnis `BG` kopieren und im Profil neu auswählen. Windows-Laufwerkspfade und Windows-Sensorzuordnungen sind systemspezifisch. Es gibt keinen automatischen Import von Windows-Profilen. Vor einem Update den Datenordner sichern.
 
@@ -44,7 +42,6 @@ Medien ins Verzeichnis `BG` kopieren und im Profil neu auswählen. Windows-Laufw
 1. Starte Studio als normaler Benutzer aus dem endgültigen Installationsordner. Verwende für die Einrichtung den normalen Modus ohne `--offline`.
 2. Wähle dein Profil und klicke auf **Auf LCD anwenden**. Kontrolliere die Ausgabe am Display.
 3. Wähle **System → Studio-Autostart einrichten** und bestätige. Studio speichert den absoluten Programm- und Datenpfad im XDG-Eintrag.
-
 
 Den Eintrag kannst du so prüfen.
 
@@ -58,20 +55,28 @@ Die Zeile `Exec=` enthält `--silent` und `--data-dir`. Nach einem Wechsel des P
 
 ## Messwerte
 
-
-
 1. Im Reiter „Sensoren“ die Sensorliste abrufen. Mit `sensors` aus dem Paket `lm-sensors` oder dem UEFI vergleichen.
 2. Radiator, Pumpe und Gehäuse über die beobachteten Drehzahlen zuordnen. Kanalnummern können sich zwischen Betriebssystemen unterscheiden.
 3. Das Profil speichern und anwenden. Die Anzeige unter Last mit den Referenzwerten vergleichen. CSV-Protokollierung bei Bedarf pro Profil aktivieren.
 
 Fehlende Chips oder Messkanäle erfordern Unterstützung durch den Kernel oder einen passenden Treiber. Eine Pumpendrehzahl liefert keine Kühlmitteltemperatur. Die Editoransicht verwendet Beispielwerte.
 
-Für die FPS-Anzeige kann ein externes Programm die aktuelle Bildrate als einzelne Zahl in eine Datei schreiben. Studio vor dem Start mit `TROFEO_FPS_FILE="$XDG_RUNTIME_DIR/trofeo.fps" ./trofeo-studio` auf diese Datei verweisen. Werte älter als fünf Sekunden werden verworfen. Windows-ETW steht unter Linux nicht zur Verfügung. Die Erkennung des aktiven Fensters kann unter Wayland eingeschränkt sein.
-
-
-
 [Build](RELEASE.md)
 
 ## Pulse
 
 **Trofeo Display** übernimmt die USB-Ausgabe für ein Thermalright Trofeo Vision 9.16 unter Windows und Linux. Studio und Displaydienst laufen unabhängig. [Display](DISPLAY.md)
+## Optionaler Watt-Dienst
+
+Für CPU_W liest Studio zuerst den Energiezähler. Der optionale Dienst kann helfen, wenn `/sys/class/powercap/intel-rapl:0/energy_uj` existiert und für deinen Benutzer nicht lesbar ist. Er ist unabhängig vom Displaydienst. Prüfe die beiden Dateien im entpackten Linux-Paket, bevor du den Dienst systemweit installierst.
+
+```sh
+sudo install -D -m 0644 trofeo-power.py /usr/local/lib/trofeo-power.py
+sudo install -m 0644 trofeo-power.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now trofeo-power.service
+systemctl status trofeo-power.service
+cat /run/trofeo-power/watts
+```
+
+Warte für die erste Messung einige Sekunden. Mit `sudo systemctl disable --now trofeo-power.service` beendest und deaktivierst du den Dienst.

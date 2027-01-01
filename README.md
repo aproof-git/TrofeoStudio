@@ -4,11 +4,30 @@
 
 # Trofeo Studio 1.8.0 · Pulse
 
+[![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
+[![CI](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aproof-git/TrofeoStudio/actions/workflows/ci.yml)
+[![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue)](LICENSE)
+![Plattformen](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux%20x86__64-16766b)
+![Vendor: Thermalright](https://img.shields.io/badge/vendor-Thermalright-7863ef)
+
 **Trofeo Display** übernimmt die USB-Ausgabe für ein Thermalright Trofeo Vision 9.16 unter Windows und Linux. Studio und Displaydienst laufen unabhängig.
 
-[**Download 1.8.0 · Pulse**](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.8.0) · [Changelog](CHANGELOG.md) · [GPL-3.0-or-later](LICENSE)
+[**Aktuelle stabile Version**](https://github.com/aproof-git/TrofeoStudio/releases/latest) · [Changelog](CHANGELOG.md) · [GPL-3.0-or-later](LICENSE)
 
 [Installation](docs/INSTALL.md) · [Display](docs/DISPLAY.md) · [Linux](docs/Linux.md) · [Desktop](docs/DESKTOP.md) · [Profile](docs/PROFILES.md) · [Editor](docs/EDITOR.md) · [Sensoren](docs/SENSORS.md) · [System](docs/SYSTEM.md) · [Roadmap](docs/ROADMAP.md) · [Build](docs/RELEASE.md) · [Tests](docs/TESTING.md)
+
+## Downloads und Systemanforderungen
+
+Wähle unter **Assets** das Paket für dein System. Die Downloadanzeige zählt die Downloads aller Releases zusammen. Die Tabelle gilt für Pulse 1.8.0.
+
+| System | Paket | Voraussetzung |
+|---|---|---|
+| Windows x64 | `TrofeoStudio-1.8.0-Windows-x64-Setup.exe` | WebView2, Administratorrechte für das Setup |
+| Windows x64, portabel | `TrofeoStudio-1.8.0-Windows-x64.zip` | WebView2, ZIP vollständig entpacken |
+| Linux x86_64 | `TrofeoStudio-1.8.0-Linux-x86_64.tar.gz` | GTK 3, WebKitGTK 4.1, Python 3 für die Installation und USB-Zugriff |
+
+Lade zusätzlich `SHA256SUMS.txt` aus demselben Release. Vergleiche unter Windows die Ausgabe von `Get-FileHash .\TrofeoStudio-1.8.0-Windows-x64-Setup.exe -Algorithm SHA256` mit der Zeile für das Setup. Unter Linux prüft `sha256sum -c --ignore-missing SHA256SUMS.txt` die vorhandenen Dateien. Achte auf ein **OK** für dein Archiv. Das Windows-Setup ist unsigniert.
 
 ## Schnellstart
 
@@ -33,3 +52,124 @@ Die LCD-Ausgabe unterstützt die mitgelieferten GIF-Paare und einfache Layouts m
 Unter Windows liefert LibreHardwareMonitor Daten über den lokalen Webserver. Linux verwendet hwmon. Die Praxistests erfolgten mit AMD Ryzen und NVIDIA GeForce. Verfügbare Messpunkte hängen von Hardware und Treiber ab. [Intel & Radeon](docs/ROADMAP.md#hardware)
 
 [Atlas](docs/ATLAS.md) · [Community](CONTRIBUTING.md) · [Credits](THIRD_PARTY.md)
+
+## Studio in Bildern
+
+Die folgenden Aufnahmen zeigen frühere Studio-Versionen mit Beispieldaten. Einzelne Schaltflächen und Vorlagen haben sich in Pulse geändert.
+
+<details>
+<summary>Profile und beide Ausrichtungen</summary>
+
+![Atlas · Hochformat](docs/screenshots/atlas-de.png)
+
+![Trofeo Studio mit der Profilauswahl links, den Einstellungen in der Mitte und der Hochformatvorschau von Horizon Pro rechts](docs/screenshots/overview.png)
+
+![Atlas · Querformat](docs/screenshots/atlas-wide-de.png)
+
+![Horizon Pro mit vier Messbereichen im Querformat](docs/screenshots/landscape.png)
+
+</details>
+
+<details>
+<summary>Editor, Sensoren und Parameter</summary>
+
+![Freier Layout-Editor mit Ebenenauswahl, Position, Größe und Textvariablen](docs/screenshots/editor.png)
+
+![Zuordnung von Messpunkten mit einer simulierten Pumpe im Offline-Test](docs/screenshots/sensors.png)
+
+![Suche nach Einstellungen für das Audiospektrum im Parameterkatalog](docs/screenshots/parameters.png)
+
+</details>
+
+<details>
+<summary>System und Prüfung</summary>
+
+![Systemzustand mit Beispieldaten](docs/screenshots/system-de.png)
+
+![Profilprüfung mit Ergebnissen für die Vorlagen und Optionen zum Autostart](docs/screenshots/checks.png)
+
+</details>
+
+## Vom Entwurf zum LCD
+
+1. Wähle **Vorlagen** für eine persönliche Kopie. Atlas umfasst 13 Startprofile. **Happy New 2027** und sieben Classic-Entwürfe findest du in der Auswahl. Angepasste Altprofile bleiben erhalten.
+2. Wechsle zwischen Hochformat (462 × 1920) und Querformat (1920 × 462). Jedes der 14 animierten Designs hat unter `BG/Atlas` einen Ordner mit `portrait.gif` und `landscape.gif`. Belasse beide Dateien zusammen.
+3. Öffne **Editor → Element hinzufügen**. Ziehe die Ebene in der Vorschau an ihren Platz. Mit **Alt** setzt du sie ohne Einrasten. Prüfe beide Ausrichtungen separat.
+4. **Speichern** sichert den Entwurf. **Pulse PNG** rendert die aktuelle Ansicht ohne USB. **Auf LCD anwenden** überträgt das Profil mit den unterstützten Ebenen. Unter **System** startest du dagegen eine Standardvorlage mit der aktuellen Sensorzuordnung.
+
+Für die LCD-Ausgabe wähle `custom`, Skalierung `contain`, keinen Effekt, keine Drehung, Versatz und Abdunklung null. Probiere bei Problemen zuerst eine unveränderte Vorlage. Eigene Medien bleiben im Editor verfügbar. Die routinemäßige Sicherung ersetzt keine separate Kopie deiner Medien.
+
+<details>
+<summary>Beispiel für zwei Textebenen</summary>
+
+```text
+text x=6 y=8 anchor=l size=4 w=42 font=smooth weight=medium color=#FFD68A text="CPU {cpu_temp}"
+text x=94 y=8 anchor=r size=4 w=42 font=smooth weight=medium color=#62E9F7 text="GPU {gpu_temp}"
+```
+
+</details>
+
+## Sensoren und Messprotokolle
+
+Unter Windows starte LibreHardwareMonitor und aktiviere den lokalen Webserver. Prüfe die Adresse, zum Beispiel `http://127.0.0.1:8085`. Unter Linux wähle **Linux-Sensoren verwenden**. Prüfe vor dem Speichern als globaler Standard die realen Anschlüsse. Eine manuelle Profilzuordnung hat Vorrang.
+
+**Sensoren OK** beschreibt die Verfügbarkeit der Kernwerte. Auch dann kann eine Temperatur zu hoch sein. **TEILWEISE** bedeutet, dass mindestens ein Kernwert fehlt. **0 RPM** kann bei stillstehenden Lüftern korrekt sein. **--** bedeutet, dass kein Messwert vorliegt.
+
+Für einen Benchmark aktiviere die Sensorquelle und **Sensor-CSV** im Profil und wende es an. Warte die erste Messung ab, setze die Maxima zurück und lasse Studio während der Aufzeichnung laufen. Jedes erneute Anwenden beginnt eine neue Sitzung. Die mit Semikolon getrennten Dateien liegen unter `StudioData/Logs/`. Schalte die Aufzeichnung danach aus und wende das Profil erneut an.
+
+<details>
+<summary>Messpunkte in Studio und CSV, je nach Hardware</summary>
+
+| Rolle | Bedeutung |
+|---|---|
+| CPU · CCD | CPU-Paket und Chiplet |
+| GPU · HOT · VRAM | GPU-Kern, Hotspot und Speichertemperatur |
+| DELTA | Hotspot minus GPU-Kern in Kelvin |
+| DIMM1 · DIMM2 | Speichermodule |
+| SSD1 · SSD2 | Laufwerke |
+| RAD · REAR · TOP · PUMP | Radiator, Heck, oben und Pumpe in RPM |
+| GPU1 · GPU2 | Grafikkartenlüfter |
+| CPU_W · GPU_W | Leistung in Watt |
+| CPU_MAX · CPU_MHZ | Heißester Kern und CPU-Takt |
+| GPU_MHZ · GPU_MEM_MHZ · GPU_PPT_W | GPU-Takt, Speichertakt und PPT |
+| CPU_LOAD · GPU_LOAD | Auslastung in Prozent |
+| VRAM_USED · VRAM_TOTAL | Belegter und gesamter Grafikspeicher in MiB |
+| BOARD · CHIPSET | Mainboard und Chipsatz |
+
+</details>
+
+## Updates, Autostart und Wiederherstellung
+
+Vor dem Update die LCD-Ausgabe stoppen, Studio beenden und den vollständigen Datenordner kopieren. Sichere insbesondere `StudioData`, `BG`, `layouts` und `trofeo.conf`. Das Setup fragt vor dem Ersetzen einer erkannten Installation nach. Portable Kopien bleiben separat.
+
+- **Windows installiert** · `%LOCALAPPDATA%\TrofeoStudio\Data` des ausführenden Kontos
+- **Windows portabel** · Daten im entpackten Studio-Ordner
+- **Linux** · `${XDG_DATA_HOME:-$HOME/.local/share}/trofeo-studio` oder der mit `--data-dir` gewählte Pfad
+
+Richte den Studio-Autostart unter **System** aus dem endgültigen Installationsordner ein. Prüfe nach erneuter Anmeldung den Startpfad. Studio setzt die letzte Ausgabe fort. Ein manueller Stopp bleibt gespeichert. Für eine Wiederherstellung stoppe die Ausgabe und wähle einen Sicherungspunkt unter **System**.
+
+## Fehlersuche
+
+| Symptom | Erste Prüfung |
+|---|---|
+| Das Fenster bleibt leer | Prüfe WebView2 bzw. WebKitGTK. Starte Studio zur Diagnose mit `--browser`. |
+| Das LCD bleibt leer | Schließe TRCC und andere Displayprogramme. Prüfe USB, die Linux-Geräteregel und den Dienst unter System. |
+| Eine Vorlage fehlt oder bleibt dunkel | Prüfe beide GIF-Dateien und die Ausrichtung. Entpacke das vollständige Paket in einen neuen Ordner. |
+| Die Lüfterwerte passen nicht | Vergleiche die Drehzahlen mit der Sensorquelle. Die Kanalnummern können sich zwischen Windows und Linux unterscheiden. |
+| Die USB-Rate liegt unter 30 FPS | 24 und 30 FPS sind Zielwerte. Die USB-Rate zeigt übertragene Bilder pro Sekunde. Die Spiel-FPS werden in Pulse nicht an das LCD übergeben. |
+
+## Entwicklung
+
+### Tests und Dokumentation
+
+Führe diese Prüfungen im Linux-Checkout aus. Der UI-Test benötigt Playwright und Chromium. Setze bei Bedarf `CHROME` auf die Browserdatei. Verwende `--screenshots` nur, wenn du die Bilder der Anleitung ersetzen möchtest.
+
+```sh
+go test -race -count=1 ./...
+cargo test --locked --release --manifest-path display/Cargo.toml
+python3 tools/ci_package.py test
+bash linux/build.sh
+python3 tools/browser_test.py dist/TrofeoStudio/trofeo-studio
+```
+
+[Build](docs/RELEASE.md) · [Tests](docs/TESTING.md) · [GitHub Issues](https://github.com/aproof-git/TrofeoStudio/issues) · [Community](CONTRIBUTING.md) · [Credits](THIRD_PARTY.md)
