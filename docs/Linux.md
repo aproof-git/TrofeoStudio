@@ -8,13 +8,21 @@ Trofeo Studio kombiniert einen lokalen Dashboard-Editor mit dem nativen USB-Rend
 
 ## Start
 
+Lege das [Linux-Archiv](https://github.com/aproof-git/TrofeoStudio/releases/latest) und die zugehörige Datei `SHA256SUMS.txt` in einen leeren Ordner. Öffne dort unter Debian oder Ubuntu eine Bash.
+
 ```bash
 sudo apt install libudev1 xdg-utils libwebkit2gtk-4.1-0
-mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.8.2-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
-cd "$HOME/.local/opt/TrofeoStudio"
-sha256sum -c SHA256SUMS.txt
-./trofeo-studio
+(
+  set -e
+  mkdir -p "$HOME/.local/opt"
+  archives=(./TrofeoStudio-*-Linux-x86_64.tar.gz)
+  [ "${#archives[@]}" -eq 1 ] && [ -f "${archives[0]}" ] || { echo "Bitte genau ein Linux-Archiv in den Ordner legen."; exit 1; }
+  grep -F " ${archives[0]#./}" SHA256SUMS.txt | sha256sum -c -
+  tar -xzf "${archives[0]}" -C "$HOME/.local/opt"
+  cd "$HOME/.local/opt/TrofeoStudio"
+  sha256sum -c SHA256SUMS.txt
+  ./trofeo-studio
+)
 ```
 
 [Desktop-Modus](DESKTOP.md) · Die Desktop Edition verwendet WebKitGTK 4.1. Mit `--browser` öffnest du den Browser. Mit `--no-browser` gibt Studio nur die private Sitzungsadresse aus. Ein zweiter Start mit demselben Datenverzeichnis aktiviert die laufende Sitzung.

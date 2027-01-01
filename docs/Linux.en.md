@@ -8,13 +8,21 @@ Manage autostart under [System](SYSTEM.en.md).
 
 On Debian-based systems install the runtime libraries and extract the package. Verify all hashes before starting.
 
+Start in a directory containing only the [Linux archive](https://github.com/aproof-git/TrofeoStudio/releases/latest) and its matching `SHA256SUMS.txt`. Run these commands in Bash on Debian or Ubuntu.
+
 ```bash
 sudo apt install libudev1 xdg-utils libwebkit2gtk-4.1-0
-mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.8.2-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
-cd "$HOME/.local/opt/TrofeoStudio"
-sha256sum -c SHA256SUMS.txt
-./trofeo-studio
+(
+  set -e
+  mkdir -p "$HOME/.local/opt"
+  archives=(./TrofeoStudio-*-Linux-x86_64.tar.gz)
+  [ "${#archives[@]}" -eq 1 ] && [ -f "${archives[0]}" ] || { echo "Place exactly one Linux archive in this folder."; exit 1; }
+  grep -F " ${archives[0]#./}" SHA256SUMS.txt | sha256sum -c -
+  tar -xzf "${archives[0]}" -C "$HOME/.local/opt"
+  cd "$HOME/.local/opt/TrofeoStudio"
+  sha256sum -c SHA256SUMS.txt
+  ./trofeo-studio
+)
 ```
 
 [Desktop mode](DESKTOP.en.md) · Desktop Edition uses WebKitGTK 4.1. Use `--browser` to open a browser or `--no-browser` to print the private session URL only. Launch again with the same data directory to activate the running session.
