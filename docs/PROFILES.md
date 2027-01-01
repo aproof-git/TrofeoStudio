@@ -16,3 +16,7 @@ Ein persönliches Profil kannst du einzeln archivieren. Aktive Profile und das l
 - Nur eigene, inaktive Profile lassen sich löschen. Die Medien bleiben auf der Festplatte.
 - Studio legt vor Änderungen in der Profilverwaltung und vor dem Löschen eine Sicherung unter **System** an. Schlägt die Sicherung fehl, bleibt die Bibliothek unverändert. Die eingestellte Aufbewahrungsgrenze gilt auch hier.
 - Zum Zurückholen eines archivierten Profils genügt das Archiv. Die [Systemwiederherstellung](SYSTEM.md) setzt die gesamte Bibliothek zurück. Sichere Medien separat.
+
+## Pulse
+
+Die LCD-Ausgabe unterstützt die mitgelieferten GIF-Paare und einfache Layouts mit Text, Rechtecken, Balken und Ringen. Eigene Mediendateien, das Audiospektrum, Spiele- und Musikbildschirme sowie ältere Kachel-Layouts lassen sich in dieser Version nicht an das LCD senden. Vorhandene Entwürfe bleiben erhalten. [Display](DISPLAY.md)

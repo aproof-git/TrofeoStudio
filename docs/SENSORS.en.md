@@ -59,3 +59,7 @@ Automatic mapping orders detected DIMM temperatures by slot, including gaps such
 ## Atlas
 
 Check global assignments and profile overrides when using a new template. Rotating the layout preserves sensor assignments. [Atlas and upgrades](ATLAS.en.md)
+
+## Pulse
+
+**Trofeo Display** handles USB output for a single Thermalright Trofeo Vision 9.16 on Windows and Linux. Studio and the display service run independently. [Display](DISPLAY.en.md)

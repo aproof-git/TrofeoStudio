@@ -1,6 +1,6 @@
 **Deutsch** · [English](INSTALL.en.md)
 
-# Installation ab 1.8.0-beta.2
+# Installation ab 1.8.0
 
 Beende vor einem Update die LCD-Ausgabe und Studio. Sichere deinen Datenordner. Die Installation erkennt eine verwaltete Vorversion und fragt, ob du sie ersetzen möchtest. Bei Ablehnung bleibt sie erhalten. Portable Ordner werden nicht automatisch entfernt.
 
@@ -33,3 +33,7 @@ python3 ~/.local/opt/trofeo-studio/install.py --uninstall
 ```
 
 Die Daten, USB-Regeln und der optionale Leistungsdienst bleiben erhalten. Für den portablen Start und die USB-Einrichtung siehe [Linux](Linux.md).
+
+## Pulse
+
+Sichere vor dem Update den Datenordner. Beende die bisherige LCD-Ausgabe und deaktiviere alte Autostart-Aufgaben für das Display. Schließe TRCC. [Display](DISPLAY.md)

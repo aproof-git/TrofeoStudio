@@ -129,14 +129,14 @@ $('#stop-driver').onclick = async () => {
 }
 function updateDriverStatus() {
   const active = D.NativeDisplay?.Running
-  $('#apply').disabled = !!active
+  $('#apply').disabled = false
   if (active) {
     $('#active').textContent = 'Native · ' + D.NativeDisplay.Label + ' · USB ' + (D.NativeDisplay.Rate || '…') + ' FPS'
     $('#stop-driver').textContent = document.documentElement.lang === 'de' ? 'Native Ausgabe stoppen' : 'Stop native output'
     $('#stop-driver').disabled = false
     return
   }
-  $('#stop-driver').textContent = D.Platform === 'linux' ? tr('LCD-Dienst stoppen') : tr('trofeo_lcd.exe beenden')
+  $('#stop-driver').textContent = tr('LCD-Dienst stoppen')
   $('#stop-driver').disabled = !D.Driver
   let act = D.DB.Active
   if (D.Platform === 'linux') {
@@ -272,7 +272,8 @@ async function commit(k) {
   document.querySelector('main').inert = true
   msg(k === 'apply' ? tr('Renderer prüft das Profil …') : tr('Bitte warten …'))
   try {
-    await api(k, { P: p, Version: D.DB.Version })
+    const request = { P: structuredClone(p), Version: D.DB.Version }
+    await api(k, request)
     await init(k === 'delete' ? '' : p.ID, tab)
     msg(
       k === 'apply' && D.Offline ? tr('Offline gespeichert · keine USB-Ausgabe') : k === 'apply'
@@ -956,7 +957,7 @@ $('#atlas-open').onclick = () => {
       img.src = 'thumb/' + url(path)
     } else missing = true
     el('small', card, path ? art.Tag : tr('Ohne Bild'))
-    el('strong', card, art.Name)
+    el('strong', card, art.Profile.Name)
     el('span', card, tr('Neuer Entwurf') + '  →')
   })
   if (missing) note(box, tr('Fehlende Motive kannst du unter Medien ergänzen.'))

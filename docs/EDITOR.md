@@ -17,3 +17,7 @@ Lade statische Bilder unter **Medien**. Anschließend erscheint die Auswahl **Bi
 Im Standardmodus kannst du bis zu 50 Ebenenänderungen mit **Strg+Z** rückgängig machen und mit **Strg+Y** wiederholen. In Textfeldern gelten die üblichen Tastenkürzel des Eingabefelds. Beim Speichern, Neuladen oder Wechsel von Profil, Ausrichtung oder Modus enden Verlauf und Sperren. Prüfe beide Ausrichtungen separat.
 
 **Experte** öffnet die bisherigen Werkzeuge mit Vorlagenimport, Koordinaten, Ankern und Layout-Quelltext. Der Wechsel behält deinen Entwurf. Speichere vor dem Ersetzen eines Layouts eine Kopie.
+
+## Pulse
+
+Die LCD-Ausgabe unterstützt die mitgelieferten GIF-Paare und einfache Layouts mit Text, Rechtecken, Balken und Ringen. Eigene Mediendateien, das Audiospektrum, Spiele- und Musikbildschirme sowie ältere Kachel-Layouts lassen sich in dieser Version nicht an das LCD senden. Vorhandene Entwürfe bleiben erhalten. [Display](DISPLAY.md)

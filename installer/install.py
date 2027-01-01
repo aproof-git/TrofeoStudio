@@ -32,7 +32,7 @@ def verify(root):
         check(sep and rel and not Path(rel).is_absolute() and ".." not in Path(rel).parts
               and rel not in entries and str(Path(rel)) == rel, "Invalid manifest: " + line)
         entries[rel] = digest
-    check({"trofeo-studio", "trofeo_lcd", "studio.png", "install.py"} <= entries.keys(), "Incomplete package")
+    check({"trofeo-studio", "trofeo-display", "studio.png", "install.py"} <= entries.keys(), "Incomplete package")
     return entries
 
 
@@ -49,7 +49,7 @@ def copy_checked(root, dest):
             for chunk in iter(lambda: f.read(1024 * 1024), b""):
                 h.update(chunk)
         check(h.hexdigest() == digest, "SHA-256 error: " + rel)
-        out.chmod(0o755 if rel in ("trofeo-studio", "trofeo_lcd", "trofeo-display", "install.py", "trofeo-power.py") else 0o644)
+        out.chmod(0o755 if rel in ("trofeo-studio", "trofeo-display", "install.py", "trofeo-power.py") else 0o644)
     shutil.copyfile(root / "SHA256SUMS.txt", dest / "SHA256SUMS.txt")
     (dest / ".studio-install").write_text("1\n")
 

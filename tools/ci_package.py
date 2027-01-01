@@ -13,8 +13,6 @@ import zipfile
 OUT = Path("dist/TrofeoStudio")
 SOURCE = OUT / "source"
 INDEX = Path("web/index.html")
-WIN_ARCHIVE = "3b3bcdadd63237a7c091999155a492f13b60abeeaa7bf408ecaf1a1391beba3b"
-WIN_DRIVER = "8b9a3e93bd74926b9ff2e3f2ecb22e51be4930b39a295f4ff35414b8125cdf35"
 NUMBER = r"(?:0|[1-9][0-9]*)"
 TAG = re.compile(rf"v({NUMBER}\.{NUMBER}\.{NUMBER})(-(?:beta|rc)\.[1-9][0-9]*)?")
 
@@ -44,20 +42,6 @@ def stamp():
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def windows():
-    archive = Path("dist/renderer.zip")
-    if digest(archive) != WIN_ARCHIVE:
-        raise ValueError("Unexpected v1.2.0 Windows package. Verify provenance before updating the pin.")
-    prefix = "TrofeoStudio/source/trofeo-lcd-rs/"
-    with zipfile.ZipFile(archive) as z:
-        for name in z.namelist():
-            if name.startswith(prefix) or name == "TrofeoStudio/trofeo_lcd.exe":
-                z.extract(name, "dist")
-    if digest(OUT / "trofeo_lcd.exe") != WIN_DRIVER or not (SOURCE / "trofeo-lcd-rs/src/main.rs").is_file():
-        raise ValueError("Windows driver or its sources are missing or invalid")
-    shutil.copyfile("docs/RELEASE.md", OUT / "RELEASE.md")
 
 
 def licenses(packages, name="crate-licenses.zip"):
@@ -114,6 +98,9 @@ def finish(platform, go_license):
                 capture_output=True).returncode == 0:
             (OUT / "BG" / "Atlas").mkdir(parents=True, exist_ok=True)
             shutil.copyfile(asset, OUT / "BG" / "Atlas" / asset.name)
+        for kind in ("portrait", "landscape"):
+            if not (OUT / "BG" / "Atlas" / design / (kind+".gif")).is_file():
+                raise ValueError("Missing GIF")
     for f in ("Linux.en.md", "Linux.md") if platform == "linux" else ("RELEASE.en.md", "RELEASE.md"):
         text = Path("docs", f).read_text(encoding="utf-8")
         text = re.sub(r"\]\((?!https?://|#|\.\./)([^)]+)\)", r"](docs/\1)", text)
@@ -122,14 +109,16 @@ def finish(platform, go_license):
         shutil.copyfile(f, OUT / f)
     shutil.copyfile(go_license, SOURCE / "GO-LICENSE.txt")
     src = SOURCE / (name + "-source.zip")
-    subprocess.run(["git", "archive", "--format=zip", "-o", str(src), "HEAD"], check=True)
+    subprocess.run(["git", "archive", "--format=zip", "-o", str(src), "HEAD", "--", ".", ":(exclude)artwork"], check=True)
     (OUT / "BUILD.txt").write_text(
         f"Trofeo Studio {version()}\nCommit: " + subprocess.check_output(
             ["git", "rev-parse", "HEAD"], text=True).strip() +
-        "\nSource archive contains the committed files. CI stamps web/index.html before compilation.\n",
+        "\nSource archive excludes artwork. Copy BG/Atlas to artwork/Atlas before building. CI stamps web/index.html before compilation.\n",
         encoding="utf-8")
-    required = ("trofeo_lcd.exe", "TrofeoStudio.exe") if platform == "windows" else (
-        "trofeo_lcd", "trofeo-studio", "Linux.md", "70-trofeo-studio.rules", "source/crate-licenses.zip")
+    required = ("trofeo-display.exe", "TrofeoStudio.exe") if platform == "windows" else (
+        "trofeo-display", "trofeo-studio", "Linux.md", "70-trofeo-studio.rules", "source/display-licenses.zip")
+    if any(p.name.lower() in ("trofeo_lcd.exe", "trofeo_lcd") for p in OUT.rglob("*")):
+        raise ValueError("Unexpected second driver")
     for file in required:
         if not (OUT / file).stat().st_size:
             raise ValueError(file)
@@ -186,17 +175,10 @@ def main(action):
             raise ValueError("Missing native display binary")
         target = "x86_64-pc-windows-msvc" if action == "windows" else "x86_64-unknown-linux-gnu"
         deps = json.loads(subprocess.check_output(
-            ["cargo", "+1.91.1", "metadata", "--locked", "--format-version=1", "--filter-platform", target],
+            ["cargo", "metadata", "--locked", "--format-version=1", "--filter-platform", target],
             cwd="display"))["packages"]
         licenses(deps, "display-licenses.zip")
-        shutil.copyfile("linux/renderer/assets/OFL.txt", SOURCE / "display-Poppins-OFL.txt")
-        if action == "windows":
-            windows()
-        else:
-            packages = json.loads(subprocess.check_output(
-                ["cargo", "metadata", "--locked", "--format-version=1", "--filter-platform",
-                 "x86_64-unknown-linux-gnu"], cwd="linux/renderer"))["packages"]
-            licenses(packages)
+        shutil.copyfile("display/assets/OFL.txt", SOURCE / "display-Poppins-OFL.txt")
         goroot = subprocess.check_output(["go", "env", "GOROOT"], text=True).strip()
         finish(action, Path(goroot) / "LICENSE")
     else:

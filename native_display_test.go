@@ -57,7 +57,7 @@ func TestDisplayLifecycle(t *testing.T) {
 	if !displayActive() {
 		t.Fatal("missing status")
 	}
-	for _, op := range []string{"apply", "restore"} {
+	for _, op := range []string{"restore"} {
 		if _, e := action(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/", strings.NewReader("{}")), op); e == nil || !strings.Contains(e.Error(), "native output") {
 			t.Fatal(e)
 		}

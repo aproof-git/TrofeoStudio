@@ -22,13 +22,13 @@ foreach ($pass in 1,2) {
     Invoke-SetupCheck $setup $opts
     $svc = Get-CimInstance Win32_Service -Filter "Name='TrofeoStudioDisplay'"
     if (!$svc -or $svc.StartMode -ne 'Manual' -or $svc.StartName -ne 'NT AUTHORITY\LocalService' -or $svc.State -ne 'Stopped') { throw 'Incorrect display service' }
-    foreach ($path in @($menu,$icon,"$root\studio-installed.flag","$root\trofeo_lcd.exe","$root\TrofeoStudio.exe")) {
+    foreach ($path in @($menu,$icon,"$root\studio-installed.flag","$root\trofeo-display.exe","$root\TrofeoStudio.exe")) {
         if (!(Test-Path -LiteralPath $path)) { throw "Missing $path" }
     }
     Invoke-SetupCheck "$root\TrofeoStudio.exe" '--startup-check'
 }
 Invoke-SetupCheck "$root\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
 if (Get-Service TrofeoStudioDisplay -ErrorAction SilentlyContinue) { throw 'Display service still present' }
-foreach ($path in @($menu,$icon,"$root\TrofeoStudio.exe" ,"$root\trofeo_lcd.exe")) {
+foreach ($path in @($menu,$icon,"$root\TrofeoStudio.exe" ,"$root\trofeo-display.exe")) {
     if (Test-Path -LiteralPath $path) { throw "Not removed: $path" }
 }

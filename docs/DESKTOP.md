@@ -1,6 +1,6 @@
 **Deutsch** · [English](DESKTOP.en.md)
 
-# Trofeo Studio 1.8 Public Beta 2 · Desktop Edition
+# Trofeo Studio 1.8 Pulse
 
 Starte `TrofeoStudio.exe` unter Windows oder `./trofeo-studio` unter Linux. Studio öffnet unter Windows und Linux ein eigenes Fenster. Beim Schließen läuft Studio weiter.  Bei aktiver LCD-Ausgabe schließt **Studio beenden** den Editor. Der Hintergrundprozess aktualisiert Sensoren und Display weiter. Ein erneuter Start öffnet den Editor. Zum vollständigen Beenden zuerst die LCD-Ausgabe stoppen, dann Studio beenden.
 
@@ -8,7 +8,7 @@ Unter Windows 11 folgt die Titelleiste des eingebetteten Fensters dem Windows-Ap
 
 ## Vor dem ersten Start
 
-Beende die bisherige Studio-Instanz und sichere Profile und Medien. Entpacke das Paket separat. Unter Windows gehören `TrofeoStudio.exe`, `trofeo_lcd.exe` und `BG` in denselben Ordner. Unter Linux kannst du ohne LCD und mit getrennter Bibliothek testen.
+
 
 ```bash
 ./trofeo-studio --offline --data-dir "$HOME/.local/share/trofeo-desktop-test"
@@ -30,7 +30,7 @@ Windows benötigt die Microsoft Edge WebView2 Runtime. Linux verwendet GTK 3 und
 Das Tray benötigt unter Linux eine aktive StatusNotifier-Unterstützung. Fenstergröße und Position liegen in `StudioData/window.json`. Unter Wayland bestimmt der Compositor die Position. Zum Zurücksetzen nur diese Datei bei beendetem Studio umbenennen.
 
 ## Windows-Start prüfen
-Windows startet den geprüften Renderer, wenn das gespeicherte aktive Profil zur Konfiguration passt. Bei einer neuen Bibliothek wähle **Auf LCD anwenden**. Ein Treiberstopp gilt für die laufende Sitzung. Beim nächsten Studio-Start kann der Renderer wieder anlaufen. Der Assistent öffnet sich bei ausstehender Einrichtung ohne aktives Profil. Über **Einrichtung** kannst du ihn erneut aufrufen.
+
 
 Bestätigt der Editor seinen Start nicht innerhalb von 20 Sekunden ab WebView2-Initialisierung, versucht Studio ein eigenes Edge-App-Fenster und bei fehlgeschlagenem Prozessstart den Standardbrowser. Um WebView2 zu umgehen, beende Studio vollständig und starte `TrofeoStudio.exe --app-window`. Mit `--browser` öffnest du den Browser direkt. Das Edge-App-Fenster verwendet ein eigenes Browserprofil. Beim Schließen läuft der lokale Server weiter. Wähle **Studio beenden** zum Beenden. Die Tray-Funktionen oben gelten für das eingebettete Fenster.
 
@@ -41,3 +41,7 @@ In `%LOCALAPPDATA%\TrofeoStudio\startup.log` findest du Meldungen zu Fenster, Na
 Die Installation enthält einen eigenen Displaydienst für das Trofeo Vision 9.16. Starte ihn unter **System → Native Displaysteuerung**. Beim Beenden von Studio bleiben das Display und die Sensorabfrage aktiv. Öffne Studio erneut und wähle **Displaydienst stoppen**, um die USB-Verbindung freizugeben.
 
 Unter Windows registriert das Setup **TrofeoStudioDisplay** als manuell gestarteten Windows-Dienst unter LocalService. Unter Linux wird **trofeo-display.service** bei Bedarf in der systemd-Benutzersitzung angelegt. Prüfe den Status mit `Get-Service TrofeoStudioDisplay` bzw. `systemctl --user status trofeo-display.service`. Die Linux-Unit verschwindet nach dem Stopp. Der Dienst startet nach einem Neustart nicht automatisch. Die portable Ausgabe bleibt beim bisherigen Hintergrundprozess.
+
+## Pulse
+
+**Trofeo Display** übernimmt die USB-Ausgabe für ein Thermalright Trofeo Vision 9.16 unter Windows und Linux. Studio und Displaydienst laufen unabhängig. [Display](DISPLAY.md)

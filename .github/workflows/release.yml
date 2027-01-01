@@ -58,19 +58,27 @@ jobs:
           tar -tzf "$linux" >/dev/null
           sha256sum "$win" "$setup" "$linux" > SHA256SUMS.txt
           flags=()
-          if [[ "$tag" == v1.8.0-beta.2 ]]; then
+          title="Trofeo Studio ${tag#v}"
+          if [[ "$tag" == v1.8.0 ]]; then
+            title="$title · Pulse"
             unzip -Z1 "$win" > windows.list
             tar -tzf "$linux" > linux.list
             grep -Fxq 'TrofeoStudio/trofeo-display.exe' windows.list
             grep -Fxq 'TrofeoStudio/trofeo-display' linux.list
-            cat > beta.md <<'END'
-          **Deutsch** · Public Beta 2 mit nativem Displaydienst und Installationsprüfung für Windows x64 und Linux x86_64. Datenordner vorher sichern. Das Windows-Setup ist unsigniert. Die optionale USB-Ausgabe für ein Trofeo Vision 9.16 startet unter **System**. TRCC und den bisherigen Renderer zuerst stoppen. Beim Schließen läuft die Anzeige weiter. [Anleitung](https://github.com/aproof-git/TrofeoStudio/blob/v1.8.0-beta.2/docs/DISPLAY.md)
+            for list in windows.list linux.list; do
+              if grep -Ei '(^|/)trofeo_lcd(\.exe)?$' "$list"; then exit 1; fi
+              for view in portrait landscape; do
+                grep -Fxq "TrofeoStudio/BG/Atlas/Happy2027/$view.gif" "$list"
+              done
+            done
+            cat > pulse.md <<'END'
+          **Deutsch** · Pulse steuert ein Trofeo Vision 9.16 mit Trofeo Display an. Neu sind das Setup, die Profilverwaltung, der visuelle Editor und **Happy New 2027** in zwei Ausrichtungen. Daten sichern und bisherige LCD-Autostarts deaktivieren. Windows-Setup unsigniert. Die native Ausgabe unterstützt Atlas-GIFs und einfache Ebenen. [Grenzen und Einrichtung](https://github.com/aproof-git/TrofeoStudio/blob/v1.8.0/docs/DISPLAY.md)
 
-          **English** · Public Beta 2 with native display service and installer detection for Windows x64 and Linux x86_64. Back up your data folder first. Windows Setup is unsigned. Start optional USB output for a single Trofeo Vision 9.16 under **System**. Stop TRCC and the previous renderer first. Output continues when the editor closes. [Guide](https://github.com/aproof-git/TrofeoStudio/blob/v1.8.0-beta.2/docs/DISPLAY.en.md)
+          **English** · Pulse drives one Trofeo Vision 9.16 with Trofeo Display. Includes setup, profile management, visual editing and **Happy New 2027** in both orientations. Back up your data and disable previous LCD startup tasks. Windows Setup is unsigned. Native output supports Atlas GIFs and basic layers. [Scope and setup](https://github.com/aproof-git/TrofeoStudio/blob/v1.8.0/docs/DISPLAY.en.md)
           END
-            flags+=(--notes-file beta.md)
+            flags+=(--latest --notes-file pulse.md)
           fi
           if [[ "$CHANNEL" == develop ]]; then flags+=(--prerelease --latest=false); fi
           gh release create "$tag" "$win" "$setup" "$linux" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
-            --title "Trofeo Studio ${tag#v}" "${flags[@]}"
+            --title "$title" "${flags[@]}"

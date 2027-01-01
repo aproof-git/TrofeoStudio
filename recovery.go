@@ -227,7 +227,7 @@ func rollbackRestore() error {
 }
 func restorePoint(id string) error { return restoreWith(id, write) }
 func restoreWith(id string, put func(string, string) error) error {
-	if running() {
+	if displayActive() {
 		return errors.New("backup.running")
 	}
 	d, e := loadSnapshot(id)

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! LY wire format. Reference: haven80/trofeo-lcd-rs, linux/renderer/src/lib.rs.
+//! LY wire format. Reference: haven80/trofeo-lcd-rs (protocol attribution).
 //! Its protocol notes credit thermalright-trcc-linux. No renderer process needed.
 use std::time::Duration;
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;

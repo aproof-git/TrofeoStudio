@@ -15,10 +15,11 @@ type displayRequest struct {
 	C        Config
 	Top      string
 	Bindings map[string]string
+	Layout   string `json:",omitempty"`
 }
 
 func serviceRequest(mode string, p Profile) (string, error) {
-	r := displayRequest{mode, Config{}, p.Top, p.Bindings}
+	r := displayRequest{mode, Config{}, p.Top, p.Bindings, p.Layout}
 	for _, k := range []string{"lhm", "lhm_url", "lhm_cpu_fan", "lhm_case_fan", "lhm_pump", "lhm_interval"} {
 		r.C[k] = p.C[k]
 	}
@@ -34,7 +35,7 @@ func parseServiceRequest(arg string) (Profile, []string, error) {
 	if e != nil || len(b) > 12000 || json.Unmarshal(b, &r) != nil {
 		return Profile{}, nil, fmt.Errorf("invalid display request")
 	}
-	p := Profile{C: r.C, Top: r.Top, Bindings: r.Bindings}
+	p := Profile{C: r.C, Top: r.Top, Bindings: r.Bindings, Layout: r.Layout}
 	if p.C["lhm"] == "true" {
 		if err := validateEndpoint(p); err != nil {
 			return Profile{}, nil, err
@@ -68,7 +69,7 @@ func startWorker(arg string) error {
 	if e = os.Chdir(filepath.Dir(exe)); e != nil {
 		return e
 	}
-	if !mediaOK("BG/Atlas/" + args[3] + "/" + args[2] + ".gif") {
+	if args[3] != "Classic" && !mediaOK("BG/Atlas/"+args[3]+"/"+args[2]+".gif") {
 		return fmt.Errorf("missing bundled GIF")
 	}
 	return launchNativeHelper(p, args)

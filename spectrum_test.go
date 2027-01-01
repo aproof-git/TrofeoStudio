@@ -23,7 +23,7 @@ func TestSpectrumOptIn(t *testing.T) {
 		if err := load(); err != nil {
 			t.Fatal(err)
 		}
-		if db.Profiles[len(gallery)].Layout != original || db.Profiles[len(gallery)].ShowSpectrum != enabled || db.Active == nil {
+		if db.Profiles[len(atlasDefaults())].Layout != original || db.Profiles[len(atlasDefaults())].ShowSpectrum != enabled || db.Active == nil {
 			t.Fatal("draft or active profile lost")
 		}
 		for _, s := range []string{contents(p.layoutFile()), db.Active.Layout} {

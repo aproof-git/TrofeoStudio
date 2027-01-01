@@ -50,7 +50,7 @@ Bei Lüftern die Verkabelung prüfen. Auf dem Testgerät waren Fan #1 der Radiat
 
 **Was hilft bei einer Fehlermeldung?** Quelle, Profil, Betriebssystem und Studio-Version festhalten. Nach dem Laden der Sensoren **Diagnose exportieren** wählen. Vor dem Teilen die Sensornamen auf persönliche Angaben prüfen.
 
-## Intel und Radeon in 1.7
+## Intel und Radeon in 1.8
 
 Verfügbar in Studio, freie Layouts und CSV. Die integrierten Renderer-Kacheln verwenden eigene Datenquellen.
 
@@ -65,3 +65,7 @@ Bei der automatischen Zuordnung zählt die Reihenfolge der erkannten DIMM-Temper
 ## Atlas
 
 Prüfe bei einer neuen Vorlage die globalen Zuordnungen und mögliche Ausnahmen im Profil. Beim Drehen bleiben die Sensorzuordnungen erhalten. [Atlas und Update](ATLAS.md)
+
+## Pulse
+
+**Trofeo Display** übernimmt die USB-Ausgabe für ein Thermalright Trofeo Vision 9.16 unter Windows und Linux. Studio und Displaydienst laufen unabhängig. [Display](DISPLAY.md)

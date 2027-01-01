@@ -63,6 +63,12 @@ fn run() -> Result<()> {
  a.full_chroma_y=args[6]=="422";
  scene=Some(a);Some(*o=="portrait")},
  ["atlas","trofeo-9.16",o @ ("portrait"|"landscape"),name,root]=>{scene=Some(atlas::Atlas::open(root,name,*o=="portrait")?);Some(*o=="portrait")},
+ ["studio-preview",o @ ("portrait"|"landscape"),name,root,file]=>{
+    let mut a=atlas::Atlas::open(root,name,*o=="portrait")?;
+    let text=std::io::read_to_string(std::io::stdin().lock())?;
+    if !text.is_empty(){a.set_layout(&text)?;}
+    return a.preview(file)
+ },
  ["atlas-preview",o @ ("portrait"|"landscape"),name,root,file]=>return atlas::Atlas::open(root,name,*o=="portrait")?.preview(file),
         ["test"|"live","trofeo-9.16",o @ ("portrait"|"landscape")]=>Some(*o=="portrait"),
         ["preview",o @ ("portrait"|"landscape"),path]=>{

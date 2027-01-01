@@ -8,6 +8,7 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"image/jpeg"
 	pngfmt "image/png"
 	"io"
 	"io/fs"
@@ -32,10 +33,8 @@ var web embed.FS
 const data = "StudioData/"
 const dbfile = data + "profiles.json"
 
-var driver = "trofeo_lcd.exe"
-var driverHash = "8b9a3e93bd74926b9ff2e3f2ecb22e51be4930b39a295f4ff35414b8125cdf35"
 var offline, nativeDefaults bool
-var bridgeURL string
+
 var nativeSensors func() ([]byte, error)
 var preparePlatform = func(exe string) error { return os.Chdir(filepath.Dir(exe)) }
 var startPlatform = func(host string) error { return nil }
@@ -43,7 +42,6 @@ var stopPlatform = func() {}
 var checkOutput = func() error { return nil }
 var fpsLaunch string
 var platformInfo = func() string { return "" }
-var rendererCheck = verifyDriver
 
 var db DB
 var mu sync.Mutex
@@ -293,58 +291,60 @@ func tick() {
 		mu.Unlock()
 	}
 }
-func verifyDriver() error {
-	if digest(contents(driver)) != driverHash {
-		return fmt.Errorf("trofeo_lcd.exe fehlt oder andere Version (3.20.0 aus dem ZIP erforderlich)")
+func verifiedDisplay() (string, error) {
+	exe, e := os.Executable()
+	if e != nil {
+		return "", e
 	}
-	return nil
+	path := filepath.Join(filepath.Dir(exe), "trofeo-display")
+	if runtime.GOOS == "windows" {
+		path += ".exe"
+	}
+	binary, e := os.ReadFile(path)
+	if e != nil || displayHash == "" || digest(string(binary)) != displayHash {
+		return "", fmt.Errorf("Display-Modul prüfen / Check display binary")
+	}
+	return path, nil
+}
+func verifyDriver() error { _, e := verifiedDisplay(); return e }
+func unsupported() error {
+	return fmt.Errorf("Dieses Profil benötigt einen Atlas-Hintergrund oder eine einfarbige Fläche und native Ebenen ohne Spektrum / Unsupported LCD profile. Use Atlas artwork or a plain background and native layers without spectrum.")
 }
 func preview(p Profile, mode string) ([]byte, error) {
-	if e := rendererCheck(); e != nil {
+	args, e := displayOptions(nativeMode(p))
+	if e != nil {
+		return nil, unsupported()
+	}
+	path, e := verifiedDisplay()
+	if e != nil {
 		return nil, e
 	}
-	if e := p.checkOutputLayers(); e != nil {
-		return nil, e
-	}
-	d, e := os.MkdirTemp("", "Trofeo-")
+	d, e := os.MkdirTemp("", "studio-preview-")
 	if e != nil {
 		return nil, e
 	}
 	defer os.RemoveAll(d)
-	if e = os.Mkdir(filepath.Join(d, "layouts"), 0700); e != nil {
-		return nil, e
-	}
-	conf, png := filepath.Join(d, "draft.conf"), filepath.Join(d, "image.png")
-	if e = write(conf, p.conf()); e != nil {
-		return nil, e
-	}
-	layout := draw(p.outputLayout(), live, high, p.Warn, status)
-	root, _ := os.Getwd()
-	layout = strings.ReplaceAll(layout, `file="BG/`, `file="`+filepath.ToSlash(root)+"/BG/")
-	if e = write(filepath.Join(d, p.layoutFile()), layout); e != nil {
-		return nil, e
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	file := filepath.Join(d, "preview.jpg")
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	exe, _ := filepath.Abs(driver)
-	if !slices.Contains([]string{"idle", "playing", "gaming", "music"}, mode) {
-		mode = "idle"
+	cmd := exec.CommandContext(ctx, path, "studio-preview", args[2], args[3], args[4], file)
+	cmd.Stdin = strings.NewReader(p.outputLayout())
+	if b, e := cmd.CombinedOutput(); e != nil {
+		return nil, fmt.Errorf("LCD: %w %s", e, b)
 	}
-	cmd := exec.CommandContext(ctx, exe, "--config", conf, "--preview-png", png, "--preview-state", mode)
-	cmd.Env = append(os.Environ(), "TROFEO_LAYOUTS_DIR="+filepath.Join(d, "layouts"))
-	hide(cmd)
-	out, e := cmd.CombinedOutput()
+	b, e := os.ReadFile(file)
 	if e != nil {
-		return nil, fmt.Errorf("Renderer · %v · %.800s", e, out)
-	}
-	b, e := os.ReadFile(png)
-	if e != nil || !bytes.HasPrefix(b, []byte("\x89PNG")) {
-		return nil, fmt.Errorf("PNG fehlt · %.800s", out)
-	}
-	if e := checkPNG(p.C, b); e != nil {
 		return nil, e
 	}
-	return b, nil
+	img, e := jpeg.Decode(bytes.NewReader(b))
+	if e != nil {
+		return nil, e
+	}
+	var buf bytes.Buffer
+	if e = pngfmt.Encode(&buf, img); e != nil {
+		return nil, e
+	}
+	return buf.Bytes(), checkPNG(p.C, buf.Bytes())
 }
 func checkPNG(c Config, b []byte) error {
 	info, e := pngfmt.DecodeConfig(bytes.NewReader(b))
@@ -423,11 +423,15 @@ func persist(p Profile, op string) error {
 	if e := p.checkOutputLayers(); e != nil {
 		return e
 	}
-	p.Layout = p.outputLayout()
-	if !offline {
-		if e := checkOutput(); e != nil {
-			return e
+	mode := ""
+	if !offline && displayHash != "" {
+		mode = nativeMode(p)
+		if mode == "" {
+			return unsupported()
 		}
+	}
+	p.Layout = p.outputLayout()
+	if mode != "" && stockMode(p) == "" {
 		if _, e := preview(p, "idle"); e != nil {
 			return e
 		}
@@ -463,12 +467,32 @@ func persist(p Profile, op string) error {
 	}
 	d.Active = &p
 	d.Hash = digest(p.conf())
+	previous := ""
+	if mode != "" {
+		d.NativeResume, previous, e = switchNative(p, mode)
+		if e != nil {
+			rollback()
+			return e
+		}
+	} else if !offline {
+		d.NativeResume = "off"
+		if displayActive() {
+			previous = resumeRequest()
+			if e = stopOutput(); e != nil {
+				rollback()
+				return e
+			}
+		}
+	}
 	if e = save(d); e != nil {
 		rollback()
-		return e
+		if mode != "" {
+			_ = stopOutput()
+		}
+		return restoreOutput(previous, e)
 	}
 	reset()
-	return startDriver()
+	return nil
 }
 
 type Request struct {
@@ -502,7 +526,7 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 	mu.Lock()
 	defer mu.Unlock()
 	p := q.P
-	if (op == "apply" || op == "restore") && displayActive() {
+	if op == "restore" && displayActive() {
 		return nil, fmt.Errorf("Native Ausgabe zuerst stoppen / Stop native output first")
 	}
 	switch op {
@@ -548,21 +572,11 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		err := displayStart(p, q.Mode)
 		return displayStatus(), err
 	case "displayStop":
-		err := stopOutput()
+		err := stopAndRemember()
 		return displayStatus(), err
 	case "stopDriver":
-		if displayActive() {
-			err := stopOutput()
-			return map[string]any{"Driver": false, "PlatformInfo": platformInfo()}, err
-		}
-		if q.Mode != "stop" && q.Mode != "force" {
-			return nil, fmt.Errorf("Invalid stop mode")
-		}
-		force, err := stopRenderer(q.Mode == "force")
-		if err != nil {
-			return nil, err
-		}
-		return map[string]any{"ForceRequired": force, "Driver": running(), "PlatformInfo": platformInfo()}, nil
+		err := stopAndRemember()
+		return map[string]any{"Driver": displayActive(), "PlatformInfo": platformInfo()}, err
 	case "language":
 		if q.Mode != "de" && q.Mode != "en" {
 			return nil, fmt.Errorf("Invalid language")
@@ -610,7 +624,7 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 			lang = db.StudioLanguage
 		}
 		root, _ := os.Getwd()
-		return map[string]any{"DataDir": root, "UILanguage": lang, "FPSLaunch": fpsLaunch, "Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "NativeDisplay": displayStatus(), "Driver": running(), "Atlas": atlas(), "Classic": classicTemplates(), "Factory": atlasDefaults(), "Log": logfile}, nil
+		return map[string]any{"DataDir": root, "UILanguage": lang, "FPSLaunch": fpsLaunch, "Platform": runtime.GOOS, "Offline": offline, "PlatformInfo": platformInfo(), "Builtins": builtins(), "DB": db, "Media": library(), "Columns": columns, "Issue": issue, "NativeDisplay": displayStatus(), "Driver": displayActive(), "Atlas": atlas(), "Classic": classicTemplates(), "Factory": atlasDefaults(), "Log": logfile}, nil
 	case "save", "apply", "delete", "global", "clearGlobal", "manage":
 		if q.Version != db.Version {
 			return nil, fmt.Errorf("In anderem Fenster geändert · neu laden")
@@ -658,7 +672,7 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		}
 		return map[string]any{"V": v, "Status": s, "Max": high, "Issue": issue, "Log": logfile}, nil
 	case "quit":
-		if (displaySession != nil && displayActive()) || running() {
+		if displaySession != nil && displayActive() {
 			select {
 			case closeEditor <- struct{}{}:
 			default:
@@ -707,16 +721,6 @@ func handler(host, prefix string) http.Handler {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("Cache-Control", "no-store")
-		if bridgeURL != "" && r.Method == "GET" && "http://"+r.Host+r.URL.Path == bridgeURL && r.Host == host && nativeSensors != nil {
-			b, e := nativeSensors()
-			if e != nil {
-				http.Error(w, "hwmon", 503)
-				return
-			}
-			w.Header().Set("Content-Type", "application/json")
-			w.Write(b)
-			return
-		}
 		if r.Host == host && r.Method == "GET" && redeemTicket(r.URL.Path) {
 			http.Redirect(w, r, prefix, http.StatusSeeOther)
 			return
@@ -798,10 +802,6 @@ func main() {
 		return
 	}
 	defer lock()
-	if runtime.GOOS == "windows" && verifyDriver() != nil {
-		alert("TrofeoStudio.exe direkt neben trofeo_lcd.exe in deinen entpackten Trofeo-Ordner legen.\n" + verifyDriver().Error())
-		return
-	}
 	if err := os.MkdirAll("BG", 0755); err != nil {
 		alert(err.Error())
 		return

@@ -2,33 +2,15 @@
 
 # Trofeo Studio · Roadmap
 
-**[Download 1.7](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.7.0)** · [Development](#development) · [Hardware](#hardware) · [Version history](#version-history)
+## [1.8.0 · Pulse](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.8.0)
 
-Desktop Edition 1.7 runs in its own window. A separate renderer, `trofeo_lcd`, draws the image and sends it to the Trofeo Vision 9.16 over USB. The goal for 2.0 is to move both tasks into Studio in stages.
+**Trofeo Display** handles USB output for a single Thermalright Trofeo Vision 9.16 on Windows and Linux. Studio and the display service run independently.
 
-## Development
+Installation, profile management, visual editor, seven Classic templates and Happy New 2027. [Display](DISPLAY.en.md)
 
-### 1.8 Public Beta 2 · Installation and usability
+## 1.9 → 2.0
 
-| Status | What changes for you |
-|---|---|
-| **Tested** | Windows Setup and Linux installation offer an optional desktop shortcut. Installation and autostart have been tested on both systems. Portable packages remain available. |
-| **Tested** | Rename, archive and restore personal profiles. Seven Classic designs are available as templates. Migration backs up the library and preserves customized and active profiles. |
-| **Beta 1** | Visual editor with live preview and expert mode. |
-| **Beta 2** | Windows and Linux display service with optional USB output. Replace existing installations after confirmation. |
-| **Pending** | Sign the Windows application and installer. This beta is unsigned. |
-
-The public beta includes Windows Setup, per-user Linux installation, profile management, seven Classic templates and the visual editor. Direct USB output for the Trofeo Vision 9.16 is optional. The existing renderer remains the default. [Native display output](DISPLAY.en.md)
-
-### 1.9 to 2.0 · Direct display output
-
-**1.9 · Rendering and sensors**
-
-Studio will combine layouts with live readings and send frames through the new USB interface. Both orientations need testing on the display.
-
-**2.0 · Standalone operation**
-
-Retiring the separate renderer depends on reliable direct output to a physical Trofeo Vision 9.16 on both Windows and Linux. Version targets may change.
+The focus is on additional media formats, more editor layers and testing across more hardware configurations. No release date has been set for these features.
 
 ## Hardware
 
@@ -36,7 +18,7 @@ Retiring the separate renderer depends on reliable direct output to a physical T
 
 | Component | Windows | Linux | Validation |
 |---|---|---|---|
-| AMD Ryzen | LibreHardwareMonitor, plus PawnIO in the renderer on supported models | hwmon | Hardware tested |
+| AMD Ryzen | LibreHardwareMonitor | hwmon | Hardware tested |
 | NVIDIA GeForce | LibreHardwareMonitor | NVML or nvidia-smi | Hardware tested |
 | Intel Core | LibreHardwareMonitor for CPU package and available P/E cores | coretemp and cpufreq | Implemented |
 | AMD Radeon | LibreHardwareMonitor for GPU, hot spot, memory and fans | amdgpu via hwmon and DRM | Implemented |
@@ -56,5 +38,6 @@ Available readings depend on the model, driver and sensor source. On systems wit
 | [1.5.0](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.5.0) | **Setup** · German and English, guided setup, system checks, backups and recovery. |
 | [1.6.0](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.6.0) | **Atlas Edition** · 13 profiles with 26 animated backgrounds. Artwork follows the orientation. The audio spectrum is optional. |
 | [1.7.0](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.7.0) | **Desktop Edition** · Dedicated window, tray menu, window position recovery and optional browser launch. |
+| [1.8.0](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.8.0) | **Pulse** · Trofeo Display · Happy New 2027 |
 
 [Full changelog](../CHANGELOG.en.md) · [Releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Contribute](../CONTRIBUTING.en.md)

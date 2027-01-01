@@ -1,5 +1,5 @@
 """Start the shipped Linux executable and exercise the real renderer without USB."""
-import base64, json, os, struct, subprocess, sys, tempfile, urllib.request, urllib.error
+import json, os, struct, subprocess, sys, tempfile, urllib.request, urllib.error
 from pathlib import Path
 from urllib.parse import urlsplit
 from selectors import DefaultSelector, EVENT_READ
@@ -26,11 +26,8 @@ def run(root, exe):
         assert subprocess.check_output([exe,'--no-browser','--data-dir',str(root)],text=True,timeout=10).strip()==url
         assert api("scan",P=state['Factory'][0]) is not None
         original=(root/'trofeo.conf').read_bytes()
-        (root/'BG'/'test.gif').write_bytes(base64.b64decode("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="))
-        for p in state['Factory'] + state['Classic']:
+        for p in [entry["Profile"] for entry in state["Atlas"]] + state["Classic"]:
             assert p['C']['lhm_url']=='hwmon'
-            if p['ID']=='mood-game':
-                p["C"]["background"]="BG/test.gif"
             for wide in (False,True):
                 if wide:
                     p['C'].update(p['Other']['C'])

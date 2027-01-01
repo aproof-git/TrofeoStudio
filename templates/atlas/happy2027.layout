@@ -1,0 +1,12 @@
+text x=7 y=3 anchor=l size=4 w=40 font=smooth weight=medium color=#FFD68A text="CPU"
+text x=7 y=7 anchor=l size=6 w=40 font=smooth weight=medium color=#F6FAFF text="{cpu_temp}"
+text x=7 y=11 anchor=l size=4 w=40 font=smooth weight=medium color=#FFD68A text="{cpu}"
+bar x=7 y=13 w=40 h=0.26 value=cpu color=#FFD68A back=#1B273B
+text x=7 y=91 anchor=l size=3 w=40 font=smooth weight=medium color=#FFD68A text="LOCAL"
+text x=7 y=95 anchor=l size=5 w=40 font=smooth weight=medium color=#F6FAFF text="{time_short}"
+text x=93 y=3 anchor=r size=4 w=40 font=smooth weight=medium color=#62E9F7 text="GPU"
+text x=93 y=7 anchor=r size=6 w=40 font=smooth weight=medium color=#F6FAFF text="{gpu_temp}"
+text x=93 y=11 anchor=r size=4 w=40 font=smooth weight=medium color=#62E9F7 text="{gpu}"
+bar x=53 y=13 w=40 h=0.26 value=gpu color=#62E9F7 back=#1B273B
+text x=93 y=91 anchor=r size=3 w=40 font=smooth weight=medium color=#62E9F7 text="RAM"
+text x=93 y=95 anchor=r size=5 w=40 font=smooth weight=medium color=#F6FAFF text="{ram}"

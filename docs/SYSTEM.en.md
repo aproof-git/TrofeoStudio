@@ -1,6 +1,6 @@
 [Deutsch](SYSTEM.md) · **English**
 
-# System and setup in Trofeo Studio 1.8 Public Beta 2
+# System and setup in Trofeo Studio 1.8 Pulse
 
 With LCD output active, **Quit Studio** closes the editor. The background process keeps updating sensors and the display. Launch Studio again to reopen the editor. To exit completely, stop LCD output first, then quit Studio.
 
@@ -38,7 +38,7 @@ Open **System → Studio autostart** to check the current entry. After moving St
 - **Windows** checks the `TrofeoStudio` and `TrofeoStudioX3D` tasks. If both exist, review them in Task Scheduler. The LCD task remains independent.
 - **Linux** checks the [XDG entry](Linux.en.md#desktop-login) against the program and data paths. The optional power service remains independent.
 
-Removal affects future logins. Use **Stop trofeo_lcd.exe** or **Stop LCD service** to stop the running renderer. Apply the profile to restart it.
+
 
 ## Restore a profile library
 
@@ -63,3 +63,7 @@ Removal affects future logins. Use **Stop trofeo_lcd.exe** or **Stop LCD service
 The installed app includes a dedicated display service for the Trofeo Vision 9.16. Start it under **System → Native display control**. Exiting Studio keeps the LCD and sensor polling active. Reopen Studio and select **Stop display service** to release USB.
 
 Windows Setup registers **TrofeoStudioDisplay** as an on-demand Windows service running as LocalService. Linux creates **trofeo-display.service** on demand in the systemd user session. Check with `Get-Service TrofeoStudioDisplay` or `systemctl --user status trofeo-display.service`. The transient Linux unit disappears when stopped. The service does not start automatically after reboot. Portable copies continue using the background process.
+
+## Pulse
+
+**Trofeo Display** handles USB output for a single Thermalright Trofeo Vision 9.16 on Windows and Linux. Studio and the display service run independently. [Display](DISPLAY.en.md)

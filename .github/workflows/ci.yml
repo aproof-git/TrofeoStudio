@@ -46,22 +46,15 @@ jobs:
         with:
           go-version-file: go.mod
           cache-dependency-path: go.mod
-      - run: sudo apt-get update && sudo apt-get install -y pkg-config libudev-dev libpulse-dev libwebkit2gtk-4.1-0 xvfb xauth x11-utils
-      - run: rustup toolchain install 1.91.1 --profile minimal --component clippy
+      - run: sudo apt-get update && sudo apt-get install -y pkg-config libudev-dev libwebkit2gtk-4.1-0 xvfb xauth x11-utils
+      - run: rustup toolchain install 1.91.1 --profile minimal
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            linux/renderer/target
-          key: linux-x64-rust-1.91.1-${{ hashFiles('linux/renderer/Cargo.lock', 'linux/renderer/Cargo.toml') }}
-      - working-directory: linux/renderer
-        run: |
-          cargo clippy --locked --all-targets
-          # The PNG path test expects a desktop directory on the headless runner.
-          mkdir -p "$HOME/Desktop"
-          # Render timing tests measure optimized frames at panel resolution.
-          cargo test --release --locked --all-targets -- --test-threads=1
+            display/target
+          key: linux-x64-rust-1.91.1-${{ hashFiles('display/Cargo.lock', 'display/Cargo.toml') }}
       - run: python3 tools/ci_package.py stamp
       - name: Test native display output offline
         working-directory: display
@@ -90,6 +83,7 @@ jobs:
     timeout-minutes: 20
     env:
       CGO_ENABLED: '0'
+      RUSTUP_TOOLCHAIN: 1.91.1
     steps:
       - uses: actions/checkout@v7
         with:
@@ -123,10 +117,6 @@ jobs:
           if (-not $p.WaitForExit(15000) -or $p.ExitCode -ne 0) { throw 'Studio startup failed' }
           $env:STUDIO_TEST_EXE = (Resolve-Path '.\dist\TrofeoStudio\TrofeoStudio.exe').Path
           go test -count=1 -v -run '^TestPackagedDesktop$' .
-      - name: Fetch pinned Windows renderer and sources
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release download v1.2.0 --repo aproof-git/TrofeoStudio --pattern TrofeoStudio-1.2.0-Windows-x64.zip --output dist/renderer.zip
       - run: python tools/ci_package.py windows
       - run: ./installer/build.ps1
       - run: ./installer/smoke.ps1

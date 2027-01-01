@@ -5,10 +5,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -30,6 +28,9 @@ type displayProcess struct {
 func displayOptions(mode string) ([]string, error) {
 	parts := strings.Split(mode, "/")
 	if len(parts) == 4 && (parts[1] == "portrait" || parts[1] == "landscape") && (parts[2] == "24" || parts[2] == "30") && (parts[3] == "420" || parts[3] == "422") {
+		if parts[0] == "classic" {
+			return []string{"studio", "trofeo-9.16", parts[1], "Classic", filepath.Join("BG", "Atlas"), parts[2], parts[3]}, nil
+		}
 		for _, a := range gallery {
 			if a.ID == parts[0] {
 				return []string{"studio", "trofeo-9.16", parts[1], a.Name, filepath.Join("BG", "Atlas"), parts[2], parts[3]}, nil
@@ -131,47 +132,13 @@ func displaySample(p Profile) map[string]any {
 	}
 	return out
 }
-func displayStart(p Profile, mode string) error {
-	args, err := displayOptions(mode)
-	if err != nil {
-		return err
-	}
-	if offline || displayHash == "" || displayActive() || running() {
-		return fmt.Errorf("LCD-Treiber stoppen oder Testpaket prüfen / Stop LCD driver or check test package")
-	}
-	if !installedDisplay() && !mediaOK("BG/Atlas/"+args[3]+"/"+args[2]+".gif") {
-		return fmt.Errorf("Atlas-GIF fehlt / Missing Atlas GIF")
-	}
-	p = db.resolveSensors(p)
-	if p.C["lhm"] == "true" {
-		if err = validateEndpoint(p); err != nil {
-			return err
-		}
-	}
-	if installedDisplay() {
-		req, e := serviceRequest(mode, p)
-		if e != nil {
-			return e
-		}
-		return serviceStart(req)
-	}
-	return launchNativeHelper(p, args)
-}
 func launchNativeHelper(p Profile, args []string) error {
 	if displayHash == "" {
 		return fmt.Errorf("missing display module")
 	}
-	exe, err := os.Executable()
+	path, err := verifiedDisplay()
 	if err != nil {
 		return err
-	}
-	path := filepath.Join(filepath.Dir(exe), "trofeo-display")
-	if runtime.GOOS == "windows" {
-		path += ".exe"
-	}
-	binary, err := os.ReadFile(path)
-	if err != nil || digest(string(binary)) != displayHash {
-		return fmt.Errorf("Display-Modul prüfen / Check display binary")
 	}
 	return launchDisplay(exec.Command(path, args...), p, args[3]+" · "+args[2]+" · "+args[5]+" FPS · "+args[6])
 }
@@ -200,7 +167,11 @@ func launchDisplay(cmd *exec.Cmd, p Profile, label string) error {
 		defer ticker.Stop()
 		enc := json.NewEncoder(input)
 		for {
-			if enc.Encode(displaySample(p)) != nil {
+			sample := displaySample(p)
+			if p.Layout != "" {
+				sample["_layout"] = p.Layout
+			}
+			if enc.Encode(sample) != nil {
 				return
 			}
 			select {

@@ -28,17 +28,5 @@ func windowsPrepare(exe string) error {
 	if err = os.MkdirAll(root, 0700); err != nil {
 		return err
 	}
-	driver = filepath.Join(dir, "trofeo_lcd.exe")
 	return os.Chdir(root)
-}
-
-func rendererArgs() ([]string, error) {
-	if !filepath.IsAbs(driver) {
-		return nil, nil
-	}
-	root, err := os.Getwd()
-	if err != nil {
-		return nil, err
-	}
-	return []string{"--config", filepath.Join(root, "trofeo.conf")}, nil
 }
