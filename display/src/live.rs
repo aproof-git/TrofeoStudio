@@ -42,18 +42,20 @@ fn collect(n: &Value, t: &mut Temps) {
 }
 
 pub fn tree() -> Result<Value> {
-    let agent = ureq::AgentBuilder::new()
-        .try_proxy_from_env(false)
-        .redirects(0)
-        .timeout(Duration::from_millis(800))
+    let config = ureq::Agent::config_builder()
+        .proxy(None)
+        .max_redirects(0)
+        .timeout_global(Some(Duration::from_millis(800)))
         .build();
-    let response = agent.get("http://127.0.0.1:8085/data.json").call()?;
+    let agent = ureq::Agent::new_with_config(config);
+    let mut response = agent.get("http://127.0.0.1:8085/data.json").call()?;
     if response.status() != 200 {
         return Err("LHM HTTP".into());
     }
     let mut body = Vec::new();
     response
-        .into_reader()
+        .body_mut()
+        .as_reader()
         .take(2_097_153)
         .read_to_end(&mut body)?;
     if body.len() > 2_097_152 {

@@ -1,5 +1,9 @@
 **Deutsch** · [English](CHANGELOG.en.md)
 
+## 1.8.1 · Pulse
+
+Windows überträgt lange Layouts beim Anwenden vollständig in kurzen Dienstargumenten. Identische Wiederholungen erzeugen keine zusätzlichen automatischen Sicherungen. Setup und Systembereich erkennen den alten Windows-Treiber trofeo_lcd.exe.
+
 ## 1.8.0 · Pulse · 2027-01-01
 
 **Trofeo Display** übernimmt die USB-Ausgabe für ein Thermalright Trofeo Vision 9.16 unter Windows und Linux. Studio und Displaydienst laufen unabhängig.
