@@ -32,13 +32,15 @@ func TestPulseInstalledPackages(t *testing.T) {
 	home := t.TempDir()
 	var root, data string
 	var binaries []string
-	var launcher string
+	var launcher, previous string
+	var previousFiles map[string]string
 	switch runtime.GOOS {
 	case "windows":
 		if os.Getenv("GITHUB_ACTIONS") != "true" || os.Getenv("RUNNER_ENVIRONMENT") != "github-hosted" || os.Getenv("PULSE_SETUP_TEST") != "silent-overlay" {
 			t.Fatal("hosted CI only")
 		}
 		root = filepath.Join(os.Getenv("ProgramFiles"), "Trofeo Studio")
+		t.Setenv("LOCALAPPDATA", home)
 		data = filepath.Join(os.Getenv("LOCALAPPDATA"), "TrofeoStudio", "Data")
 		if !filepath.IsAbs(root) || !filepath.IsAbs(data) {
 			t.Fatal("Windows environment")
@@ -66,16 +68,21 @@ func TestPulseInstalledPackages(t *testing.T) {
 		binaries = []string{"trofeo-studio", "trofeo-display"}
 		baseline := t.TempDir()
 		check(extract(old, baseline, "linux"))
+		previous = filepath.Join(baseline, "TrofeoStudio")
+		files, err := inventory(previous)
+		check(err)
+		previousFiles = files
 		check(runInstaller(exec.Command("python3", "-I", filepath.Join(baseline, "TrofeoStudio", "install.py"), "--desktop")))
 	default:
 		t.Fatal("platform")
 	}
 	read := func(p string) string { t.Helper(); b, e := os.ReadFile(p); check(e); return string(b) }
 	build := filepath.Join(root, "BUILD.txt")
-	if !strings.Contains(read(build), "1.8.3") {
+	version := pulseBaseline(t)
+	if !strings.Contains(strings.SplitN(read(build), "\n", 2)[0], version) {
 		t.Fatal("baseline version")
 	}
-	t.Log("PASS installed 1.8.3")
+	t.Log("PASS installed", version)
 	writeTest(t, data, "StudioData/Probe/Profil mit Umlaut ä.json", "{\"name\":\"Pulse\"}")
 	writeTest(t, data, "BG/Probe/test.gif", "GIF89a-test")
 	writeTest(t, data, "trofeo.conf", "# isolated test\n")
@@ -163,6 +170,19 @@ func TestPulseInstalledPackages(t *testing.T) {
 		yes(false, func() error { return installUpdate("linux-portable", pkg) })
 		verify(filepath.Join(parent, "TrofeoStudio-"+pkg.Version))
 		check(matches(data, before))
-		t.Log("PASS Linux portable extraction and data")
+		check(matches(previous, previousFiles))
+		t.Log("PASS Linux portable extraction, unchanged old package and data")
+	}
+}
+
+func pulseBaseline(t *testing.T) string {
+	t.Helper()
+	v := os.Getenv("PULSE_TEST_VERSION")
+	switch v {
+	case "1.8.0", "1.8.1", "1.8.2", "1.8.3":
+		return v
+	default:
+		t.Fatal("unknown baseline", v)
+		return ""
 	}
 }

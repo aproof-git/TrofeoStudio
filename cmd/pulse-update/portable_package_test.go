@@ -59,7 +59,7 @@ func TestPulsePortablePackages(t *testing.T) {
 		return string(build)
 	}
 	old := verify()
-	if !strings.Contains(old, "1.8.3") {
+	if !strings.Contains(strings.SplitN(old, "\n", 2)[0], pulseBaseline(t)) {
 		t.Fatal("wrong baseline")
 	}
 	fixtures := map[string]string{"StudioData/Probe/Profil mit Umlaut ä.json": "{\"name\":\"Pulse\"}", "BG/Probe/own.gif": "GIF89a-test", "trofeo.conf": "# Pulse test\n"}
