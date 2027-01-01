@@ -7,13 +7,13 @@ cd "$(git rev-parse --show-toplevel)"
 [[ $(git remote get-url origin) == "https://github.com/$repo.git" && $(git remote get-url --push origin) == "https://github.com/$repo.git" ]] || exit 1
 git fetch --prune origin
 case ${1:-} in
- hotfix|fix)
+ hotfix|fix|feature)
   [[ $2 =~ ^[a-z0-9][a-z0-9.-]*$ ]]
   git worktree add --no-track -b "$1/1.8-$2" "../TrofeoStudio-$1-$2" "origin/$line"
   ;;
  integrate|port)
   [[ $2 =~ ^[0-9]+$ ]]
-  info(){ gh pr view "$2" -R "$repo" --json baseRefName,state,headRefOid,mergeCommit --jq '[.baseRefName,.state,.headRefOid,(.mergeCommit.oid//"-")]|join(" ")'; }
+  info(){ gh pr view "$1" -R "$repo" --json baseRefName,state,headRefOid,mergeCommit --jq '[.baseRefName,.state,.headRefOid,(.mergeCommit.oid//"-")]|join(" ")'; }
   read -r target status head merge <<<"$(info "$2")"
   [[ $target == "$line" ]]
   if [[ $1 == integrate && $status == OPEN ]];then
@@ -34,5 +34,5 @@ case ${1:-} in
   gh pr create -R "$repo" --head "$name" --base develop --title "Port #$2 to develop" --body "1.8.x → develop · #$2"
   git worktree remove "$path"
   ;;
- *) echo 'hotfix NAME | fix NAME | integrate PR | port PR';exit 1;;
+ *) echo 'hotfix NAME | fix NAME | feature NAME | integrate PR | port PR';exit 1;;
 esac
