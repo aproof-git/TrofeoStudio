@@ -18,6 +18,10 @@ Standard mode supports up to 50 layer changes. Undo with **Ctrl+Z** and redo wit
 
 **Expert** provides template import, coordinates, anchors and layout source. Switching modes retains your draft. Save a copy before replacing a layout.
 
+## Upside-down mounting
+
+Is the display mounted upside down? Enable **Profile → Rotate 180°** and select **Apply to LCD**. The background and layers rotate together in portrait and landscape. **Pulse PNG** shows the rotated output without USB. The live preview and editor stay upright.
+
 ## Pulse
 
 LCD output supports the bundled GIF pairs and simple layouts with text, rectangles, bars and rings. Custom media, audio spectrum, game and music screens and older tile layouts cannot be sent to the LCD in this version. Existing drafts are retained. [Display](DISPLAY.en.md)
