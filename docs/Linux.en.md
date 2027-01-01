@@ -11,7 +11,7 @@ On Debian-based systems install the runtime libraries and extract the package. V
 ```bash
 sudo apt install libudev1 xdg-utils libwebkit2gtk-4.1-0
 mkdir -p "$HOME/.local/opt"
-tar -xzf TrofeoStudio-1.8.0-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
+tar -xzf TrofeoStudio-1.8.1-Linux-x86_64.tar.gz -C "$HOME/.local/opt"
 cd "$HOME/.local/opt/TrofeoStudio"
 sha256sum -c SHA256SUMS.txt
 ./trofeo-studio

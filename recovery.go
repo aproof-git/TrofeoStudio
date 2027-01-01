@@ -96,6 +96,28 @@ func backupList() (any, error) {
 	}
 	return map[string]any{"Items": list, "Limit": retention()}, nil
 }
+
+// Do not rotate out older restore points on unchanged retries.
+func sameApplyBackup(snapshot, conf []byte) bool {
+	ids, err := managedIDs()
+	if err != nil || len(ids) == 0 || !strings.HasSuffix(ids[0], "-apply") {
+		return false
+	}
+	for ext, want := range map[string][]byte{".json": snapshot, ".conf": conf} {
+		f, err := os.OpenInRoot(backupDir, ids[0]+ext)
+		if err != nil {
+			return false
+		}
+		got, err := io.ReadAll(io.LimitReader(f, int64(len(want))+1))
+		f.Close()
+		if err != nil || !bytes.Equal(got, want) {
+			return false
+		}
+	}
+	_, err = loadSnapshot(ids[0])
+	return err == nil
+}
+
 func checkpoint(kind string) error {
 	// Back up the on-disk library, including keys unknown to this build.
 	raw, e := os.ReadFile(dbfile)
@@ -121,6 +143,9 @@ func checkpoint(kind string) error {
 	conf, e := os.ReadFile("trofeo.conf")
 	if e != nil {
 		return e
+	}
+	if kind == "apply" && sameApplyBackup(b, conf) {
+		return nil
 	}
 	if e = write(backupDir+stem+".conf", string(conf)); e != nil {
 		return e

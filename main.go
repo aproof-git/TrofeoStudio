@@ -440,11 +440,24 @@ func persist(p Profile, op string) error {
 	if e != nil {
 		return e
 	}
-	if e = checkpoint("apply"); e != nil {
-		return e
+	d.Active = &p
+	d.Hash = digest(p.conf())
+	// Reapplying an identical profile must still refresh the device.
+	candidate, marshalErr := json.MarshalIndent(d, "", "  ")
+	currentLibrary, readErr := os.ReadFile(dbfile)
+	if readErr != nil {
+		return readErr
 	}
-	if e = trimPoints(); e != nil {
-		return e
+	if marshalErr != nil {
+		return marshalErr
+	}
+	if !bytes.Equal(currentLibrary, candidate) || string(old) != p.conf() {
+		if e = checkpoint("apply"); e != nil {
+			return e
+		}
+		if e = trimPoints(); e != nil {
+			return e
+		}
 	}
 	file := p.layoutFile()
 	before, ex := os.ReadFile(file)
@@ -465,8 +478,6 @@ func persist(p Profile, op string) error {
 		rollback()
 		return e
 	}
-	d.Active = &p
-	d.Hash = digest(p.conf())
 	previous := ""
 	if mode != "" {
 		d.NativeResume, previous, e = switchNative(p, mode)
@@ -515,6 +526,9 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		default:
 		}
 		return nil, nil
+	}
+	if op == "legacyStatus" {
+		return legacyStatus(), nil
 	}
 	if op == "loginStatus" {
 		return startupState(), nil

@@ -65,3 +65,5 @@ Windows Setup registers **TrofeoStudioDisplay** as an on-demand Windows service 
 ## Pulse
 
 **Trofeo Display** handles USB output for a single Thermalright Trofeo Vision 9.16 on Windows and Linux. Studio and the display service run independently. [Display](DISPLAY.en.md)
+
+When the library and configuration are unchanged, clicking **Apply to LCD** again creates no extra restore point. **Back up now** remains available. Windows checks running processes, enabled tasks in the Task Scheduler root and common installation directories for trofeo_lcd.exe. Old files and tasks are preserved.

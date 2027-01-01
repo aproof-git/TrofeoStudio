@@ -149,6 +149,16 @@ function systemCenter() {
     report(rows,"ok","USB",D.NativeDisplay?.Rate ? D.NativeDisplay.Rate+" FPS" : "—")
   }
   api('backups').then(showPoints).catch(e=>failure(points,e))
+  if (!isLinux) {
+    const legacy=el('div',startupBox)
+    api('legacyStatus').then(flags=>{
+      const show=(level,de,en)=>report(legacy,level,'trofeo_lcd.exe',t(de,en))
+      if(flags&1)show('error','Alter Treiber läuft. Vor der LCD-Ausgabe beenden.','Old driver running. Close it before using the LCD.')
+      if(flags&2)show('warn','Aktive Aufgabe gefunden. In der Aufgabenplanung prüfen und deaktivieren.','Enabled task found. Review and disable it in Task Scheduler.')
+      if(flags&4)show('warn','Alte Programmdatei gefunden. Die Datei allein blockiert das LCD nicht.','Old executable found. The file alone does not block the LCD.')
+      if(flags&8)show('unknown','Prüfung unvollständig. Task-Manager und Aufgabenplanung prüfen.','Incomplete check. Review Task Manager and Task Scheduler.')
+    }).catch(e=>failure(legacy,e))
+  }
   api('loginStatus').then(showStartup).catch(e=>failure(state,e))
   api('health',{P:p}).then(showHealth).catch(e=>failure(rows,e))
 }

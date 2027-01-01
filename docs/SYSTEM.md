@@ -65,3 +65,5 @@ Unter Windows registriert das Setup **TrofeoStudioDisplay** als manuell gestarte
 ## Pulse
 
 **Trofeo Display** übernimmt die USB-Ausgabe für ein Thermalright Trofeo Vision 9.16 unter Windows und Linux. Studio und Displaydienst laufen unabhängig. [Display](DISPLAY.md)
+
+Bei unveränderter Profilbibliothek und Konfiguration erzeugt ein erneuter Klick auf **Auf LCD anwenden** keinen weiteren Sicherungspunkt. **Jetzt sichern** bleibt verfügbar. Windows prüft laufende Prozesse, aktivierte Aufgaben im Stammordner der Aufgabenplanung und typische Installationsordner auf trofeo_lcd.exe. Alte Dateien und Aufgaben bleiben erhalten.

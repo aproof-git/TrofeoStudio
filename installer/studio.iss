@@ -34,6 +34,7 @@ Name: "german"; MessagesFile: "compiler:Languages\German.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
+Source: "..\dist\TrofeoStudio\TrofeoStudio.exe"; DestName: "LegacyProbe.exe"; Flags: dontcopy
 Source: "..\dist\TrofeoStudio\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "studio-installed.flag"; DestDir: "{app}"; Flags: ignoreversion
 
@@ -42,6 +43,14 @@ Name: "{commonprograms}\Trofeo Studio"; Filename: "{app}\TrofeoStudio.exe"; Work
 Name: "{commondesktop}\Trofeo Studio"; Filename: "{app}\TrofeoStudio.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [CustomMessages]
+german.LegacyRunning=trofeo_lcd.exe ist aktiv. Bitte zuerst beenden und die Installation erneut versuchen.
+english.LegacyRunning=trofeo_lcd.exe is running. Close it before retrying setup.
+german.LegacyTask=Aktive Aufgabe für trofeo_lcd.exe gefunden. Bitte in der Aufgabenplanung deaktivieren.
+english.LegacyTask=Enabled trofeo_lcd.exe task found. Disable it in Task Scheduler.
+german.LegacyFile=Alte trofeo_lcd.exe gefunden. Die Datei bleibt erhalten.
+english.LegacyFile=Old trofeo_lcd.exe found. The file will be kept.
+german.LegacyUnknown=Prüfung auf trofeo_lcd.exe unvollständig. Task-Manager und Aufgabenplanung prüfen.
+english.LegacyUnknown=Incomplete check for trofeo_lcd.exe. Check Task Manager and Task Scheduler.
 german.KeepOld=Vorhandene Version bleibt installiert. Setup abbrechen.
 english.KeepOld=Existing version retained. Cancel Setup.
 german.ReplaceOld=Trofeo Studio %1 ist installiert. Alte Programmversion zuerst entfernen und {#StudioVersion} installieren? Profile und Medien im Benutzerdatenordner bleiben erhalten. Bei Nein wird die Installation abgebrochen.
@@ -57,12 +66,28 @@ const
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
-  Version, Command, Root: String;
+  Version, Command, Root, Notice: String;
   Code, I: Integer;
 begin
   Result := CustomMessage('RemoveFailed');
   Root := ExpandConstant('{autopf64}\Trofeo Studio');
   if CompareText(ExpandConstant('{app}'), Root) <> 0 then Exit;
+  ExtractTemporaryFile('LegacyProbe.exe');
+  if not Exec(ExpandConstant('{tmp}\LegacyProbe.exe'), '--probe-legacy', ExpandConstant('{tmp}'),
+      SW_HIDE, ewWaitUntilTerminated, Code) then Code := 40;
+  if (Code < 32) or (Code > 47) then Code := 40;
+  if (Code and 1) <> 0 then begin
+    Result := CustomMessage('LegacyRunning');
+    Exit;
+  end;
+  Notice := '';
+  if (Code and 2) <> 0 then Notice := Notice + CustomMessage('LegacyTask') + #13#10;
+  if (Code and 4) <> 0 then Notice := Notice + CustomMessage('LegacyFile') + #13#10;
+  if (Code and 8) <> 0 then Notice := Notice + CustomMessage('LegacyUnknown');
+  if Notice <> '' then begin
+    Log(Notice);
+    if not WizardSilent then MsgBox(Notice, mbInformation, MB_OK);
+  end;
   if not RegKeyExists(HKLM64, OldKey) then begin
     if not FileExists(Root + '\TrofeoStudio.exe') then Result := '';
     Exit;

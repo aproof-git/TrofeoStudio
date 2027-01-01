@@ -30,7 +30,11 @@ type usbService struct{}
 
 func (usbService) Execute(args []string, requests <-chan svc.ChangeRequest, status chan<- svc.Status) (bool, uint32) {
 	status <- svc.Status{State: svc.StartPending, WaitHint: 20000}
-	if len(args) != 2 || startWorker(args[1]) != nil {
+	if len(args) < 2 {
+		return true, 1
+	}
+	payload, ok := joinDisplayArgs(args[1:])
+	if !ok || startWorker(payload) != nil {
 		return true, 1
 	}
 	writeStats()
@@ -121,8 +125,12 @@ func waitService(s *mgr.Service, want svc.State) error {
 }
 func serviceStart(payload string) error {
 	return withService("", func(s *mgr.Service) error {
-		if e := s.Start(payload); e != nil {
-			return e
+		parts := splitDisplayArgs(payload)
+		if len(parts) == 0 {
+			return fmt.Errorf("Ungültige Displaydaten / Invalid display request")
+		}
+		if e := s.Start(parts...); e != nil {
+			return fmt.Errorf("Displaydienst starten / Start display service (%d): %w", len(parts), e)
 		}
 		return waitService(s, svc.Running)
 	})
@@ -146,6 +154,8 @@ func serviceEntry() bool {
 	}
 	var e error
 	switch os.Args[1] {
+	case "--probe-legacy":
+		os.Exit(32 + legacyStatus())
 	case "--display-service":
 		e = svc.Run(serviceName, usbService{})
 	case "--install-display-service":
