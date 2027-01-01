@@ -265,9 +265,6 @@ func (p Profile) conf() string {
 	s := "# Trofeo Studio · " + p.ID + "\r\n"
 	for _, k := range keys {
 		v := p.C[k]
-		if k == "lhm_url" && native(p) {
-			v = bridgeURL
-		}
 		if k == "layout" && v == "custom" {
 			v = "xs-" + p.ID
 		}

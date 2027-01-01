@@ -71,6 +71,9 @@ func atlas() []atlasEntry {
 		p := factory()[0]
 		p.ID = "atlas-" + a.ID
 		p.Name = a.Name
+		if a.ID == "happy2027" {
+			p.Name = "Happy New 2027"
+		}
 		p.Layout = templateText("atlas/" + a.ID + ".layout")
 		p.C["background_fit"] = "contain"
 		p.C["background_color"] = "#080810"
@@ -99,7 +102,9 @@ func atlas() []atlasEntry {
 func atlasDefaults() []Profile {
 	var defaults []Profile
 	for _, a := range atlas() {
-		defaults = append(defaults, a.Profile)
+		if a.ID != "happy2027" {
+			defaults = append(defaults, a.Profile)
+		}
 	}
 	return defaults
 }
@@ -111,7 +116,9 @@ func libraryDefaults(d DB) []Profile {
 	}
 	var defaults []Profile
 	for _, a := range atlas() {
-		defaults = append(defaults, a.Profile)
+		if a.ID != "happy2027" {
+			defaults = append(defaults, a.Profile)
+		}
 	}
 	if len(d.Profiles) > len(defaults) && d.Profiles[len(defaults)].ID == "duel" {
 		defaults = append(defaults, factory()...)

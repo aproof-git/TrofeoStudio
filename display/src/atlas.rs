@@ -15,7 +15,7 @@ fn layout(name: &str, vertical: bool) -> Result<(&'static str, &'static str)> {
  $($id=>Ok(($name,if vertical{include_str!(concat!("../../templates/atlas/",$id,".layout"))}else{include_str!(concat!("../../templates/atlas/",$id,".wide.layout"))}))),*,
  _=>Err("Unknown Atlas profile / Unbekanntes Atlas-Profil".into())
  }}}
-    pick!("Duel"=>"duel","Apex"=>"apex","Prism"=>"prism","Horizon"=>"horizon","Glacier"=>"glacier","Canopy"=>"canopy","Ember"=>"ember","Ion"=>"ion","Meadow"=>"meadow","Allstars"=>"allstars","Aura"=>"aura","Raptor"=>"raptor","Rooms"=>"rooms")
+    pick!("Duel"=>"duel","Apex"=>"apex","Prism"=>"prism","Horizon"=>"horizon","Glacier"=>"glacier","Canopy"=>"canopy","Ember"=>"ember","Ion"=>"ion","Meadow"=>"meadow","Allstars"=>"allstars","Aura"=>"aura","Raptor"=>"raptor","Rooms"=>"rooms","Happy2027"=>"happy2027")
 }
 struct Movie {
     path: std::path::PathBuf,
@@ -160,8 +160,11 @@ impl Canvas {
             let y = (num("y") * self.h as f32 / 100.).round() as i32;
             let w = (num("w") * self.w as f32 / 100.).round() as i32;
             let h = (num("h") * self.h as f32 / 100.).round() as i32;
+            if ["x","y","w","h","size"].iter().any(|k| !num(k).is_finite() || num(k).abs()>200.) || num("size")>32. {
+                return Err("Invalid layer geometry".into());
+            }
             let fg = color("color")?;
-            let fraction = v.get(get("value")).copied().unwrap_or(0.) / 100.;
+            let fraction = v.get(get("value")).copied().unwrap_or(0.).clamp(0.,100.) / 100.;
             let mut text = label
                 .trim_end_matches('"')
                 .replace("DUEL", "DUELL")
@@ -270,30 +273,43 @@ impl Canvas {
 }
 pub struct Atlas {
     pub full_chroma_y: bool,
-    movie: Movie,
+    movie: Option<Movie>,
+    vertical: bool,
     font: Font,
-    layout: &'static str,
+    layout: String,
 }
 impl Atlas {
     pub fn open(root: &str, name: &str, vertical: bool) -> Result<Self> {
-        let (folder, layout) = layout(name, vertical)?;
-        let path = Path::new(root).join(folder).join(if vertical {
-            "portrait.gif"
+        let (movie, layout) = if name == "Classic" {
+            (None, "")
         } else {
-            "landscape.gif"
-        });
-        println!("Atlas: {}", path.display());
-        let movie = Movie::open(&path, vertical)?;
+            let (folder, layout) = layout(name, vertical)?;
+            let path = Path::new(root).join(folder).join(if vertical {
+                "portrait.gif"
+            } else {
+                "landscape.gif"
+            });
+            println!("Atlas: {}", path.display());
+            (Some(Movie::open(&path, vertical)?), layout)
+        };
         let font = Font::from_bytes(
-            include_bytes!("../../linux/renderer/assets/Poppins-Medium-subset.ttf") as &[u8],
+            include_bytes!("../assets/Poppins-Medium-subset.ttf") as &[u8],
             Default::default(),
         )?;
         Ok(Self {
             full_chroma_y: false,
             movie,
+            vertical,
             font,
-            layout,
+            layout: layout.to_owned(),
         })
+    }
+    pub(crate) fn set_layout(&mut self, layout: &str) -> Result<()> {
+        if layout.trim().is_empty() || layout.len() > 9000 || layout.lines().count() > 96 {
+            return Err("Invalid LCD layout".into());
+        }
+        self.layout = layout.to_owned();
+        Ok(())
     }
     pub(crate) fn frame(
         &mut self,
@@ -302,17 +318,20 @@ impl Atlas {
         fps: Option<f32>,
         wire: bool,
     ) -> Result<Vec<u8>> {
-        let (w, h) = if self.movie.vertical {
+        let (w, h) = if self.vertical {
             (462, 1920)
         } else {
             (1920, 462)
         };
         let mut image = Canvas {
-            rgb: self.movie.background(elapsed)?,
+            rgb: match self.movie.as_mut() {
+                Some(m) => m.background(elapsed)?,
+                None => [7u8, 16, 30].repeat(462 * 1920),
+            },
             w,
             h,
         };
-        image.paint(self.layout, &self.font, v, fps)?;
+        image.paint(&self.layout, &self.font, v, fps)?;
         image.jpeg(wire, self.full_chroma_y)
     }
     pub fn preview(&mut self, file: &str) -> Result<()> {
@@ -372,7 +391,7 @@ mod tests {
     fn catalog() -> Result<()> {
         let list: serde_json::Value =
             serde_json::from_str(include_str!("../../templates/atlas/catalog.json"))?;
-        assert_eq!(list.as_array().unwrap().len(), 13);
+        assert_eq!(list.as_array().unwrap().len(), 14);
         let values = Values::from([
             ("cpu", 51.),
             ("gpu", 75.),

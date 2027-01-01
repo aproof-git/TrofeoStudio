@@ -33,7 +33,7 @@ func TestLandscape(t *testing.T) {
 			if e := load(); e != nil || db.Active == nil || db.Active.Layout != p.outputLayout() || db.Active.Other.Layout != "portrait test" {
 				t.Fatal("reload", e)
 			}
-			if db.Profiles[len(gallery)+idx].Layout != p.Layout {
+			if db.Profiles[len(atlasDefaults())+idx].Layout != p.Layout {
 				t.Fatal("draft layout changed")
 			}
 		})
@@ -63,7 +63,7 @@ func TestUpgrade(t *testing.T) {
 		t.Fatal(e)
 	}
 	files, _ := filepath.Glob(data + "Backup/*-profiles.json")
-	if len(files) != 1 || old == contents(dbfile) || db.Profiles[len(gallery)].ID != "user-legacy-duel" || db.Profiles[len(gallery)+1].Bindings["CPU"] != "custom" {
+	if len(files) != 1 || old == contents(dbfile) || db.Profiles[len(atlasDefaults())].ID != "user-legacy-duel" || db.Profiles[len(atlasDefaults())+1].Bindings["CPU"] != "custom" {
 		t.Fatal("migration")
 	}
 	for i, b := range factory() {

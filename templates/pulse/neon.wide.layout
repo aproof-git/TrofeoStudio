@@ -1,0 +1,11 @@
+rect x=0 y=0 w=100 h=100 color=#07101E opacity=100
+text x=50 y=9 anchor=c size=4 w=85 font=smooth weight=medium color=#C4FF53 text="NEON"
+text x=16.6667 y=35 anchor=c size=3 w=30.6667 font=smooth weight=medium color=#C4FF53 text="CPU CLOCK"
+text x=16.6667 y=55 anchor=c size=8 w=30.6667 font=smooth weight=medium color=#F3F8FF text="{cpu_freq}"
+rect x=12.0667 y=79 w=9.2 h=0.6 color=#C4FF53 opacity=85
+text x=50 y=35 anchor=c size=3 w=30.6667 font=smooth weight=medium color=#C4FF53 text="CPU POWER"
+text x=50 y=55 anchor=c size=8 w=30.6667 font=smooth weight=medium color=#F3F8FF text="{cpu_power}"
+rect x=45.4 y=79 w=9.2 h=0.6 color=#C4FF53 opacity=85
+text x=83.3333 y=35 anchor=c size=3 w=30.6667 font=smooth weight=medium color=#C4FF53 text="GPU POWER"
+text x=83.3333 y=55 anchor=c size=8 w=30.6667 font=smooth weight=medium color=#F3F8FF text="{gpu_power}"
+rect x=78.7333 y=79 w=9.2 h=0.6 color=#C4FF53 opacity=85

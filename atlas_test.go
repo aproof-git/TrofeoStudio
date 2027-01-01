@@ -15,7 +15,7 @@ func TestAtlas(t *testing.T) {
 	if err := os.MkdirAll(dest, 0755); err != nil {
 		t.Fatal(err)
 	}
-	if len(atlas()) != 13 {
+	if len(atlas()) != 14 {
 		t.Fatal("catalog")
 	}
 	for _, a := range atlas() {

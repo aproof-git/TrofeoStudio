@@ -2,8 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	"net/http"
-	"net/http/httptest"
+
 	"os"
 	"path/filepath"
 	"strings"
@@ -35,27 +34,12 @@ func TestNativeSensors(t *testing.T) {
 		t.Fatalf("%v %v %v", v, list, e)
 	}
 }
-func TestLinuxBridge(t *testing.T) {
+func TestPulseSensors(t *testing.T) {
 	fixture(t)
-	old := bridgeURL
-	defer func() { bridgeURL = old }()
-	bridgeURL = "http://127.0.0.1:1234/test-id/data.json"
 	p := factory()[0]
 	p.C["lhm_url"] = "hwmon"
-	p.C["lhm"] = "true"
-	if e := validate(p); e != nil || !strings.Contains(p.conf(), bridgeURL) {
-		t.Fatal(e)
-	}
-	h := handler("127.0.0.1:1234", "/editor/")
-	for _, tc := range []struct {
-		path string
-		want int
-	}{{bridgeURL, 200}, {"http://127.0.0.1:1234/data.json", 404}, {"http://example.org/test-id/data.json", 404}} {
-		w := httptest.NewRecorder()
-		h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, tc.path, nil))
-		if w.Code != tc.want {
-			t.Fatal(w.Code)
-		}
+	if !native(p) || !strings.Contains(p.conf(), "lhm_url = hwmon") {
+		t.Fatal("native source")
 	}
 }
 func TestLinuxLockAndAutostart(t *testing.T) {
@@ -96,51 +80,6 @@ func TestLinuxLockAndAutostart(t *testing.T) {
 		t.Fatal(e)
 	}
 }
-func TestLinuxDriverLifecycle(t *testing.T) {
-	fixture(t)
-	backup, hash, work := driver, driverHash, workPath
-	defer func() { driver, driverHash, workPath = backup, hash, work }()
-	workPath, _ = os.Getwd()
-	driver = filepath.Join(workPath, "trofeo_lcd")
-	script := "#!/bin/sh\nprintf '%s\\n' \"$@\" > args\nexec sleep 30\n"
-	if e := os.WriteFile(driver, []byte(script), 0700); e != nil {
-		t.Fatal(e)
-	}
-	driverHash = "bad"
-	if linuxVerify() == nil {
-		t.Fatal("mismatch")
-	}
-	driverHash = digest(script)
-	if e := linuxVerify(); e != nil {
-		t.Fatal(e)
-	}
-	offline = false
-	if e := startDriver(); e != nil {
-		t.Fatal(e)
-	}
-	defer linuxStop()
-	until := time.Now().Add(2 * time.Second)
-	for !strings.Contains(contents("args"), "trofeo.conf") && time.Now().Before(until) {
-		time.Sleep(10 * time.Millisecond)
-	}
-	if !running() || !strings.Contains(contents("args"), "--config") {
-		t.Fatal("start")
-	}
-	if force, err := stopRenderer(false); force || err != nil || running() {
-		t.Fatal("stop renderer", force, err)
-	}
-	if force, err := stopRenderer(false); force || err != nil {
-		t.Fatal("repeat stop", err)
-	}
-	if err := startDriver(); err != nil || !running() {
-		t.Fatal("restart", err)
-	}
-	linuxStop()
-	if running() {
-		t.Fatal("stop")
-	}
-}
-
 func TestNvChannels(t *testing.T) {
 	d := gpuSample("00000000:01:00.0", []float64{52.3, 42.9, 285, 37, 890, 16376, 0, 1310, 0, 32})
 	b, _ := json.Marshal(d)

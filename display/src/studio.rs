@@ -54,7 +54,7 @@ pub fn run(io: &impl Bulk, pid: u16, a: &mut Atlas, hz: u32) -> Result<usize> {
     thread::spawn(move || {
         for l in io::stdin().lock().lines() {
             let Ok(l) = l else { break };
-            if l.len() > 8192 || tx.send(l).is_err() {
+            if l.len() > 32768 || tx.send(l).is_err() {
                 break;
             }
         }
@@ -73,6 +73,9 @@ fn pump(
         return Err("Expected 24/30".into());
     }
     let mut line = rx.recv_timeout(Duration::from_secs(8))?;
+    if let Some(layout) = serde_json::from_str::<serde_json::Value>(&line)?["_layout"].as_str() {
+        a.set_layout(layout)?;
+    }
     overlay(&mut Values::new(), &line)?;
     let mut link = Stream::connect(io, pid)?;
     #[cfg(target_os = "linux")]

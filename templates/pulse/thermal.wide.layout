@@ -1,0 +1,14 @@
+rect x=0 y=0 w=100 h=100 color=#07101E opacity=100
+text x=50 y=9 anchor=c size=4 w=85 font=smooth weight=medium color=#FF8659 text="THERMAL"
+text x=12.5 y=35 anchor=c size=3 w=23 font=smooth weight=medium color=#FF8659 text="CPU TEMP"
+text x=12.5 y=55 anchor=c size=8 w=23 font=smooth weight=medium color=#F3F8FF text="{cpu_temp}"
+rect x=9.05 y=79 w=6.9 h=0.6 color=#FF8659 opacity=85
+text x=37.5 y=35 anchor=c size=3 w=23 font=smooth weight=medium color=#FF8659 text="GPU TEMP"
+text x=37.5 y=55 anchor=c size=8 w=23 font=smooth weight=medium color=#F3F8FF text="{gpu_temp}"
+rect x=34.05 y=79 w=6.9 h=0.6 color=#FF8659 opacity=85
+text x=62.5 y=35 anchor=c size=3 w=23 font=smooth weight=medium color=#FF8659 text="HOTSPOT"
+text x=62.5 y=55 anchor=c size=8 w=23 font=smooth weight=medium color=#F3F8FF text="@HOT@ C"
+rect x=59.05 y=79 w=6.9 h=0.6 color=#FF8659 opacity=85
+text x=87.5 y=35 anchor=c size=3 w=23 font=smooth weight=medium color=#FF8659 text="VRAM"
+text x=87.5 y=55 anchor=c size=8 w=23 font=smooth weight=medium color=#F3F8FF text="@VRAM@ C"
+rect x=84.05 y=79 w=6.9 h=0.6 color=#FF8659 opacity=85

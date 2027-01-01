@@ -15,7 +15,6 @@ const english = {
   'Einrichtung': 'Setup',
   'LCD stoppen': 'Stop LCD',
   'LCD-Dienst stoppen': 'Stop LCD service',
-  'trofeo_lcd.exe beenden': 'Stop trofeo_lcd.exe',
   'Entwurf zuerst speichern.': 'Save the draft first.',
   'LCD-Treiber stoppen? Studio und Autostart bleiben unverändert.': 'Stop the LCD driver? Studio and startup settings will stay unchanged.',
   'Der LCD-Treiber antwortet nicht auf die Stopp-Anfrage. Erzwungenes Beenden kann die USB-Übertragung unterbrechen. Trotzdem beenden?': 'The LCD driver did not respond to the stop request. Forcing it to exit may interrupt USB transfer. Force quit?',
@@ -205,7 +204,7 @@ const english = {
   "Wiedergabe": "Playback",
   "Musik": "Music",
   "Trofeo-PNG": "Trofeo PNG",
-  "Entwurf mit Beispieldaten · PNG über den Originalrenderer": "Draft with sample data · PNG from the original renderer",
+  "Entwurf mit Beispieldaten · PNG über Trofeo Display":"Draft with sample data · PNG via Trofeo Display",
   "Schließen ×": "Close ×",
   " · Trofeo-PNG öffnen": " · Open Trofeo PNG"
 }
@@ -214,7 +213,6 @@ const germanHelp = {
   "flip": "Bild um 180° drehen",
   "panel": "Leer lassen, um ein angeschlossenes Display automatisch zu erkennen.",
   "panel_size": "Nur für ungewöhnliche Panels, z.B. 1920x462",
-  "hid_mount": "Trofeo Vision 6.86 (USB 0416:5302): Dreht das Bild um so viele Grad, wie das Panel montiert wird, verwenden Sie den folgenden Bildschirmtest (oder trofeo_lcd --lcd-test), um den richtigen Wert zu finden",
   "hid_header": "JPEG-Bildschirme der 0416:5302-Familie (Trofeo Vision 6.86): Die Größe im Frame-Header entspricht der Größe des gesendeten Bildes (Raster) oder des eigenen Panels (Panel).",
   "hid_resend_ms": "Bildschirme der 0416:5302-Familie: Wenn der gesamte Bildschirm zwischen den Bildern blinkt, verdunkelt oder leer wird, senden Sie das letzte Bild alle Millisekunden, auch während das nächste gezeichnet wird (versuchen Sie es mit 1). 0 = aus",
   "hid_rgb565": "Nur die kleinen 320x240-Bildschirme der 0416:5302-Familie (RGB565-Bilder; nicht auf Hardware verifiziert): die Byte-Reihenfolge der Pixel.",
@@ -226,7 +224,6 @@ const germanHelp = {
   "alert_delay": "Ein kurzer Spike löst ihn nicht aus",
   "alert_color": "Standardrot",
   "profile": "Der Name eines Profils (siehe unten), was das Profil sagt, gewinnt diese Datei. Das Tablettmenü, der Hotkey und die Regeln unten können es ändern, ohne die Datei zu berühren.",
-  "profile_key": "Zum Beispiel ctrl+alt+p oder shift+f9. Empty = none. Benötigt einen Neustart von trofeo_lcd (Windows)",
   "profile_rules": "program=profile, comma separated: mygame.exe=gaming, code.exe=work. Während dieses Programm im Vordergrund steht, wird das Profil verwendet; es geht 5 Sekunden nach dem Verlassen zurück (Windows)",
   "language": "Sprache des LCD-Renderers. Die Studio-Sprache stellst du in der Kopfzeile ein.",
   "background": "jpg, png, bmp, gif oder ein Video (Bedürfnisse ffmpeg)",
@@ -376,7 +373,6 @@ const germanHelp = {
   "lhm": "Starten Sie LibreHardwareMonitor (als Administrator), dann Optionen > Remote Web Server > Ausführen. Nichts passiert, wenn es nicht ausgeführt wird",
   "lhm_url": "Anschrift",
   "lhm_interval": "Sekunden zwischen den Lesungen",
-  "lhm_cpu_fan": "Leer = automatisch. Führen Sie trofeo_lcd --lhm-list aus, um die Namen zu sehen",
   "lhm_case_fan": "Case Fans: Teil ihres Namens",
   "lhm_pump": "Pumpe: Teil seines Namens",
   "lhm_mb_temp": "Motherboard-Temperatur: Teil seines Namens",
@@ -505,7 +501,6 @@ const germanHelp = {
   "gpu_usage_source": "auto = Radeon Fahrer eigene Figur (was die Radeon-Software zeigt), sonst der Windows-Zähler; Windows = immer der Windows-Zähler (3D-Engines nur)",
   "fps_driver_divisor": "Nur für den FPS meldet sich der Radeon-Treiber (Spiele, bei denen Windows keine Frame-Events gibt, wie z.B. exklusive Vollbild-DX9-Spiele). Einige von ihnen lesen doppelt: Set 2 halbiert es. 1 = wie der Fahrer sagt",
   "start_in_tray": "Windows. Wenn das Programm startet, verschwindet das Konsolenfenster und ein Symbol erscheint im Tablar: Ein Klick zeigt oder verbirgt das Fenster, die rechte Schaltfläche öffnet ein Menü (Show / hide, exit)",
-  "lcd_index": "Bei zwei oder mehr Bildschirmen hat jeder seine eigene Konfigurationsdatei (fügen Sie sie mit der Bildschirmleiste dieses Editors hinzu, die diese Nummer für Sie festlegt); `trofeo_lcd --lcd-list` zeigt die Bildschirme und ihre Zahlen an. Wenn die beiden Bildschirme falsch herum sind, tauschen Sie die Zahlen hier aus",
   "start_other_screens": "In der Datei des Bildschirms 1 beginnt diese Kopie des Programms eine Kopie für jede trofeo-screen2.conf, trofeo-screen3.conf ... daneben und sie enden zusammen.",
   "update_check": "Sieht beim Start auf GitHub (eine kleine Anfrage) und zeigt unten auf dem Bildschirm ein Banner an, wenn eine neuere Version existiert.",
   "update_notice_secs": "Das Banner für (Sekunden)",
@@ -517,7 +512,6 @@ const germanHelp = {
   "deepcool_alternate": "Wird auch verwendet, um zwischen CPU- und GPU-Abschnitten zu wechseln",
   "fps_monitor": "Muss das Programm als Administrator gestartet werden",
   "perf_log": "Einmal pro Minute eine Zeile in trofeo-perf.txt (neben dem Programm), mit der die Zeit verstrichen ist: Audio, Sensoren, Zeichnung, USB, FPS-Ereignisse und der Prozessor und der Speicher des Programms. Aus = nichts wird gemessen. Um herauszufinden, was den Prozessor beschäftigt",
-  "fps_source": "auto = die Frames, die durch Windows-Ereignisse gezählt werden (wie PresentMon), sonst die Radeon-Treiberfigur; etw = nur die erste; Treiber = nur die Radeon-Treiber (exklusive Vollbildspiele). Wenn die Zahl falsch ist, führen Sie trofeo_lcd.exe --fps-diag als Administrator aus, während das Spiel vorne ist und senden Sie die Ausgabe"
 }
 const messages = {
   "profile.protected": "Keep the active profile and at least one visible profile.",
@@ -528,11 +522,9 @@ const messages = {
   'Format ungültig':'Invalid format','Datei leer oder größer als 256 MiB':'File empty or larger than 256 MiB',
   'Keine Bild- oder Videodatei':'Expected an image or video file',
   'trofeo.conf extern geändert · Studio pausiert':'trofeo.conf changed externally · Studio paused',
-  'trofeo_lcd.exe fehlt oder andere Version (3.20.0 aus dem ZIP erforderlich)':'Missing or incompatible trofeo_lcd.exe. Use version 3.20.0 from the ZIP.',
   'PNG fehlt':'Missing PNG','PNG ungültig':'Invalid PNG',
   'Standardprofil oder gerade aktiv':'Built-in or currently active profile',
   'Profilkonfiguration fehlt':'Missing profile configuration','Nur lokaler LHM-Port':'Use a local LHM port',
-  'Linux-Renderer fehlt':'Missing Linux renderer','trofeo_lcd ist nicht ausführbar':'trofeo_lcd is not executable',
   'Renderer stimmt nicht mit dem Studio-Build überein. Beide Programme aus demselben Paket verwenden':'Renderer version mismatch. Use both programs from the same package.',
   'USB-Zugriff fehlt':'USB access denied','udev-Regel installieren und Gerät neu verbinden':'Install the udev rule and reconnect the device',
   'Kein Trofeo-USB-Gerät erkannt. Vorschau und Speichern bleiben verfügbar':'No Trofeo USB device detected. You can still preview and save.',

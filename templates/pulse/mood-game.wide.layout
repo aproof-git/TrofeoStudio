@@ -1,0 +1,14 @@
+rect x=0 y=0 w=100 h=100 color=#07101E opacity=100
+text x=50 y=9 anchor=c size=4 w=85 font=smooth weight=medium color=#FF588E text="GAME"
+text x=12.5 y=35 anchor=c size=3 w=23 font=smooth weight=medium color=#FF588E text="GPU TEMP"
+text x=12.5 y=55 anchor=c size=8 w=23 font=smooth weight=medium color=#F3F8FF text="{gpu_temp}"
+rect x=9.05 y=79 w=6.9 h=0.6 color=#FF588E opacity=85
+text x=37.5 y=35 anchor=c size=3 w=23 font=smooth weight=medium color=#FF588E text="GPU"
+text x=37.5 y=55 anchor=c size=8 w=23 font=smooth weight=medium color=#F3F8FF text="{gpu}"
+bar x=28.3 y=79 w=18.4 h=1.4 value=gpu color=#FF588E back=#1A293E
+text x=62.5 y=35 anchor=c size=3 w=23 font=smooth weight=medium color=#FF588E text="GPU POWER"
+text x=62.5 y=55 anchor=c size=8 w=23 font=smooth weight=medium color=#F3F8FF text="{gpu_power}"
+rect x=59.05 y=79 w=6.9 h=0.6 color=#FF588E opacity=85
+text x=87.5 y=35 anchor=c size=3 w=23 font=smooth weight=medium color=#FF588E text="RAM"
+text x=87.5 y=55 anchor=c size=8 w=23 font=smooth weight=medium color=#F3F8FF text="{ram}"
+bar x=78.3 y=79 w=18.4 h=1.4 value=ram color=#FF588E back=#1A293E

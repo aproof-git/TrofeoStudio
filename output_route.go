@@ -6,13 +6,22 @@ import (
 )
 
 // Match stock content even after duplication or renaming. Never discard edits silently.
-func stockMode(p Profile) string {
+func stockMode(p Profile) string  { return routeMode(p, false) }
+func nativeMode(p Profile) string { return routeMode(p, true) }
+func routeMode(p Profile, edited bool) string {
+	if p.C["panel"] != "" && p.C["panel"] != "trofeo-9.16" {
+		return ""
+	}
 	o := p.C["orientation"]
 	if (o != "portrait" && o != "landscape") || p.ShowSpectrum || p.C["layout"] != "custom" {
 		return ""
 	}
-	for _, a := range gallery {
-		if p.C["background"] != "BG/Atlas/"+a.Name+"/"+o+".gif" {
+	choices := gallery
+	if edited && p.C["background"] == "" {
+		choices = []atlasEntry{{ID: "classic", Name: "Classic"}}
+	}
+	for _, a := range choices {
+		if a.ID != "classic" && p.C["background"] != "BG/Atlas/"+a.Name+"/"+o+".gif" {
 			continue
 		}
 		suffix := ".layout"
@@ -26,8 +35,21 @@ func stockMode(p Profile) string {
 		}
 		norm := func(s string) string { return strings.TrimSpace(strings.ReplaceAll(s, "\r\n", "\n")) }
 		expected := Profile{Layout: templateText("atlas/" + a.ID + suffix), C: p.C}
-		if norm(p.outputLayout()) != norm(expected.outputLayout()) {
-			return ""
+		if a.ID == "classic" || norm(p.outputLayout()) != norm(expected.outputLayout()) {
+			if !edited || len(p.outputLayout()) > 9000 || norm(p.outputLayout()) == "" {
+				return ""
+			}
+			for _, line := range strings.Split(p.outputLayout(), "\n") {
+				f := strings.Fields(line)
+				if len(f) == 0 {
+					continue
+				}
+				switch f[0] {
+				case "rect", "ring", "bar", "text":
+				default:
+					return ""
+				}
+			}
 		}
 		opts := "24/420"
 		if _, args, e := parseServiceRequest(db.NativeResume); e == nil {
@@ -42,7 +64,7 @@ func resumeRequest() string {
 		return db.NativeResume
 	}
 	if db.Active != nil {
-		if mode := stockMode(*db.Active); mode != "" {
+		if mode := nativeMode(*db.Active); mode != "" {
 			req, _ := serviceRequest(mode, *db.Active)
 			return req
 		}
@@ -65,10 +87,6 @@ func resumeNative() {
 	}
 	req := resumeRequest()
 	if req == "" || req == "off" {
-		return
-	}
-	if running() {
-		issue = "trofeo_lcd läuft bereits / already running"
 		return
 	}
 	if e := runRequest(req); e != nil {
@@ -104,21 +122,12 @@ func switchNative(p Profile, mode string) (string, string, error) {
 			return "", "", e
 		}
 	}
-	if !installedDisplay() && !mediaOK("BG/Atlas/"+args[3]+"/"+args[2]+".gif") {
+	if args[3] != "Classic" && !installedDisplay() && !mediaOK("BG/Atlas/"+args[3]+"/"+args[2]+".gif") {
 		return "", "", fmt.Errorf("Atlas-GIF fehlt / Missing Atlas GIF")
 	}
 	req, e := serviceRequest(mode, p)
 	if e != nil {
 		return "", "", e
-	}
-	if running() {
-		force, err := stopRenderer(false)
-		if err != nil {
-			return "", "", err
-		}
-		if force || running() {
-			return "", "", fmt.Errorf("trofeo_lcd reagiert nicht · LCD-Treiber stoppen / Stop unresponsive LCD driver")
-		}
 	}
 	previous := ""
 	if displayActive() {
@@ -133,6 +142,7 @@ func switchNative(p Profile, mode string) (string, string, error) {
 	return req, previous, nil
 }
 func displayStart(p Profile, mode string) error {
+	p.Layout = ""
 	req, previous, e := switchNative(db.resolveSensors(p), mode)
 	if e != nil {
 		return e

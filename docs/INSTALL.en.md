@@ -1,6 +1,6 @@
 [Deutsch](INSTALL.md) · **English**
 
-# Installation from 1.8.0-beta.2
+# Installation from 1.8.0
 
 Before updating, stop LCD output and exit Studio. Back up your data folder. Setup detects an existing managed installation and asks whether to replace it. Declining keeps the previous installation. Portable folders are never removed automatically.
 
@@ -33,3 +33,7 @@ python3 ~/.local/opt/trofeo-studio/install.py --uninstall
 ```
 
 User data, USB rules and the optional power service remain in place. See [Linux](Linux.en.md) for portable use and USB setup.
+
+## Pulse
+
+Back up the data folder before upgrading. Stop previous LCD output and disable previous display startup tasks. Close TRCC. [Display](DISPLAY.en.md)

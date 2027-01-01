@@ -6,8 +6,8 @@ function systemCenter() {
   const fmt = date => new Date(date).toLocaleString(de ? 'de-DE' : 'en-US')
   const labels = {ok:'OK',warn:t('Hinweis','Warning'),error:t('Fehler','Error'),unknown:t('Unbekannt','Unknown')}
   const errors = {
-    'backup.running':t('Beim Start wird trofeo_lcd beendet.','Starting native output stops trofeo_lcd.'),
-    'backup.external':t('Externe Änderung an trofeo.conf. Datei sichern und Profil prüfen.','External change to trofeo.conf. Back up the file and review your profile.'),
+    'backup.running':t('Vor der Wiederherstellung LCD-Dienst stoppen.','Stop LCD output before restoring.'),
+    'backup.missing':t('Sicherung fehlt.','Backup missing.'),
     'backup.invalid':t('Sicherung beschädigt oder inkompatibel. Andere Version wählen.','Backup damaged or incompatible. Choose another version.'),
     'backup.verify':t('Prüfung fehlgeschlagen. Rücksicherung angefordert.','Verification failed. Rollback requested.'),
     'backup.large':t('Sicherung überschreitet das Größenlimit.','Backup exceeds the size limit.'),
@@ -133,8 +133,8 @@ function systemCenter() {
       unknown:['unknown',t('USB nicht geprüft. Verbindung am Gerät prüfen.','USB unverified. Check the display connection.')]
     }[h.USB]||['unknown','—']
     report(rows,usb[0],'USB',usb[1])
-    report(rows,!h.Verified?'error':h.Driver?'ok':'warn','trofeo_lcd',
-      !h.Verified?t('Passenden Renderer aus demselben Paket verwenden.','Use the matching renderer from this package.'):
+    report(rows,!h.Verified?'error':h.Driver?'ok':'warn','Trofeo Display',
+      !h.Verified?t('Passendes Displaymodul aus demselben Paket verwenden.','Use the matching display module from this package.'):
       (h.Driver?tr('Treiber läuft'):tr('Treiber inaktiv'))+' · '+(h.Panel?h.Panel+' · '+tr(h.Orientation==='portrait'?'Hochformat':'Querformat'):tr('Noch kein Studio-Profil aktiv')))
     report(rows,h.Config||h.External||h.Issue?'error':'ok',t('Konfiguration','Configuration'),
       localMessage(h.Config||h.Issue)||(h.External?t('Externe Änderung prüfen.','Check external changes.'):t('Beide Ausrichtungen geprüft.','Both orientations checked.')))
@@ -146,7 +146,7 @@ function systemCenter() {
     const gaps=[...(h.Invalid||[]),...(h.Missing||[]),...(h.Duplicate||[])]
     report(rows,!sensor?'unknown':gaps.length?'warn':'ok',t('Zuordnung','Mapping'),
       !sensor?'—':gaps.length?t('Fehlend oder doppelt · ','Missing or duplicate · ')+gaps.join(', '):t('Kernwerte verfügbar','Core readings available'))
-    report(rows,h.Performance?'ok':'unknown',t('Leistung','Performance'),h.Performance||t('Kein aktuelles Renderer-Log. Bei Bedarf Performance-Log aktivieren.','No recent renderer log. Enable performance logging if needed.'))
+    report(rows,"ok","USB",D.NativeDisplay?.Rate ? D.NativeDisplay.Rate+" FPS" : "—")
   }
   api('backups').then(showPoints).catch(e=>failure(points,e))
   api('loginStatus').then(showStartup).catch(e=>failure(state,e))
@@ -168,7 +168,7 @@ function nativeDisplayCard(t) {
     if (value && options.some(([id]) => id === value)) sel.value = value
     return sel
   }
-  const design = pick(t('Vorlage','Template'), D.Atlas.map(a => [a.ID, a.ID === 'duel' ? t('Duell','Duel') : a.Name]),p.ID.replace(/^atlas-/, ''))
+  const design = pick(t('Vorlage','Template'), D.Atlas.map(a => [a.ID, a.ID === 'duel' ? t('Duell','Duel') : a.Profile.Name]),p.ID.replace(/^atlas-/, ''))
   const orientation = pick(t('Ausrichtung','Orientation'),[['portrait',tr('Hochformat')],['landscape',tr('Querformat')]], p.C.orientation)
   const rate = pick(t('Bildrate','Frame rate'),[['24','24 FPS'],['30',t('30 FPS · experimentell','30 FPS · experimental')]])
   const chroma = pick('JPEG · Q75',[['420','4:2:0'],['422','4:2:2']])
@@ -185,8 +185,7 @@ function nativeDisplayCard(t) {
     else start.textContent=state.Service?t('Displaydienst starten','Start display service'):t('Native Ausgabe starten','Start native output')
     stop.disabled = busy || !state.Running
     status.textContent = state.Running ? state.Label + ' · USB ' + (state.Rate || '…') + ' FPS'
-      : state.Error || (D.Driver ? t('Beim Start wird trofeo_lcd beendet.','Starting native output stops trofeo_lcd.')
-        : t('Bereit. Die Ausgabe läuft nach dem Schließen weiter.','Ready. Output continues when Studio closes.'))
+      : state.Error || t('Bereit. Die Ausgabe läuft nach dem Schließen weiter.','Ready. Output continues when Studio closes.')
     updateDriverStatus()
   }
   async function change(on) {

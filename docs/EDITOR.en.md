@@ -17,3 +17,7 @@ Add still images in **Media** to make the **Image** choice available. Use GIFs a
 Standard mode supports up to 50 layer changes. Undo with **Ctrl+Z** and redo with **Ctrl+Y**. Text fields keep their local editing shortcuts. Saving, reloading or switching profile, orientation or mode clears history and locks. Check both orientations separately.
 
 **Expert** provides template import, coordinates, anchors and layout source. Switching modes retains your draft. Save a copy before replacing a layout.
+
+## Pulse
+
+LCD output supports the bundled GIF pairs and simple layouts with text, rectangles, bars and rings. Custom media, audio spectrum, game and music screens and older tile layouts cannot be sent to the LCD in this version. Existing drafts are retained. [Display](DISPLAY.en.md)

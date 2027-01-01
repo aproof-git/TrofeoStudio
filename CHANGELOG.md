@@ -1,5 +1,13 @@
 **Deutsch** · [English](CHANGELOG.en.md)
 
+## 1.8.0 · Pulse · 2027-01-01
+
+**Trofeo Display** übernimmt die USB-Ausgabe für ein Thermalright Trofeo Vision 9.16 unter Windows und Linux. Studio und Displaydienst laufen unabhängig.
+
+Wähle **Vorlagen → Happy New 2027**. Über der nächtlichen Skyline leuchtet ein Feuerwerk. Die Animation wechselt mit der Ausrichtung. CPU- und GPU-Werte, Uhrzeit und RAM bleiben außerhalb des Schriftzugs. Speichere die Vorlage als eigenes Profil.
+
+Die LCD-Ausgabe unterstützt die mitgelieferten GIF-Paare und einfache Layouts mit Text, Rechtecken, Balken und Ringen. Eigene Mediendateien, das Audiospektrum, Spiele- und Musikbildschirme sowie ältere Kachel-Layouts lassen sich in dieser Version nicht an das LCD senden. Vorhandene Entwürfe bleiben erhalten.
+
 # Änderungsverlauf
 
 ## 1.8.0-beta.2

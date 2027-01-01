@@ -98,6 +98,6 @@ CI prüft Installation, erneute Installation und Entfernung. Auf echter Hardware
 
 [Profile verwalten](PROFILES.md) · Ein Profil archivieren, neu starten und wiederherstellen. Bei einem Upgrade nur Atlas und persönliche Profile in der Liste erwarten. Unter Vorlagen sieben Classic-Optionen prüfen.
 
-## 1.8 · Public Beta 2
+## Pulse
 
-Ein Update zunächst ablehnen und das alte Profil prüfen. Danach dem Update zustimmen und die Daten erneut vergleichen. Den bisherigen Renderer stoppen, den Displaydienst starten und Studio beenden. Nach einer Minute die Aktualisierung der Werte prüfen. Studio erneut öffnen, Dienst stoppen und das bisherige Profil anwenden.
+Die LCD-Ausgabe unterstützt die mitgelieferten GIF-Paare und einfache Layouts mit Text, Rechtecken, Balken und Ringen. Eigene Mediendateien, das Audiospektrum, Spiele- und Musikbildschirme sowie ältere Kachel-Layouts lassen sich in dieser Version nicht an das LCD senden. Vorhandene Entwürfe bleiben erhalten. [Display](DISPLAY.md)

@@ -65,14 +65,12 @@ Path(os.environ["XDG_RUNTIME_DIR"]+"/manager.pid").write_text(str(worker.pid))
                 worker=int(pid.read_text())
                 p=state["DB"]["Profiles"][1]
                 assert p["ID"]=="atlas-apex"
-                assert not api("outputPlan",P=p)["Compatibility"]
                 bad=dict(p, Layout=p["Layout"]+"\n# custom")
-                assert api("outputPlan",P=bad)["Compatibility"]
                 try:
                     api("apply",P=bad,Version=state["DB"]["Version"])
-                    raise AssertionError("unapproved compatibility switch")
+                    raise AssertionError("invalid layout")
                 except RuntimeError as err:
-                    assert "compatibility" in str(err)
+                    assert "Unsupported" in str(err)
                 assert worker==int(pid.read_text())
                 api("apply",P=p,Version=state["DB"]["Version"])
                 assert worker!=int(pid.read_text())

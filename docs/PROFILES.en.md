@@ -16,3 +16,7 @@ You can archive a personal profile individually. The active profile and last vis
 - Only inactive user-created profiles can be deleted. Media files stay on disk.
 - Studio creates a backup under **System** before changes in the manager and before deletion. If backup fails, the library stays unchanged. Your retention limit applies.
 - Use the archive to recover a single archived profile. [System recovery](SYSTEM.en.md) rolls back the entire library. Back up media separately.
+
+## Pulse
+
+LCD output supports the bundled GIF pairs and simple layouts with text, rectangles, bars and rings. Custom media, audio spectrum, game and music screens and older tile layouts cannot be sent to the LCD in this version. Existing drafts are retained. [Display](DISPLAY.en.md)

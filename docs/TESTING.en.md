@@ -69,6 +69,6 @@ CI checks installation, reinstallation and removal. On hardware, also save a pro
 
 [Manage profiles](PROFILES.en.md) · Archive a profile, restart and restore it. After an upgrade, check that only Atlas and personal profiles are listed. Verify seven Classic choices under Templates.
 
-## 1.8 · Public Beta 2
+## Pulse
 
-Decline an upgrade and verify the previous profile. Accept the upgrade and compare data again. Stop the previous renderer, start the display service and exit Studio. Check readings after one minute. Reopen Studio, stop the service and apply the previous profile.
+LCD output supports the bundled GIF pairs and simple layouts with text, rectangles, bars and rings. Custom media, audio spectrum, game and music screens and older tile layouts cannot be sent to the LCD in this version. Existing drafts are retained. [Display](DISPLAY.en.md)

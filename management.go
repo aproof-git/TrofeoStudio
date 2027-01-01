@@ -39,7 +39,17 @@ func classicTemplates() []Profile {
 	for _, p := range factory() {
 		switch p.ID {
 		case "apex", "focus", "mood-game", "mood-focus", "thermal", "horizon", "neon":
-			out = append(out, p)
+			base := factory()[0]
+			base.Name = p.Name
+			base.ID = p.ID
+			base.Layout = templateText("pulse/" + p.ID + ".layout")
+			base.Other.Layout = templateText("pulse/" + p.ID + ".wide.layout")
+			for _, c := range []Config{base.C, base.Other.C} {
+				c["background_fit"] = "contain"
+				c["background_offset_y"] = "0"
+				c["background"] = ""
+			}
+			out = append(out, base)
 		}
 	}
 	return out
@@ -50,7 +60,7 @@ func classicTemplates() []Profile {
 func migrateLibrary(d DB) (DB, bool) {
 	start := 0
 	if len(d.Profiles) > 0 && d.Profiles[0].ID == "atlas-"+gallery[0].ID {
-		start = len(gallery)
+		start = len(atlasDefaults())
 	}
 	old := factory()
 	if len(d.Profiles) < start+len(old) {

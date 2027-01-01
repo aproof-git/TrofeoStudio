@@ -136,7 +136,7 @@ function updateDriverStatus() {
     $('#stop-driver').disabled = false
     return
   }
-  $('#stop-driver').textContent = D.Platform === 'linux' ? tr('LCD-Dienst stoppen') : tr('trofeo_lcd.exe beenden')
+  $('#stop-driver').textContent = tr('LCD-Dienst stoppen')
   $('#stop-driver').disabled = !D.Driver
   let act = D.DB.Active
   if (D.Platform === 'linux') {
@@ -273,15 +273,6 @@ async function commit(k) {
   msg(k === 'apply' ? tr('Renderer prüft das Profil …') : tr('Bitte warten …'))
   try {
     const request = { P: structuredClone(p), Version: D.DB.Version }
-    if (k === 'apply' && D.NativeDisplay?.Available) {
-      const plan = await api('outputPlan',request)
-      if (plan.Compatibility) {
-        if (!confirm(document.documentElement.lang === 'de'
-          ? 'Dieses Layout benötigt trofeo_lcd. Für dieses Profil automatisch zur Kompatibilitätsausgabe wechseln?'
-          : 'This layout requires trofeo_lcd. Switch to compatibility output for this profile?')) { msg(''); return }
-        request.Mode = 'compatibility'
-      }
-    }
     await api(k, request)
     await init(k === 'delete' ? '' : p.ID, tab)
     msg(
@@ -966,7 +957,7 @@ $('#atlas-open').onclick = () => {
       img.src = 'thumb/' + url(path)
     } else missing = true
     el('small', card, path ? art.Tag : tr('Ohne Bild'))
-    el('strong', card, art.Name)
+    el('strong', card, art.Profile.Name)
     el('span', card, tr('Neuer Entwurf') + '  →')
   })
   if (missing) note(box, tr('Fehlende Motive kannst du unter Medien ergänzen.'))

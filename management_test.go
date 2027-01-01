@@ -28,7 +28,7 @@ func TestManagedLibrary(t *testing.T) {
 		t.Fatal("fresh")
 	}
 	db.Profiles = append(atlasDefaults(), factory()...)
-	start := len(gallery)
+	start := len(atlasDefaults())
 	db.Profiles[start].Other.Layout += "\n"
 	db.Profiles[start+1].Bindings = map[string]string{"RAD": "Fan #1"}
 	active := db.Profiles[start+2]
