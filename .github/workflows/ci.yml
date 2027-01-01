@@ -64,6 +64,12 @@ jobs:
       - run: xvfb-run -a python3 tools/desktop_smoke.py dist/TrofeoStudio/trofeo-studio
       - run: python3 tools/ci_package.py linux
       - run: python3 installer/test_install.py dist/TrofeoStudio
+      - name: Test Pulse installed upgrade on Linux
+        if: github.event_name == 'pull_request' && github.base_ref == 'maintenance/1.8' && contains(github.head_ref, 'update') && runner.environment == 'github-hosted'
+        timeout-minutes: 14
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/pulse_installed_check.py
       - uses: actions/upload-artifact@v7
         with:
           name: display-lab-linux
@@ -118,8 +124,19 @@ jobs:
           $env:STUDIO_TEST_EXE = (Resolve-Path '.\dist\TrofeoStudio\TrofeoStudio.exe').Path
           go test -count=1 -v -run '^TestPackagedDesktop$' .
       - run: python tools/ci_package.py windows
+      - name: Test Pulse portable upgrade and restore
+        if: github.event_name == 'pull_request' && github.base_ref == 'maintenance/1.8' && contains(github.head_ref, 'update')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/pulse_package_check.py
       - run: ./installer/build.ps1
       - run: ./installer/smoke.ps1
+      - name: Test Pulse installed upgrade on Windows
+        if: github.event_name == 'pull_request' && github.base_ref == 'maintenance/1.8' && contains(github.head_ref, 'update') && runner.environment == 'github-hosted'
+        timeout-minutes: 14
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/pulse_installed_check.py
       - uses: actions/upload-artifact@v7
         with:
           name: display-lab-windows

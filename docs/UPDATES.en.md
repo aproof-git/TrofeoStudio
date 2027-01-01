@@ -18,6 +18,16 @@ pulse-update.exe 1.8.2 portable
 
 Use one command with your actual version. The tool relies on your version input. Once confirmed it downloads the latest full stable Pulse package offered. It does not migrate data. Before installing, close Studio, stop LCD output and back up your data. [Installation guide](INSTALL.en.md)
 
+## Guided update
+
+Download remains the default. Append `--install` to install. Stop LCD output and exit Studio before the second confirmation. The helper assumes default data locations. For a custom `--data-dir`, use download mode and back up your data separately.
+
+- Windows Setup starts the installer with a Windows elevation prompt after backing up data.
+- Windows Portable requires the full existing application directory in `$env:PULSE_PORTABLE`. Run the helper from outside that directory. It carries over user files and stops on name collisions.
+- Linux with `linux` uses the existing per-user installation and Python 3 without sudo. Use `linux-portable` for a separate copy beside the data directory. Start the displayed executable manually. Existing launchers stay unchanged.
+
+The helper prints the backup path. Use `pulse-update restore "backup path"` only with your own unmodified local backup. The original destination directory must exist. The displaced directory is retained. Windows Portable backs up the whole application directory. Other modes back up local Studio data. Use the previous package to revert the application version in those modes. External media and system services are outside the data backup. Keep backups private.
+
 ## Preparing a catalog
 
 For maintainers only. Use a verified release folder containing all three original packages and SHA256SUMS.txt. Keep the private key outside the repository. Store an encrypted backup and its password separately.

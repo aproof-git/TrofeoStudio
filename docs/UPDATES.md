@@ -18,6 +18,16 @@ pulse-update.exe 1.8.2 portable
 
 Wähle genau einen Aufruf und ersetze die Versionsnummer. Das Programm vertraut deiner Versionsangabe. Es lädt nach Bestätigung das neueste angebotene stabile Pulse-Vollpaket. Es führt keine Migration durch. Vor einer Installation Studio und die Ausgabe schließen und Daten sichern. [Installationsanleitung](INSTALL.md)
 
+## Geführtes Update
+
+Ohne Zusatz bleibt es beim Download. Für die Installation ergänze den Aufruf um `--install`. Stoppe die LCD-Ausgabe und schließe Studio vor der zweiten Bestätigung. Der Helfer setzt die Standard-Datenpfade voraus. Bei eigenem `--data-dir` den Downloadmodus verwenden und die Daten separat sichern.
+
+- Windows mit Setup startet nach der Datensicherung den Setup-Assistenten mit der Windows-Rechteabfrage.
+- Windows Portable braucht den vollständigen Pfad zum bisherigen Programmordner in `$env:PULSE_PORTABLE`. Starte den Helfer außerhalb dieses Ordners. Er übernimmt eigene Dateien und hält bei Namenskonflikten an.
+- Linux mit `linux` verwendet die bestehende Benutzerinstallation und Python 3 ohne sudo. Mit `linux-portable` entsteht eine separate Kopie neben dem Datenordner. Starte die dort angezeigte Datei manuell. Bestehende Starter bleiben unverändert.
+
+Der Helfer gibt den Sicherungspfad aus. Mit `pulse-update restore "Sicherungspfad"` kannst du eine eigene, unveränderte lokale Sicherung zurückspielen. Der ursprüngliche Zielordner muss existieren. Der bisherige Stand bleibt separat erhalten. Bei Windows Portable umfasst die Sicherung den ganzen Programmordner. Bei allen anderen Varianten enthält sie die lokalen Studio-Daten. Für ein Zurücksetzen der Programmversion verwende dort das vorherige Paket. Externe Medien und Systemdienste sind außerhalb der Datensicherung. Bewahre die Sicherungen privat auf.
+
 ## Katalog erstellen
 
 Nur für die Veröffentlichung. Verwende den geprüften Release-Ordner mit den drei unveränderten Paketen und SHA256SUMS.txt. Die private Schlüsseldatei bleibt außerhalb des Repositorys. Bewahre eine verschlüsselte Sicherung und das Passwort getrennt auf.

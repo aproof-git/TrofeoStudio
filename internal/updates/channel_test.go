@@ -84,7 +84,7 @@ func TestChannel(t *testing.T) {
 					t.Fatal(e)
 				}
 				b, e := os.ReadFile(saved.Path)
-				if e != nil || !bytes.Equal(b, original) || filepath.Base(saved.Path) != r.File {
+				if e != nil || !bytes.Equal(b, original) || filepath.Base(saved.Path) != r.File || saved.Digest != m.Files[target].Hash {
 					t.Fatal("wrong file")
 				}
 			})
