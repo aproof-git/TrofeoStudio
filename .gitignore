@@ -40,10 +40,9 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
-/linux/renderer/target/
 /trofeo-studio
-/trofeo_lcd
 /.studio.lock
 
 # Generated Windows application icon
 /studio_windows_amd64.syso
+/display/target/

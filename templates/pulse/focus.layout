@@ -1,0 +1,8 @@
+rect x=0 y=0 w=100 h=100 color=#07101E opacity=100
+text x=50 y=5 anchor=c size=4 w=85 font=smooth weight=medium color=#FFE9C0 text="FOCUS"
+text x=50 y=24.5 anchor=c size=3 w=90 font=smooth weight=medium color=#FFE9C0 text="LOCAL"
+text x=50 y=30.5 anchor=c size=10 w=90 font=smooth weight=medium color=#F3F8FF text="{time_short}"
+rect x=36.5 y=35.5 w=27 h=0.16 color=#FFE9C0 opacity=85
+text x=50 y=67.5 anchor=c size=3 w=90 font=smooth weight=medium color=#FFE9C0 text="DATE"
+text x=50 y=73.5 anchor=c size=10 w=90 font=smooth weight=medium color=#F3F8FF text="{date}"
+rect x=36.5 y=78.5 w=27 h=0.16 color=#FFE9C0 opacity=85

@@ -587,3 +587,31 @@ button.primary:hover {background:#9beef9}
   .atlas-card:first-child strong {font-size:30px}
   .atlas-card:first-child img {object-position:50% 43%}
 }
+
+.manager {width:min(740px,80vw);color:#e1edf9}
+.manager > input {width:100%;margin:12px 0}
+.manager [aria-pressed=true] {color:var(--accent,#66e5da);border-color:currentColor}
+.manager [role=status] {color:#72e3d4;margin:8px 0}
+.managed-list {overflow:auto;max-height:49vh;scrollbar-gutter:stable}
+.managed-row {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--b);padding:10px 6px}
+.managed-row > div {min-width:0;overflow-wrap:anywhere}
+.managed-row small {display:block;color:var(--m);margin-top:4px}
+.managed-row input {width:min(220px,65vw)}
+.managed-row .danger {color:#ff997e}
+
+.editor-modes {display:flex;gap:4px;padding:4px;background:#080f1c;border-radius:10px;margin-bottom:16px}
+.editor-modes button {flex:1;background:transparent;border-color:transparent;color:var(--m)}
+.editor-modes [aria-pressed=true] {background:#123341;color:var(--a);border-color:#236373}
+.easy-field {display:grid;gap:6px;margin:12px 0;min-width:0}
+.easy-field :is(input,select) {min-width:0;width:100%;accent-color:var(--a)}
+.easy-field input[type=color] {height:36px;padding:3px}
+.easy-picker {width:min(650px,79vw);color:#eaf4ff}
+.easy-tiles {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin:15px 0}
+.easy-tiles button {display:grid;gap:10px;justify-items:center;align-content:center;min-height:98px;background:linear-gradient(145deg,#17263b,#101929)}
+.easy-tiles button:is(:hover,:focus-visible) {background:#113140;border-color:var(--a)}
+.easy-tiles span {color:var(--a);font-size:21px;letter-spacing:1px}
+.resize-grip {position:absolute;width:13px;height:13px;background:var(--a);border:2px solid #09151f;border-radius:4px;right:-4px;bottom:-4px;cursor:nwse-resize;touch-action:none}
+.layer:has(.resize-grip) {z-index:2}
+.snap-left,.snap-top {position:absolute;inset:0;pointer-events:none;background:#5dfcdf;z-index:3}
+.snap-left {width:1px}
+.snap-top {height:1px}

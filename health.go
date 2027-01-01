@@ -1,59 +1,30 @@
 package main
 
 import (
-	"fmt"
-	"io"
-	"os"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
 )
 
 type healthReport struct {
-	Time                                                                        time.Time
-	USB, Panel, Orientation, Config, Media, Provider, Performance, Setup, Issue string
-	Driver, Verified, External                                                  bool
-	Missing, Duplicate, Invalid                                                 []string
-	Readings                                                                    int
-	Latency                                                                     int64
-	Updated                                                                     time.Time
-	Values                                                                      values
+	Time                                                           time.Time
+	USB, Panel, Orientation, Config, Media, Provider, Setup, Issue string
+	Driver, Verified, External                                     bool
+	Missing, Duplicate, Invalid                                    []string
+	Readings                                                       int
+	Latency                                                        int64
+	Updated                                                        time.Time
+	Values                                                         values
 }
 
-var metricsPattern = regexp.MustCompile(`([0-9.]+) frames/s .*?processor ([0-9.]+)% .*?memory ([0-9]+) MB.*?draw avg ([0-9.]+) ms`)
-
-func perfSummary() string {
-	f, e := os.Open("trofeo-perf.txt")
-	if e != nil {
-		return ""
-	}
-	defer f.Close()
-	info, e := f.Stat()
-	if e != nil || !info.Mode().IsRegular() || time.Since(info.ModTime()) > 2*time.Minute {
-		return ""
-	}
-	buf, e := io.ReadAll(io.NewSectionReader(f, max(0, info.Size()-8192), 8192))
-	if e != nil {
-		return ""
-	}
-	lines := strings.Split(strings.TrimSpace(string(buf)), "\n")
-	m := metricsPattern.FindStringSubmatch(lines[len(lines)-1])
-	if m == nil {
-		return ""
-	}
-	return fmt.Sprintf("%s FPS · CPU %s%% · RAM %s MB · %s ms", m[1], m[2], m[3], m[4])
-}
 func health(p Profile, usb string) healthReport {
-	h := healthReport{Driver: running(), Verified: rendererCheck() == nil, Setup: db.Setup, Issue: issue, USB: usb, Time: time.Now()}
+	h := healthReport{Driver: displayActive(), Verified: verifyDriver() == nil, Setup: db.Setup, Issue: issue, USB: usb, Time: time.Now()}
 	active := db.Active
 	if active != nil {
 		h.Panel = active.C["panel"]
 		h.Orientation = active.C["orientation"]
 		h.External = !current()
-		if h.Driver && active.C["perf_log"] == "true" {
-			h.Performance = perfSummary()
-		}
+
 	}
 	if e := validateLibrary(db); e != nil {
 		h.Config = e.Error()

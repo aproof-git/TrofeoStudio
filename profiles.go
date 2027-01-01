@@ -25,6 +25,8 @@ type Profile struct {
 	LocalActivation       bool `json:",omitempty"`
 }
 type DB struct {
+	NativeResume   string                    `json:",omitempty"`
+	Archived       map[string]bool           `json:",omitempty"`
 	Setup          string                    `json:",omitempty"`
 	StudioLanguage string                    `json:",omitempty"`
 	Defaults       map[string]SensorDefaults `json:",omitempty"`
@@ -263,9 +265,6 @@ func (p Profile) conf() string {
 	s := "# Trofeo Studio · " + p.ID + "\r\n"
 	for _, k := range keys {
 		v := p.C[k]
-		if k == "lhm_url" && native(p) {
-			v = bridgeURL
-		}
 		if k == "layout" && v == "custom" {
 			v = "xs-" + p.ID
 		}

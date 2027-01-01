@@ -14,6 +14,7 @@ import (
 func TestLandscape(t *testing.T) {
 	fixture(t)
 	for idx, p := range factory() {
+		p.ID = "user-" + p.ID
 		t.Run(p.ID, func(t *testing.T) {
 			for k, v := range p.Other.C {
 				p.C[k] = v
@@ -32,7 +33,7 @@ func TestLandscape(t *testing.T) {
 			if e := load(); e != nil || db.Active == nil || db.Active.Layout != p.outputLayout() || db.Active.Other.Layout != "portrait test" {
 				t.Fatal("reload", e)
 			}
-			if db.Profiles[idx].Layout != p.Layout {
+			if db.Profiles[len(atlasDefaults())+idx].Layout != p.Layout {
 				t.Fatal("draft layout changed")
 			}
 		})
@@ -55,20 +56,23 @@ func TestUpgrade(t *testing.T) {
 		t.Fatal(e)
 	}
 	old := contents(dbfile)
+	if !upgrade(&d) {
+		t.Fatal("missing upgrade")
+	}
 	if e := load(); e != nil {
 		t.Fatal(e)
 	}
-	files, _ := filepath.Glob(data + "Backup/*-pre-1.6.json")
-	if len(files) != 1 || contents(files[0]) != old {
-		t.Fatal("backup")
+	files, _ := filepath.Glob(data + "Backup/*-profiles.json")
+	if len(files) != 1 || old == contents(dbfile) || db.Profiles[len(atlasDefaults())].ID != "user-legacy-duel" || db.Profiles[len(atlasDefaults())+1].Bindings["CPU"] != "custom" {
+		t.Fatal("migration")
 	}
 	for i, b := range factory() {
-		p := db.Profiles[i]
+		p := d.Profiles[i]
 		if p.ID != b.ID || p.Name != b.Name || p.Other == nil {
 			t.Fatal(i)
 		}
 	}
-	if db.Profiles[0].Layout != wide("duel").Layout || db.Profiles[1].Bindings["CPU"] != "custom" || !strings.HasSuffix(db.Profiles[1].Layout, "# edit") || upgrade(&db) {
+	if d.Profiles[0].Layout != wide("duel").Layout || d.Profiles[1].Bindings["CPU"] != "custom" || !strings.HasSuffix(d.Profiles[1].Layout, "# edit") || upgrade(&d) {
 		t.Fatal("upgrade")
 	}
 }

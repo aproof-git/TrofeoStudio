@@ -84,6 +84,7 @@ window.onbeforeunload = (e) => {
   if (dirty) e.returnValue = true
 }
 function choose(x, t = 0) {
+  resetTools()
   p = structuredClone(x)
   dirty = rawBad = false
   sel = -1
@@ -95,9 +96,9 @@ async function init(id, t = 0) {
   D = await api('state')
   setLanguage(D.UILanguage)
   choose(
-    D.DB.Profiles.find(
+    visibleProfiles().find(
       (x) => x.ID === (id || D.DB.Active?.ID || D.DB.Profiles[0].ID),
-    ) || D.DB.Profiles[0],
+    ) || visibleProfiles()[0],
     t,
   )
   if (D.Issue) msg(localMessage(D.Issue), true)
@@ -116,6 +117,7 @@ $('#stop-driver').onclick = async () => {
         confirm(tr('Der LCD-Treiber antwortet nicht auf die Stopp-Anfrage. Erzwungenes Beenden kann die USB-Übertragung unterbrechen. Trotzdem beenden?'))) {
       result = await api('stopDriver',{Mode:'force'})
     }
+    if (D.NativeDisplay?.Running) D.NativeDisplay = await api("displayStatus")
     D.Driver = result.Driver
     D.PlatformInfo = result.PlatformInfo
     updateDriverStatus()
@@ -126,7 +128,15 @@ $('#stop-driver').onclick = async () => {
   }
 }
 function updateDriverStatus() {
-  $('#stop-driver').textContent = D.Platform === 'linux' ? tr('LCD-Dienst stoppen') : tr('trofeo_lcd.exe beenden')
+  const active = D.NativeDisplay?.Running
+  $('#apply').disabled = false
+  if (active) {
+    $('#active').textContent = 'Native · ' + D.NativeDisplay.Label + ' · USB ' + (D.NativeDisplay.Rate || '…') + ' FPS'
+    $('#stop-driver').textContent = document.documentElement.lang === 'de' ? 'Native Ausgabe stoppen' : 'Stop native output'
+    $('#stop-driver').disabled = false
+    return
+  }
+  $('#stop-driver').textContent = tr('LCD-Dienst stoppen')
   $('#stop-driver').disabled = !D.Driver
   let act = D.DB.Active
   if (D.Platform === 'linux') {
@@ -151,7 +161,8 @@ function render() {
   $('#del').hidden = D.Factory.some((x) => x.ID === p.ID) || p.ID === act?.ID
   $('#restore').hidden = !D.Factory.some((x) => x.ID === p.ID)
   $('#list').replaceChildren()
-  D.DB.Profiles.forEach((v, i) => {
+  $('#manage-profiles').disabled = false
+  visibleProfiles().forEach((v) => {
     let b = btn(
       $('#list'),
       '',
@@ -161,9 +172,7 @@ function render() {
       v.ID === p.ID ? 'on' : '',
     )
     if (v.ID === p.ID) b.setAttribute('aria-current','true')
-    el('span', b, (i + 1 + '').padStart(2, '0'))
-    const classic = D.DB.Profiles[0].ID.startsWith('atlas-') && D.Legacy.some(item => item.ID === v.ID)
-    b.append(v.Name + (classic ? ' · Classic' : ''))
+    b.append(v.Name)
     if (v.ID === act?.ID) el('i', b, '●')
   })
   view()
@@ -215,6 +224,7 @@ function switchOrientation(to) {
     $('#orientation').value = p.C.orientation
     return msg(tr('Konfiguration erst korrigieren.'), true)
   }
+  resetTools()
   p = oriented(p, to)
   sel = -1
   mark()
@@ -228,7 +238,7 @@ function make(copy) {
   if (!discard()) return
   let name = prompt(tr('Profilname'), copy ? p.Name + tr(' Kopie') : tr('Mein Dashboard'))
   if (!name?.trim()) return
-  let x = structuredClone(copy ? p : D.Legacy[0])
+  let x = structuredClone(copy ? p : D.Classic[0])
   x.Name = name
   x.ID = 'user-' + crypto.randomUUID().slice(0, 12)
   x.Log = false
@@ -262,7 +272,8 @@ async function commit(k) {
   document.querySelector('main').inert = true
   msg(k === 'apply' ? tr('Renderer prüft das Profil …') : tr('Bitte warten …'))
   try {
-    await api(k, { P: p, Version: D.DB.Version })
+    const request = { P: structuredClone(p), Version: D.DB.Version }
+    await api(k, request)
     await init(k === 'delete' ? '' : p.ID, tab)
     msg(
       k === 'apply' && D.Offline ? tr('Offline gespeichert · keine USB-Ausgabe') : k === 'apply'
@@ -285,13 +296,13 @@ $('#quit').onclick = async () => {
   if (
     discard() &&
     confirm(
-      D.Platform === 'linux' ? tr('Studio und den von Studio gestarteten LCD-Treiber beenden?') : tr('Studio beenden? CSV und Live-Platzhalter stoppen. Trofeo läuft weiter.'),
+      document.documentElement.lang === 'de' ? 'Studio schließen? Eine aktive LCD-Ausgabe läuft weiter.' : 'Close Studio? Active LCD output will keep running.',
     )
   ) {
-    await api('quit')
+    const state = await api('quit')
     dirty = false
     document.body.textContent =
-      tr('Studio beendet. Das Fenster kann geschlossen werden.')
+      state?.Background ? (document.documentElement.lang === 'de' ? 'Die LCD-Ausgabe läuft weiter. Du kannst diesen Tab schließen.' : 'LCD output continues. You can close this tab.') : tr('Studio beendet. Das Fenster kann geschlossen werden.')
   }
 }
 function showDialog() {
@@ -452,6 +463,7 @@ function spectrumControl(parent) {
   toggle.checked = !!p.ShowSpectrum
   el('span', label, tr('Audiospektrum anzeigen'))
   toggle.onchange = () => {
+    if (!expertMode) remember()
     p.ShowSpectrum = toggle.checked
     mark()
   }
@@ -596,22 +608,15 @@ function sensors() {
   endpoint.addEventListener('change', () => { view() })
   cfg(g,'lhm_interval')
   const fans = {RAD:'lhm_cpu_fan', REAR:'lhm_case_fan', PUMP:'lhm_pump'}
-  for (const [k,name] of Object.entries(fans)) {
-    const input=cfg(g,name)
-    if (defaults()?.Pins[k]) input.placeholder='Global · '+defaults().Pins[k]
-  }
-  field(g, tr('Oberer Lüfter · Name'), p.Top, (x) => {
-    p.Top = x
-    mark()
-  }, [], 'text', defaults()?.Pins.TOP ? 'Global · '+defaults().Pins.TOP : '')
+  const roleNames = {RAD:'Radiator', REAR:tr('Heck'), TOP:tr('Oben hinten'), PUMP:tr('Pumpe')}
   note(d, defaults() ? tr('Globaler Standard aktiv · ')+p.C.lhm_url : tr('Noch kein globaler Standard für diese Quelle.'))
   const bar=row(d)
   btn(bar,tr('Als globalen Standard speichern'),()=>{
-    if (confirm(tr('Entwurf speichern und Sensoren für alle Profile dieser Quelle einschalten? Zuordnungen und Lüfternamen werden zum Standard. Eigene Zuordnungen anderer Profile bleiben erhalten.'))) commit('global')
+    if (confirm(tr('Entwurf speichern und diese Sensorzuordnung als Standard für alle Profile dieser Quelle verwenden? Eigene Zuordnungen bleiben erhalten.'))) commit('global')
   })
   if (defaults()) {
     btn(bar,tr('Profil auf Standard zurücksetzen'),()=>{
-      if (!confirm(tr('Aktivierung, Zuordnungen und Lüfternamen dieses Entwurfs auf den globalen Standard zurücksetzen?'))) return
+      if (!confirm(tr('Aktivierung und Sensorzuordnungen dieses Entwurfs auf den globalen Standard zurücksetzen?'))) return
       p.Bindings={}
       p.LocalActivation=false
       for(const field of Object.values(fans)) delete p.C[field]
@@ -626,12 +631,12 @@ function sensors() {
   note(d,tr('Eigene Zuweisungen haben Vorrang. „Global · Ein“ aktiviert die Sensoren automatisch. „Aus · nur dieses Profil“ setzt eine Ausnahme. Änderungen erreichen das LCD erst über „Auf LCD anwenden“.'))
   note(
     d,
-    linux ? tr('Für Thermal den exakten Lüfternamen eintragen. Für Horizon Pro und CSV die Messpunkte unten auswählen. Kanalnummern vor der Zuordnung am Mainboard prüfen.') : tr('LHM als Administrator starten und Remote Web Server lokal aktivieren. Zuordnung im BIOS prüfen. Namen exakt eingeben, z. B. Fan #1. Die Zuordnung unten gilt für Studio und CSV. Für die Treiber-Kacheln gelten die Namen oben.'),
+    linux ? tr('Wähle die Drehzahlsensoren für Lüfter und Pumpe unter „Sensoren zuordnen“. Prüfe die Drehzahlen am Mainboard.') : tr('LHM als Administrator starten und den lokalen Webserver aktivieren. Drehzahlen unter „Sensoren zuordnen“ auswählen und mit dem BIOS vergleichen.'),
   )
   let mapping = fold(d, tr('Sensoren zuordnen · je Profil'))
   note(
     mapping,
-    tr('Messpunkte der ausgewählten Quelle zuordnen. Die automatische Zuordnung verwendet die eingetragenen Namen und bekannte Sensorbezeichnungen. Ohne eindeutigen Treffer bleibt der Wert leer.'),
+    tr('Wähle einen Messpunkt pro Rolle. Bei mehreren möglichen Treffern bleibt die automatische Zuordnung leer. Eigene Beschriftungen legst du im Editor an.'),
   )
   note(mapping,tr('Mehrere GPUs? Wähle bei GPU die Kerntemperatur der gewünschten Karte. Die Automatik verwendet dann deren Sensoren. CPU_MAX zeigt den heißesten erkannten Kern, CPU_MHZ den höchsten gemeldeten Kerntakt. GPU_PPT_W bleibt getrennt von GPU_W.'))
   const controls = row(mapping), fields = el('div', mapping, null, 'sensorMap')
@@ -654,7 +659,7 @@ function sensors() {
       const unit = unitOf(k)
       if (!rows.has(k)) {
         const box = el('div',fields,null,'mapBox')
-        const label = el('label',box,k)
+        const label = el('label',box,roleNames[k] || k)
         const value = el('b',box)
         const select = el('select',box)
         select.id = 'map-'+k
@@ -662,6 +667,13 @@ function sensors() {
         const status = el('small',box)
         rows.set(k,{box,select,value,status})
         select.onchange = () => {
+          if (select.value === '@legacy') return
+          if (roleNames[k]) {
+            const reading = snapshot?.List?.find(i => i.Unit === 'RPM' && i.ID === select.value)
+            if (k === 'TOP') p.Top = reading?.Name || ''
+            else if (reading) p.C[fans[k]] = reading.Name
+            else delete p.C[fans[k]]
+          }
           p.Bindings[k] = select.value
           mark()
           reload()
@@ -671,23 +683,24 @@ function sensors() {
       const bind = p.Bindings[k] || ''
       const options = list.filter(i => i.Unit === unit)
       const ownName = k==='TOP' ? p.Top : fans[k] && p.C[fans[k]]
-      const inherited = !ownName && defaults()?.Bindings[k]
-      const effective = bind || inherited
+      const inherited = defaults()?.Bindings[k]
+      const effective = bind || (!ownName && inherited)
       const item = options.find(i => effective && effective!=='@auto' ? i.ID===effective : i.Matched?.includes(k))
       const names = options.map(short)
       const signature = JSON.stringify([bind,inherited,ownName,options.map(i=>[i.ID,i.Label])])
       if (signature !== select.dataset.signature) {
         select.dataset.signature = signature
-        const caption = defaults() && !ownName ? 'Global · '+(inherited==='off'?tr('Nicht verbaut'):inherited?tr('Zuordnung'):defaults().Pins[k]||tr('Automatisch')) : tr('Automatisch')
+        const caption = defaults() ? 'Global · '+(inherited==='off'?tr('Nicht verbaut'):inherited?tr('Zuordnung'):defaults().Pins?.[k]||tr('Automatisch')) : tr('Automatisch')
         select.replaceChildren(new Option(caption,''),new Option(tr('Nicht verbaut'),'off'))
         options.forEach((i,j)=>{
           const o = new Option(names.indexOf(names[j]) === names.lastIndexOf(names[j]) ? names[j] : i.Label,i.ID)
           o.title = i.Label+' · '+i.ID
           select.add(o)
         })
+        if (ownName && !bind) select.add(new Option(tr('Bisherige Zuordnung')+' · '+ownName,'@legacy'))
         if (defaults() || bind==='@auto') select.add(new Option(tr('Automatisch im Profil'),'@auto'))
         if (bind && bind !== 'off' && bind!=='@auto' && !item) select.add(new Option(tr('Nicht erreichbar'),bind))
-        select.value = bind
+        select.value = ownName && !bind ? "@legacy" : bind
       }
       // Keep selection and focus intact while refreshing the visible readings.
       options.forEach((i,j) => {
@@ -802,7 +815,8 @@ function sensors() {
   logging(body)
 }
 function params() {
-  let d = card('Trofeo 3.20 · ' + Object.keys(S.fields).length + tr(' Felder'))
+  const parameters = Object.entries(S.fields).filter(([k])=>!['lhm_cpu_fan','lhm_case_fan','lhm_pump'].includes(k))
+  let d = card('Trofeo 3.20 · ' + parameters.length + tr(' Felder'))
   note(
     d,
     tr('Layout-Rotation z. B. default:30, weather:5. Leere Felder verwenden den Treiberstandard. Hinweise per Mauszeiger · ↻ Neustart · Mehrfachwerte mit Komma. Zugangsdaten stehen lokal im Klartext.'),
@@ -813,7 +827,7 @@ function params() {
   function list() {
     a.replaceChildren()
     let gs = {}
-    for (let [k, f] of Object.entries(S.fields)) {
+    for (let [k, f] of parameters) {
       if (
         !(k + ' ' + f.g + ' ' + helpText(k, f) + ' ' + tr(labels[k]))
           .toLowerCase()
@@ -905,7 +919,7 @@ function checks() {
   btn(r, 'System · Autostart', () => {tab=6;view()})
   note(
     d,
-    D.Platform === 'linux' ? tr('Das Schließen des Fensters oder Tabs lässt Studio weiterlaufen. Ein erneuter Start öffnet die Oberfläche. Studio beenden stoppt auch den eigenen Treiber.') : tr('Fenster schließen lässt Studio weiterlaufen. Erneuter EXE-Start öffnet die Oberfläche. „Studio beenden“ stoppt den Hintergrunddienst.'),
+    document.documentElement.lang === 'de' ? 'Die LCD-Ausgabe läuft im Hintergrund weiter. Zum vollständigen Beenden zuerst die Ausgabe stoppen.' : 'LCD output continues in the background. Stop output first to exit completely.',
   )
 }
 
@@ -921,7 +935,7 @@ $('#atlas-open').onclick = () => {
   el('p', box, tr('Beide Ausrichtungen sind enthalten. Deine Profile bleiben erhalten.'))
   const gallery = el('div', box, null, 'atlas-grid')
   let missing = false
-  D.Atlas.forEach((art, i) => {
+  D.Atlas.forEach((art) => {
     const source = art.Profile
     const path = source.C.background || D.Media.find(n => n.toLowerCase().endsWith('-' + art.File.toLowerCase() + '.gif'))
     const card = btn(gallery, '', () => {
@@ -929,8 +943,6 @@ $('#atlas-open').onclick = () => {
       const x = oriented(source, p.C.orientation)
       x.ID = 'user-' + crypto.randomUUID().slice(0, 12)
       if (path && !source.Other.C.background) x.C.background = path
-      let n = 1
-      while (D.DB.Profiles.some(v => v.Name === x.Name)) x.Name = source.Name + ' ' + (++n)
       box.close()
       choose(x)
       mark()
@@ -944,8 +956,8 @@ $('#atlas-open').onclick = () => {
       img.alt = ''
       img.src = 'thumb/' + url(path)
     } else missing = true
-    el('small', card, String(i + 1).padStart(2,'0') + '   /   ' + (path ? art.Tag : tr('Ohne Bild')))
-    el('strong', card, art.Name)
+    el('small', card, path ? art.Tag : tr('Ohne Bild'))
+    el('strong', card, art.Profile.Name)
     el('span', card, tr('Neuer Entwurf') + '  →')
   })
   if (missing) note(box, tr('Fehlende Motive kannst du unter Medien ergänzen.'))
@@ -962,7 +974,7 @@ $('#atlas-open').onclick = () => {
     ['neon', 'Temperatur & Takt', 'Temperature & clocks'],
   ]
   for (const [id, de, en] of classics) {
-    const original = D.Legacy.find(x => x.ID === id)
+    const original = D.Classic.find(x => x.ID === id)
     const name = document.documentElement.lang === 'en' ? en : de
     btn(buttons, name, () => {
       if (!discard()) return

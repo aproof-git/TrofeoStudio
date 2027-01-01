@@ -1,0 +1,14 @@
+rect x=0 y=0 w=100 h=100 color=#07101E opacity=100
+text x=50 y=5 anchor=c size=4 w=85 font=smooth weight=medium color=#49ECC2 text="COOLING"
+text x=50 y=13.75 anchor=c size=3 w=90 font=smooth weight=medium color=#49ECC2 text="PUMP"
+text x=50 y=19.75 anchor=c size=8 w=90 font=smooth weight=medium color=#F3F8FF text="@PUMP@ RPM"
+rect x=36.5 y=24.75 w=27 h=0.16 color=#49ECC2 opacity=85
+text x=50 y=35.25 anchor=c size=3 w=90 font=smooth weight=medium color=#49ECC2 text="RADIATOR"
+text x=50 y=41.25 anchor=c size=8 w=90 font=smooth weight=medium color=#F3F8FF text="@RAD@ RPM"
+rect x=36.5 y=46.25 w=27 h=0.16 color=#49ECC2 opacity=85
+text x=50 y=56.75 anchor=c size=3 w=90 font=smooth weight=medium color=#49ECC2 text="REAR"
+text x=50 y=62.75 anchor=c size=8 w=90 font=smooth weight=medium color=#F3F8FF text="@REAR@ RPM"
+rect x=36.5 y=67.75 w=27 h=0.16 color=#49ECC2 opacity=85
+text x=50 y=78.25 anchor=c size=3 w=90 font=smooth weight=medium color=#49ECC2 text="TOP"
+text x=50 y=84.25 anchor=c size=8 w=90 font=smooth weight=medium color=#F3F8FF text="@TOP@ RPM"
+rect x=36.5 y=89.25 w=27 h=0.16 color=#49ECC2 opacity=85

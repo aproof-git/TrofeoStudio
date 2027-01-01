@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 )
 
 type atlasEntry struct {
@@ -70,6 +71,9 @@ func atlas() []atlasEntry {
 		p := factory()[0]
 		p.ID = "atlas-" + a.ID
 		p.Name = a.Name
+		if a.ID == "happy2027" {
+			p.Name = "Happy New 2027"
+		}
 		p.Layout = templateText("atlas/" + a.ID + ".layout")
 		p.C["background_fit"] = "contain"
 		p.C["background_color"] = "#080810"
@@ -98,10 +102,9 @@ func atlas() []atlasEntry {
 func atlasDefaults() []Profile {
 	var defaults []Profile
 	for _, a := range atlas() {
-		if a.Profile.Other.C["background"] == "" {
-			return nil
+		if a.ID != "happy2027" {
+			defaults = append(defaults, a.Profile)
 		}
-		defaults = append(defaults, a.Profile)
 	}
 	return defaults
 }
@@ -113,7 +116,9 @@ func libraryDefaults(d DB) []Profile {
 	}
 	var defaults []Profile
 	for _, a := range atlas() {
-		defaults = append(defaults, a.Profile)
+		if a.ID != "happy2027" {
+			defaults = append(defaults, a.Profile)
+		}
 	}
 	if len(d.Profiles) > len(defaults) && d.Profiles[len(defaults)].ID == "duel" {
 		defaults = append(defaults, factory()...)
@@ -141,9 +146,27 @@ var atlas16Layouts = map[string]string{
 	"f8603be0a01b88409b9be480dbed1b9d7091491b5fdf14e477fe387f659d6ff6": "rooms.layout",
 }
 
+// Only factory profiles may migrate from numbered Atlas headers.
+var numberedAtlas = map[string]string{
+	"aaecd840b35a89a695d157375632fc23b18a25fac4f12e39911163b14207082b": "allstars.layout",
+	"b50fe4310ca0e9f3805482956c55a01aa038a70ca14f6bda046a775715df4832": "apex.layout",
+	"ec225428a141f0faf81d7d8bbb3f8fd85dc16ee84b8d5420d47a2b53aa4f486a": "aura.layout",
+	"e3d193c0f9b509dd3fb8ba0bfc06a49f50d2b8f9e44a1da592fff60cbaf89dd4": "duel.layout",
+	"d20109dd41db2c976beccfcc4dc024256662357ae9639787bb47df6572c13562": "horizon.layout",
+	"fa406d7a6b74580f694997adb992b8480d5c0edb2f4aefb1e996cdb240f6c327": "prism.layout",
+	"4113bccdc7b8f55ac92201400398213423d0f640627cfd804c62416059201474": "raptor.layout",
+}
+
 func refreshAtlasLayouts(profiles []Profile) bool {
 	changed := false
-	refresh := func(layout *string) {
+	refresh := func(id string, layout *string) {
+		if file, ok := numberedAtlas[digest(*layout)]; ok && id == "atlas-"+strings.TrimSuffix(file, ".layout") {
+			if next := templateText("atlas/" + file); next != "" && next != *layout {
+				*layout = next
+				changed = true
+			}
+			return
+		}
 		if file, ok := atlas16Layouts[digest(*layout)]; ok {
 			if next := templateText("atlas/" + file); next != "" && next != *layout {
 				*layout = next
@@ -152,9 +175,9 @@ func refreshAtlasLayouts(profiles []Profile) bool {
 		}
 	}
 	for i := range profiles {
-		refresh(&profiles[i].Layout)
+		refresh(profiles[i].ID, &profiles[i].Layout)
 		if profiles[i].Other != nil {
-			refresh(&profiles[i].Other.Layout)
+			refresh(profiles[i].ID, &profiles[i].Other.Layout)
 		}
 	}
 	return changed

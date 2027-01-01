@@ -42,25 +42,52 @@ with sync_playwright() as pw:
         page.reload()
         f("#list button").first.wait_for()
         assert not f("#wizard").is_visible()
+        # Archive persists across launches without changing the order of the library.
+        f("#manage-profiles").click()
+        f(".managed-row").first.get_by_text("Archivieren", exact=True).click()
+        page.wait_for_function("()=>visibleProfiles().length===12 && !pending")
+        page.reload()
+        f("#manage-profiles").click()
+        f(".manager").get_by_text("Archiv · 1", exact=True).click()
+        assert f(".managed-row strong").first.text_content() == "Duel"
+        f(".managed-row").first.get_by_text("Wiederherstellen", exact=True).click()
+        page.wait_for_function("()=>visibleProfiles().length===13 && !pending")
+        f("#close").click()
+        assert f("#list button").count() == 13
+        assert page.evaluate("D.DB.Profiles.every(x=>x.ID.startsWith('atlas-')) && D.Classic.length===7")
+        # Save seven personal copies to exercise all optional layouts.
+        page.evaluate("""async () => {
+          let version=D.DB.Version
+          for(const x of D.Classic) await api('save',{P:{...x,ID:'user-'+x.ID},Version:version++})
+          await init('user-horizon')
+        }""")
         assert f("#stop-driver").is_disabled()
+        assert page.evaluate("""() => {
+            const saved = D.NativeDisplay
+            try {
+                D.NativeDisplay = {Running:true, Label:'Duell', Rate:24}
+                updateDriverStatus()
+                return !document.querySelector('#apply').disabled
+            } finally { D.NativeDisplay=saved; updateDriverStatus() }
+        }""")
         page.wait_for_timeout(400)
-        f("#list button").nth(8).click()
+        f("#list button").nth(18).click()
         shot("overview")
         f("#atlas-open").click()
-        assert f(".atlas-card").count() == 13
+        assert f(".atlas-card").count() == 14
         assert f(".classic-options button").count() == 7
-        assert page.evaluate("D.Legacy.length===10")
+        assert page.evaluate("D.Classic.length===7")
         for i in range(7):
             f(".classic-options button").nth(i).evaluate("b=>b.click()")
-            assert page.evaluate("p.ID.startsWith('user-') && p.Name.endsWith(' · Classic') && dirty && D.DB.Profiles.length===10")
+            assert page.evaluate("p.ID.startsWith('user-') && p.Name.endsWith(' · Classic') && dirty && D.DB.Profiles.length===20")
             assert page.evaluate("oriented(p,'landscape').C.orientation==='landscape'")
-            page.evaluate("choose(D.DB.Profiles[8])")
+            page.evaluate("choose(D.DB.Profiles[18])")
             f("#atlas-open").click()
         f(".atlas-card").first.click()
-        assert page.evaluate("p.ID.startsWith('user-') && dirty && D.DB.Profiles.length===10 && !p.ShowSpectrum")
+        assert page.evaluate("p.ID.startsWith('user-') && dirty && D.DB.Profiles.length===20 && !p.ShowSpectrum")
         f("#orientation").select_option("landscape")
         assert page.evaluate("p.C.background_fit==='original' && p.C.background_offset_y==='55'")
-        page.evaluate("choose(D.DB.Profiles[8])")
+        page.evaluate("choose(D.DB.Profiles[1])")
         viewport = page.viewport_size
         page.set_viewport_size({"width":390, "height":844})
         assert page.evaluate("['html','header','main','#work','#tabs','#preview'].every(s=>$(s).scrollWidth<=$(s).clientWidth+2)")
@@ -74,7 +101,7 @@ with sync_playwright() as pw:
         f("#show-spectrum").uncheck()
         f("#orientation").select_option("portrait")
         assert bars.count() == 0
-        page.evaluate("choose(D.DB.Profiles[8])")
+        page.evaluate("choose(D.DB.Profiles[18])")
         before = page.evaluate("JSON.stringify(p)")
         f("#ui-language").select_option("en")
         f("html[lang=en]").wait_for()
@@ -88,7 +115,7 @@ with sync_playwright() as pw:
         f("#ui-language").select_option("de")
         f("html[lang=de]").wait_for()
         assert f("#name").input_value() == "Sensoren" and page.evaluate("dirty")
-        page.evaluate("choose(D.DB.Profiles[8])")
+        page.evaluate("choose(D.DB.Profiles[18])")
 
         def click(t):
             page.get_by_role("button", name=t, exact=True).click()
@@ -100,13 +127,35 @@ with sync_playwright() as pw:
         assert page.evaluate("()=>D.Media.length===0")
         click("Editor")
         shot("editor")
-        for i in range(10):
+        assert f("#add-element").is_visible()
+        original = page.evaluate("p.Layout")
+        f("#add-element").click()
+        f(".easy-tiles button").nth(1).click()
+        assert page.evaluate("p.Layout !== " + __import__('json').dumps(original))
+        page.evaluate("api('validate',{P:p})")
+        click("Sperren")
+        assert not f(".resize-grip").count()
+        click("Entsperren")
+        click("Ausblenden")
+        assert "# studio-hidden " in page.evaluate("p.Layout")
+        click("Einblenden")
+        f("#undo-layer").click()
+        assert "# studio-hidden " in page.evaluate("p.Layout")
+        f("#redo-layer").click()
+        assert "# studio-hidden " not in page.evaluate("p.Layout")
+        f("#undo-layer").click()
+        f("#undo-layer").click()
+        f("#undo-layer").click()
+        assert page.evaluate("p.Layout")==original
+        click("Experte")
+        assert page.evaluate("p.Layout")==original
+        for i in range(13,20):
             f("#list button").nth(i).click()
             orig = page.evaluate("p.Layout")
             f("#orientation").select_option("landscape")
             assert page.evaluate("p.C.orientation==='landscape' && p.Other.C.orientation==='portrait'")
             assert f("#size").inner_text() == "1920 × 462"
-            if i == 8:
+            if i == 18:
                 shot("landscape")
             if "--screenshots" in sys.argv:
                 f("#screen").screenshot(path=str(root / f"wide-{i}.png"))
@@ -121,7 +170,8 @@ with sync_playwright() as pw:
             assert not issues, (i, issues)
             f("#orientation").select_option("portrait")
             assert page.evaluate("p.Layout") == orig
-        f("#list button").nth(8).click()
+        f("#list button").nth(18).click()
+        page.evaluate("()=>{p.Layout=D.Atlas[3].Profile.Layout;p.Other.Layout=D.Atlas[3].Profile.Other.Layout;render()}")
         click("Editor")
         page.route(
             "**/api/live",
@@ -139,7 +189,7 @@ with sync_playwright() as pw:
         for lang, number in [("de", "11,1"), ("en", "11.1")]:
             f("#ui-language").select_option(lang)
             f("html[lang=" + lang + "]").wait_for()
-            for orientation, prefix in [("landscape", "D "), ("portrait", "DELTA ")]:
+            for orientation, prefix in [("landscape", "DELTA "), ("portrait", "DELTA ")]:
                 f("#orientation").select_option(orientation)
                 page.wait_for_function(
                     "expected => document.querySelector('#layers').textContent.includes(expected)",
@@ -203,17 +253,17 @@ with sync_playwright() as pw:
         click("Prüfung")
         click("Alle prüfen")
         page.wait_for_function(
-            "()=>document.querySelector('pre').textContent.split('OK').length===21"
+            "()=>document.querySelector('pre').textContent.split('OK').length===41"
         )
         shot("checks")
-        for i in range(10):
+        for i in range(13,20):
             f("#list button").nth(i).click()
             click("Editor")
             assert f("#layers").inner_text() or f(".layer").count()
-        f("#list button").nth(7).click()
+        f("#list button").nth(17).click()
         click("Editor")
-        assert f("#body select").count() >= 18
-        f("#list button").nth(8).click()
+        assert page.evaluate("p.C.layout==='custom' && p.Layout.includes('THERMAL')")
+        f("#list button").nth(18).click()
         click("Editor")
         click("Als Ebenen laden")
         assert f(".layer").count() > 4
@@ -266,7 +316,7 @@ with sync_playwright() as pw:
         click("Speichern")
         page.wait_for_function("()=>!pending")
         print(f("#toast").inner_text())
-        assert f("#list button").count() == 11
+        assert f("#list button").count() == 21
         assert page.evaluate("p.Layout.endsWith('# wide edit') && p.C.orientation==='landscape'")
         f("#orientation").select_option("portrait")
         assert page.evaluate("p.Layout") == portrait
@@ -274,19 +324,19 @@ with sync_playwright() as pw:
         click("Offline übernehmen")
         page.wait_for_function("()=>!pending")
         assert "Testprofil" in f("#active").inner_text()
-        f("#list button").nth(8).click()
+        f("#list button").nth(18).click()
         click("Offline übernehmen")
         page.wait_for_function("()=>!pending")
         click("Prüfung")
         click("Alle prüfen")
         page.wait_for_timeout(400)
-        page.wait_for_function("()=>document.querySelector('pre').textContent.split('OK').length===23")
+        page.wait_for_function("()=>document.querySelector('pre').textContent.split('OK').length===43")
         print(f("pre").inner_text())
-        assert f("pre").inner_text().count("OK") == 22
+        assert f("pre").inner_text().count("OK") == 42
         f("#list button").last.click()
         click("Löschen")
         page.wait_for_function("()=>!pending")
-        assert f("#list button").count() == 10
+        assert f("#list button").count() == 20
         # Stop leaves the editor and its unsaved draft intact.
         page.route("**/api/stopDriver", lambda route: route.fulfill(json={"Driver":False,"ForceRequired":False}))
         page.evaluate("()=>{D.Driver=true;updateDriverStatus()}")
@@ -335,5 +385,5 @@ with sync_playwright() as pw:
         b.close()
     finally:
         server.terminate()
-        server.wait()
+        server.wait(timeout=10)
         work.cleanup()

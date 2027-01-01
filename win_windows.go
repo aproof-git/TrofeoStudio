@@ -45,54 +45,7 @@ func show(u string) {
 func hide(cmd *exec.Cmd) { cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true} }
 func init() {
 	startPlatform = func(string) error {
-		if db.Active == nil || !current() {
-			startup("driver: no active profile")
-			return nil
-		}
-		if err := startDriver(); err != nil {
-			issue = err.Error()
-		}
-		return nil
-	}
-}
-func startDriver() error {
-	ids, err := rendererIDs()
-	if err != nil {
-		startup("driver: process check failed")
-		return err
-	}
-	if len(ids) > 0 {
-		startup("driver: already running")
-		return nil
-	}
-	if err := verifyDriver(); err != nil {
-		startup("driver: verification failed")
-		return err
-	}
-	path, err := filepath.Abs(driver)
-	if err != nil {
-		return err
-	}
-	// Keep a hidden console for targeted CTRL_BREAK. --hide-console detaches it.
-	cmd := exec.Command(path)
-	cmd.Dir = filepath.Dir(path)
-	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: syscall.CREATE_NEW_PROCESS_GROUP}
-	if e := cmd.Start(); e != nil {
-		startup("driver: launch failed")
-		return fmt.Errorf("Profil installiert, Treiberstart fehlgeschlagen · %w", e)
-	}
-	startup(fmt.Sprintf("driver: started pid=%d", cmd.Process.Pid))
-	exited := make(chan int, 1)
-	go func() {
-		_ = cmd.Wait()
-		code := cmd.ProcessState.ExitCode()
-		startup(fmt.Sprintf("driver: exited code=%d", code))
-		exited <- code
-	}()
-	select {
-	case code := <-exited:
-		return fmt.Errorf("LCD-Treiber sofort beendet / LCD renderer exited immediately (code %d)", code)
-	case <-time.After(900 * time.Millisecond):
+		resumeNative()
 		return nil
 	}
 }

@@ -151,9 +151,38 @@ func language() string {
 }
 
 // Keep the renderer and HTTP session alive if a system webview is unavailable.
-func desktopSession(exe, u string, done <-chan struct{}, finished chan<- struct{}) {
-	defer close(finished)
+// Keep the sensor loop and USB owner alive while the editor is closed.
+func runEditorSessions(exe, u string) {
 	silent := slices.Contains(os.Args, "--silent")
+	for {
+		done, finished := make(chan struct{}), make(chan struct{})
+		go desktopSession(exe, u, done, finished, silent)
+		select {
+		case <-stop:
+			close(done)
+			<-finished
+			return
+		case <-closeEditor:
+			close(done)
+			<-finished
+		}
+	wait:
+		for {
+			select {
+			case <-stop:
+				return
+			case <-closeEditor:
+				continue
+			case <-activate:
+				silent = false
+				break wait
+			}
+		}
+	}
+}
+
+func desktopSession(exe, u string, done <-chan struct{}, finished chan<- struct{}, silent bool) {
+	defer close(finished)
 	if browserOnly || printOnly() || !desktopAvailable() {
 		if !silent {
 			show(u)

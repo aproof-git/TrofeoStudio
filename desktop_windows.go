@@ -259,13 +259,19 @@ func nativeWindow(u string, silent bool) error {
 	defer ui("DestroyWindow", h)
 	syncCaption(h)
 	startup("window: WebView2 initialization")
-	timeout := time.AfterFunc(20*time.Second, func() { startup("window: UI timeout"); os.Exit(2) })
+	// The packaged desktop test always starts with an empty browser profile.
+	limit := 20 * time.Second
+	if os.Getenv("STUDIO_TEST_COLD_WEBVIEW") == "1" {
+		limit = 60 * time.Second
+	}
+	timeout := time.AfterFunc(limit, func() { startup("window: UI timeout"); os.Exit(2) })
 	defer timeout.Stop()
 	view.SetErrorCallback(func(error) { startup("window: WebView2 error") })
 	if !view.Embed(h) || view.GetController() == nil {
 		return fmt.Errorf("WebView2 initialization")
 	}
 	defer view.ShuttingDown()
+	startup("window: WebView2 embedded")
 	ctl := view.GetController()
 	defer closeWebView(ctl)
 	raw, e := ctl.GetCoreWebView2()
@@ -277,6 +283,7 @@ func nativeWindow(u string, silent bool) error {
 		startup("window: navigation policy failed")
 		return err
 	}
+	startup("window: navigation policy installed")
 	settings, e := view.GetSettings()
 	if e != nil {
 		return e

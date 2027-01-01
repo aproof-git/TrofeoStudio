@@ -115,5 +115,14 @@
     "secondary": "#EBD496",
     "tag": "MIDNIGHT",
     "offset": 0
+  },
+  {
+    "name": "Happy2027",
+    "file": "happy2027",
+    "id": "happy2027",
+    "accent": "#FFD68A",
+    "secondary": "#62E9F7",
+    "tag": "NEW YEAR SPECIAL",
+    "offset": 0
   }
 ]

@@ -9,7 +9,8 @@ import (
 
 func TestSpectrumOptIn(t *testing.T) {
 	fixture(t)
-	p := db.Profiles[8]
+	p := factory()[8]
+	p.ID = "user-spectrum"
 	original := p.Layout
 	if p.ShowSpectrum || !strings.Contains(original, "spectrum ") {
 		t.Fatal("default")
@@ -22,7 +23,7 @@ func TestSpectrumOptIn(t *testing.T) {
 		if err := load(); err != nil {
 			t.Fatal(err)
 		}
-		if db.Profiles[8].Layout != original || db.Profiles[8].ShowSpectrum != enabled || db.Active == nil {
+		if db.Profiles[len(atlasDefaults())].Layout != original || db.Profiles[len(atlasDefaults())].ShowSpectrum != enabled || db.Active == nil {
 			t.Fatal("draft or active profile lost")
 		}
 		for _, s := range []string{contents(p.layoutFile()), db.Active.Layout} {

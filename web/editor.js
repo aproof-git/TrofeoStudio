@@ -52,11 +52,28 @@ const base = {
 }
 function editor() {
   let d = card(tr('Template-Editor'))
-  cfg(d, 'layout')
+  const modes=el('div',d,null,'editor-modes')
+  for(const [expert,label] of [[false,'Standard'],[true,say('Experte','Expert')]]){
+    const button=btn(modes,label,()=>{
+      if(expert===expertMode)return
+      expertMode=expert
+      resetTools()
+      view()
+    })
+    button.setAttribute('aria-pressed',String(expert===expertMode))
+  }
+  if(!expertMode){
+    if(p.C.layout==='custom')return simplePanel(d)
+    if(p.C.layout!=='tiles'){
+      note(d,say('Für feste Layouts stehen im Expertenmodus weitere Optionen bereit.','Switch to Expert for fixed layouts.'))
+      return
+    }
+  }
+  if(expertMode)cfg(d, 'layout')
   let presets = Object.keys(D.Builtins)
     .filter((k) => !k.endsWith('.portrait'))
     .sort()
-  if (presets.length) {
+  if (expertMode && presets.length) {
     let load = row(d)
     load.style.marginTop = '12px'
     let pick = select(
@@ -530,8 +547,12 @@ function paint() {
       default:
         box.textContent = e.kind
     }
+    if(tab===1 && !expertMode){
+      enableHandles(box,e,w,h)
+      continue
+    }
     box.onpointerdown = (ev) => {
-      if (tab !== 1) return
+      if (tab !== 1 || ev.button!==0) return
       ev.preventDefault()
       sel = e.i
       let X = +v.x || 0,

@@ -6,8 +6,8 @@ function systemCenter() {
   const fmt = date => new Date(date).toLocaleString(de ? 'de-DE' : 'en-US')
   const labels = {ok:'OK',warn:t('Hinweis','Warning'),error:t('Fehler','Error'),unknown:t('Unbekannt','Unknown')}
   const errors = {
-    'backup.running':t('Zuerst links den LCD-Treiber stoppen.','Stop the LCD driver in the sidebar first.'),
-    'backup.external':t('Externe Änderung an trofeo.conf. Datei sichern und Profil prüfen.','External change to trofeo.conf. Back up the file and review your profile.'),
+    'backup.running':t('Vor der Wiederherstellung LCD-Dienst stoppen.','Stop LCD output before restoring.'),
+    'backup.missing':t('Sicherung fehlt.','Backup missing.'),
     'backup.invalid':t('Sicherung beschädigt oder inkompatibel. Andere Version wählen.','Backup damaged or incompatible. Choose another version.'),
     'backup.verify':t('Prüfung fehlgeschlagen. Rücksicherung angefordert.','Verification failed. Rollback requested.'),
     'backup.large':t('Sicherung überschreitet das Größenlimit.','Backup exceeds the size limit.'),
@@ -21,6 +21,7 @@ function systemCenter() {
     el('span',line,detail)
   }
   function go(to) {tab=to;view()}
+  nativeDisplayCard(t)
   const healthBox=card(t('Systemzustand','System Health Center'))
   const buttons=row(healthBox)
   btn(buttons,t('Erneut prüfen','Recheck'),view,'primary').id='health-retry'
@@ -81,7 +82,7 @@ function systemCenter() {
   }
   function showPoints(data) {
     points.replaceChildren()
-    const kinds={manual:t('Manuell','Manual'),restore:t('Vor Wiederherstellung','Before restore'),setup:t('Vor Einrichtung','Before setup'),apply:t('Vor Übernahme','Before apply')}
+    const kinds={profiles:t('Vor Profiländerung','Before profile change'),manual:t('Manuell','Manual'),restore:t('Vor Wiederherstellung','Before restore'),setup:t('Vor Einrichtung','Before setup'),apply:t('Vor Übernahme','Before apply')}
     const bar=row(points)
     const clean=()=>{
       if(!dirty&&!rawBad)return true
@@ -132,8 +133,8 @@ function systemCenter() {
       unknown:['unknown',t('USB nicht geprüft. Verbindung am Gerät prüfen.','USB unverified. Check the display connection.')]
     }[h.USB]||['unknown','—']
     report(rows,usb[0],'USB',usb[1])
-    report(rows,!h.Verified?'error':h.Driver?'ok':'warn','Renderer',
-      !h.Verified?t('Passenden Renderer aus demselben Paket verwenden.','Use the matching renderer from this package.'):
+    report(rows,!h.Verified?'error':h.Driver?'ok':'warn','Trofeo Display',
+      !h.Verified?t('Passendes Displaymodul aus demselben Paket verwenden.','Use the matching display module from this package.'):
       (h.Driver?tr('Treiber läuft'):tr('Treiber inaktiv'))+' · '+(h.Panel?h.Panel+' · '+tr(h.Orientation==='portrait'?'Hochformat':'Querformat'):tr('Noch kein Studio-Profil aktiv')))
     report(rows,h.Config||h.External||h.Issue?'error':'ok',t('Konfiguration','Configuration'),
       localMessage(h.Config||h.Issue)||(h.External?t('Externe Änderung prüfen.','Check external changes.'):t('Beide Ausrichtungen geprüft.','Both orientations checked.')))
@@ -145,9 +146,73 @@ function systemCenter() {
     const gaps=[...(h.Invalid||[]),...(h.Missing||[]),...(h.Duplicate||[])]
     report(rows,!sensor?'unknown':gaps.length?'warn':'ok',t('Zuordnung','Mapping'),
       !sensor?'—':gaps.length?t('Fehlend oder doppelt · ','Missing or duplicate · ')+gaps.join(', '):t('Kernwerte verfügbar','Core readings available'))
-    report(rows,h.Performance?'ok':'unknown',t('Leistung','Performance'),h.Performance||t('Kein aktuelles Renderer-Log. Bei Bedarf Performance-Log aktivieren.','No recent renderer log. Enable performance logging if needed.'))
+    report(rows,"ok","USB",D.NativeDisplay?.Rate ? D.NativeDisplay.Rate+" FPS" : "—")
   }
   api('backups').then(showPoints).catch(e=>failure(points,e))
   api('loginStatus').then(showStartup).catch(e=>failure(state,e))
   api('health',{P:p}).then(showHealth).catch(e=>failure(rows,e))
 }
+
+// A temporary hardware session, independent of the saved renderer configuration.
+function nativeDisplayCard(t) {
+  if (!D.NativeDisplay?.Available) return
+  const box = card(t('Native Displaysteuerung','Native display control') + ' · 9.16')
+  box.id = 'native-display'
+  note(box, t('Die Ausgabe nutzt die gewählte Atlas-Vorlage und die Sensorzuordnung des aktuellen Profils. Editoränderungen und Audio bleiben außen vor.','Output uses the selected Atlas template and the current profile’s sensor mappings. Editor changes and audio are excluded.'))
+  if (D.NativeDisplay.Service) note(box,t('Nativer Dienst · Läuft unabhängig von Studio bis zum Stopp.','Native service · Runs independently until stopped.'))
+  const fields = grid(box)
+  function pick(title, options, value) {
+    const label = el('label', fields, title)
+    const sel = el('select', label)
+    for (const [id, name] of options) el('option', sel, name).value = id
+    if (value && options.some(([id]) => id === value)) sel.value = value
+    return sel
+  }
+  const design = pick(t('Vorlage','Template'), D.Atlas.map(a => [a.ID, a.ID === 'duel' ? t('Duell','Duel') : a.Profile.Name]),p.ID.replace(/^atlas-/, ''))
+  const orientation = pick(t('Ausrichtung','Orientation'),[['portrait',tr('Hochformat')],['landscape',tr('Querformat')]], p.C.orientation)
+  const rate = pick(t('Bildrate','Frame rate'),[['24','24 FPS'],['30',t('30 FPS · experimentell','30 FPS · experimental')]])
+  const chroma = pick('JPEG · Q75',[['420','4:2:0'],['422','4:2:2']])
+  const controls = row(box)
+  const start = btn(controls,D.NativeDisplay.Service ? t('Displaydienst starten','Start display service') : t('Native Ausgabe starten','Start native output'),()=>change(true),'primary')
+  const stop = btn(controls,D.NativeDisplay.Service ? t('Displaydienst stoppen','Stop display service') : t('Ausgabe stoppen','Stop output'),()=>change(false))
+  const status = note(box,'')
+  let busy = false
+  function show(state) {
+    D.NativeDisplay = state
+    fields.inert = busy
+    start.disabled = busy
+    if (state.Running) start.textContent=t('Ausgabe aktualisieren','Update output')
+    else start.textContent=state.Service?t('Displaydienst starten','Start display service'):t('Native Ausgabe starten','Start native output')
+    stop.disabled = busy || !state.Running
+    status.textContent = state.Running ? state.Label + ' · USB ' + (state.Rate || '…') + ' FPS'
+      : state.Error || t('Bereit. Die Ausgabe läuft nach dem Schließen weiter.','Ready. Output continues when Studio closes.')
+    updateDriverStatus()
+  }
+  async function change(on) {
+    if (busy || pending) return
+    if (on && !confirm(t('Trofeo Vision 9.16 angeschlossen und TRCC geschlossen?','Trofeo Vision 9.16 connected and TRCC closed?'))) return
+    pending = busy = true
+    show(D.NativeDisplay)
+    try {
+      const Mode = [design,orientation,rate,chroma].map(s=>s.value).join('/')
+      D.NativeDisplay = await api(on?'displayStart':'displayStop',on?{Mode,P:p,Version:D.DB.Version}:{})
+      if (on) D.Driver = false
+    } catch (e) { msg(e.message,true) }
+    finally { pending = busy = false; show(D.NativeDisplay) }
+  }
+  show(D.NativeDisplay)
+  box.refreshNative = show
+}
+setInterval(async () => {
+  if (typeof D === 'undefined' || !D?.NativeDisplay?.Available || pending) return
+  const box = $('#native-display')
+  if (!box && !D.NativeDisplay.Running) return
+  try {
+    const state = await api('displayStatus')
+    if (pending) return
+    if (D.NativeDisplay.Running && !state.Running && state.Error) msg(state.Error,true)
+    D.NativeDisplay = state
+    if (box?.isConnected) box.refreshNative(state)
+    else updateDriverStatus()
+  } catch {}
+}, 1500)

@@ -15,7 +15,7 @@ func TestAtlas(t *testing.T) {
 	if err := os.MkdirAll(dest, 0755); err != nil {
 		t.Fatal(err)
 	}
-	if len(atlas()) != 13 {
+	if len(atlas()) != 14 {
 		t.Fatal("catalog")
 	}
 	for _, a := range atlas() {
@@ -54,6 +54,7 @@ func TestAtlas(t *testing.T) {
 
 func TestPairedLibrary(t *testing.T) {
 	fixture(t)
+	db.Profiles = factory()
 	db.Profiles[0].Name = "Personal"
 	if e := save(db); e != nil {
 		t.Fatal(e)
@@ -74,7 +75,7 @@ func TestPairedLibrary(t *testing.T) {
 		if e := load(); e != nil {
 			t.Fatal(e)
 		}
-		if len(db.Profiles) != 23 || db.Profiles[13].Name != "Personal" {
+		if len(db.Profiles) != 14 || db.Profiles[13].Name != "Personal" || db.visible() != 14 || db.Archived["duel"] {
 			t.Fatal("migration")
 		}
 		if e := validateLibrary(db); e != nil {

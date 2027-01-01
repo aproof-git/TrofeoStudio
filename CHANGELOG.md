@@ -1,6 +1,34 @@
 **Deutsch** · [English](CHANGELOG.en.md)
 
+## 1.8.0 · Pulse · 2027-01-01
+
+**Trofeo Display** übernimmt die USB-Ausgabe für ein Thermalright Trofeo Vision 9.16 unter Windows und Linux. Studio und Displaydienst laufen unabhängig.
+
+Wähle **Vorlagen → Happy New 2027**. Über der nächtlichen Skyline leuchtet ein Feuerwerk. Die Animation wechselt mit der Ausrichtung. CPU- und GPU-Werte, Uhrzeit und RAM bleiben außerhalb des Schriftzugs. Speichere die Vorlage als eigenes Profil.
+
+Die LCD-Ausgabe unterstützt die mitgelieferten GIF-Paare und einfache Layouts mit Text, Rechtecken, Balken und Ringen. Eigene Mediendateien, das Audiospektrum, Spiele- und Musikbildschirme sowie ältere Kachel-Layouts lassen sich in dieser Version nicht an das LCD senden. Vorhandene Entwürfe bleiben erhalten.
+
 # Änderungsverlauf
+
+## 1.8.0-beta.2
+
+Die Installation enthält einen eigenen Displaydienst für das Trofeo Vision 9.16. Starte ihn unter **System → Native Displaysteuerung**. Beim Beenden von Studio bleiben das Display und die Sensorabfrage aktiv. Öffne Studio erneut und wähle **Displaydienst stoppen**, um die USB-Verbindung freizugeben.
+
+Beende vor einem Update die LCD-Ausgabe und Studio. Sichere deinen Datenordner. Die Installation erkennt eine verwaltete Vorversion und fragt, ob du sie ersetzen möchtest. Bei Ablehnung bleibt sie erhalten. Portable Ordner werden nicht automatisch entfernt.
+
+## 1.8.0-beta.1
+
+Die öffentliche Beta enthält Windows-Setup, Linux-Benutzerinstallation, Profilverwaltung, sieben Classic-Vorlagen und den visuellen Editor. Die direkte USB-Ausgabe für das Trofeo Vision 9.16 ist optional. Der bisherige Renderer bleibt Standard.
+
+Bei aktiver LCD-Ausgabe schließt **Studio beenden** den Editor. Der Hintergrundprozess aktualisiert Sensoren und Display weiter. Ein erneuter Start öffnet den Editor. Zum vollständigen Beenden zuerst die LCD-Ausgabe stoppen, dann Studio beenden.
+
+Wähle unter **Sensoren → Sensoren zuordnen** für Radiator, Gehäuse, Pumpe und oberen Lüfter jeweils den passenden RPM-Messpunkt. Die Beschriftung auf dem LCD legst du im Editor fest.
+
+[Editor](docs/EDITOR.md) · Elemente visuell auswählen und direkt in der Vorschau bearbeiten. Alle bisherigen Werkzeuge findest du unter **Experte**.
+
+[Profile verwalten](docs/PROFILES.md) · Profile suchen, umbenennen und archivieren. Nach einer Sicherung entfernt Studio unveränderte, inaktive Classic-Standardprofile. Angepasste und aktive Altprofile bleiben als persönliche Profile erhalten.
+
+[Installation und Updates](docs/INSTALL.md) · Windows-Setup und Linux-Installation mit optionalem Desktop-Symbol.
 
 ## Trofeo Studio 1.7.0 · Desktop Edition
 

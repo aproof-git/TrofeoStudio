@@ -2,32 +2,15 @@
 
 # Trofeo Studio · Roadmap
 
-**[1.7 herunterladen](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.7.0)** · [Entwicklung](#entwicklung) · [Hardware](#hardware) · [Versionsgeschichte](#versionsgeschichte)
+## [1.8.0 · Pulse](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.8.0)
 
-Mit der Desktop Edition 1.7 läuft Studio in einem eigenen Fenster. Der separate Renderer `trofeo_lcd` erzeugt das Bild und sendet es per USB an das Trofeo Vision 9.16. Bis 2.0 soll Studio diese Aufgaben schrittweise übernehmen.
+**Trofeo Display** übernimmt die USB-Ausgabe für ein Thermalright Trofeo Vision 9.16 unter Windows und Linux. Studio und Displaydienst laufen unabhängig.
 
-## Entwicklung
+Installation, Profilverwaltung, visueller Editor, sieben Classic-Vorlagen und Happy New 2027. [Display](DISPLAY.md)
 
-### 1.8 · Installation und Bedienung
+## 1.9 → 2.0
 
-| Stand | Was sich für dich ändert |
-|---|---|
-| **Getestet** | Windows-Setup und Linux-Installation mit optionalem Desktop-Symbol. Installation und Autostart wurden auf beiden Systemen erprobt. Die portablen Pakete bleiben verfügbar. |
-| **Getestet** | Persönliche Profile lassen sich umbenennen, archivieren und wiederherstellen. Sieben Classic-Designs stehen als Vorlagen bereit. Die Migration sichert die Bibliothek und behält angepasste und aktive Profile. |
-| **In Entwicklung** | Im Standardeditor wählst du Elemente visuell aus und bearbeitest sie in der Vorschau. Der Expertenmodus behält die genauen Layout-Einstellungen. |
-| **Geplant** | Windows-Anwendung und Installer signieren. Die direkte USB-Ausgabe unter Windows und Linux erproben, während der bisherige Renderer verfügbar bleibt. |
-
-Die Angaben beziehen sich auf Entwicklungsstände von 1.8. Für die stabile 1.7 gilt die [Desktop-Anleitung](DESKTOP.md).
-
-### 1.9 bis 2.0 · Direkte Displayausgabe
-
-**1.9 · Bildaufbau und Sensoren**
-
-Studio soll Layouts mit aktuellen Messwerten rendern und über die neue USB-Anbindung ausgeben. Beide Ausrichtungen müssen auf dem Display geprüft werden.
-
-**2.0 · Eigenständiger Betrieb**
-
-Der separate Renderer soll erst entfallen, wenn die direkte Ausgabe auf dem Trofeo Vision 9.16 unter Windows und Linux im Praxistest zuverlässig funktioniert. Die Versionsziele können sich ändern.
+Der Schwerpunkt liegt auf weiteren Medienformaten, der Darstellung zusätzlicher Editorelemente und Tests mit weiteren Hardwarekonfigurationen. Für diese Funktionen steht noch kein Veröffentlichungstermin fest.
 
 ## Hardware
 
@@ -35,7 +18,7 @@ Der separate Renderer soll erst entfallen, wenn die direkte Ausgabe auf dem Trof
 
 | Komponente | Windows | Linux | Teststand |
 |---|---|---|---|
-| AMD Ryzen | LibreHardwareMonitor, je nach Modell auch PawnIO im Renderer | hwmon | Praktisch getestet |
+| AMD Ryzen | LibreHardwareMonitor | hwmon | Praktisch getestet |
 | NVIDIA GeForce | LibreHardwareMonitor | NVML oder nvidia-smi | Praktisch getestet |
 | Intel Core | LibreHardwareMonitor für CPU-Paket und verfügbare P-/E-Kerne | coretemp und cpufreq | Implementiert |
 | AMD Radeon | LibreHardwareMonitor für GPU, Hotspot, Speicher und Lüfter | amdgpu über hwmon und DRM | Implementiert |
@@ -55,5 +38,6 @@ Welche Werte erscheinen, hängt von Modell, Treiber und Sensorquelle ab. Bei meh
 | [1.5.0](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.5.0) | **Einrichtung** · Deutsch und Englisch, Einrichtungsassistent, Systemprüfung, Sicherungen und Wiederherstellung. |
 | [1.6.0](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.6.0) | **Atlas Edition** · 13 Profile mit 26 animierten Hintergründen. Das Motiv folgt der Ausrichtung. Das Audiospektrum ist optional. |
 | [1.7.0](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.7.0) | **Desktop Edition** · Eigenes Fenster, Tray-Menü, Wiederherstellung der Fensterposition und optionaler Browserstart. |
+| [1.8.0](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.8.0) | **Pulse** · Trofeo Display · Happy New 2027 |
 
 [Alle Änderungen](../CHANGELOG.md) · [Releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Mitmachen](../CONTRIBUTING.md)

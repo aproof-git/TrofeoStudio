@@ -91,3 +91,13 @@ Linux x86_64 mit Go 1.25.4, Rust 1.91.1 und Chromium. Die lokalen Go-Tests mit R
 | Build | Go vet für Linux und Windows, Syntaxprüfung der beiden JavaScript-Dateien und Cross-Build für Windows x64 | Bestanden |
 
 Der Browserlauf verwendet eine isolierte Kopie des Testservers. Die Screenshots entstehen mit der Option `--screenshots`. Die Schritte für den Eigenbau stehen in der [README](../README.md#entwicklung).
+
+## 1.8 · [Installation](INSTALL.md)
+
+CI prüft Installation, erneute Installation und Entfernung. Auf echter Hardware zusätzlich ein Profil speichern, nach dem Update erneut laden und auf das LCD anwenden.
+
+[Profile verwalten](PROFILES.md) · Ein Profil archivieren, neu starten und wiederherstellen. Bei einem Upgrade nur Atlas und persönliche Profile in der Liste erwarten. Unter Vorlagen sieben Classic-Optionen prüfen.
+
+## Pulse
+
+Die LCD-Ausgabe unterstützt die mitgelieferten GIF-Paare und einfache Layouts mit Text, Rechtecken, Balken und Ringen. Eigene Mediendateien, das Audiospektrum, Spiele- und Musikbildschirme sowie ältere Kachel-Layouts lassen sich in dieser Version nicht an das LCD senden. Vorhandene Entwürfe bleiben erhalten. [Display](DISPLAY.md)

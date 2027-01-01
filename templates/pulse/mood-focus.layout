@@ -1,0 +1,11 @@
+rect x=0 y=0 w=100 h=100 color=#07101E opacity=100
+text x=50 y=5 anchor=c size=4 w=85 font=smooth weight=medium color=#AA96FF text="STUDIO"
+text x=50 y=17.3333 anchor=c size=3 w=90 font=smooth weight=medium color=#AA96FF text="LOCAL"
+text x=50 y=23.3333 anchor=c size=8 w=90 font=smooth weight=medium color=#F3F8FF text="{time_short}"
+rect x=36.5 y=28.3333 w=27 h=0.16 color=#AA96FF opacity=85
+text x=50 y=46 anchor=c size=3 w=90 font=smooth weight=medium color=#AA96FF text="RAM USED"
+text x=50 y=52 anchor=c size=8 w=90 font=smooth weight=medium color=#F3F8FF text="{ram_used}"
+rect x=36.5 y=57 w=27 h=0.16 color=#AA96FF opacity=85
+text x=50 y=74.6667 anchor=c size=3 w=90 font=smooth weight=medium color=#AA96FF text="CPU"
+text x=50 y=80.6667 anchor=c size=8 w=90 font=smooth weight=medium color=#F3F8FF text="{cpu}"
+bar x=14 y=85.6667 w=72 h=0.4 value=cpu color=#AA96FF back=#1A293E

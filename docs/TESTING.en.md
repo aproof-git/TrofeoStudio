@@ -40,7 +40,7 @@ Switch German → English, visit every tab, reload and verify the preference. Ed
 
 ### Automated tests
 
-[PR 6](https://github.com/aproof-git/TrofeoStudio/pull/6) at c7a7ed3 passed test, windows and linux. Local Go race tests, static checks and JavaScript syntax checks passed before the documentation update. Linux rendered 20 PNGs across ten profiles at 462 × 1920 and 1920 × 462. Browser tests with simulated data covered global activation, overrides, reset, profile management and layouts. PNG tests exclude animation and USB.
+[PR 6](https://github.com/aproof-git/TrofeoStudio/pull/6) at c7a7ed3 passed test, windows and linux. Local Go race tests, static checks and JavaScript syntax checks passed before the documentation update. Linux rendered 40 PNGs across ten profiles at 462 × 1920 and 1920 × 462. Browser tests with simulated data covered global activation, overrides, reset, profile management and layouts. PNG tests exclude animation and USB.
 
 ### Development hardware checks
 
@@ -55,10 +55,20 @@ Development checks used Ryzen and RTX 4080 SUPER with Windows LHM and CachyOS hw
 
 ## 1.3.0-beta.1
 
-Linux x86_64 with Go 1.25.4, Rust 1.91.1 and Chromium passed local race, editor and syntax checks. Fan and NVIDIA inputs were simulated. Process tests used a substitute. tools/linux_smoke.py rendered all 20 PNGs, checked second launch, sensors, a GIF path, configuration stability after preview and shutdown. Repeat USB access as a regular user, compare temperatures and cooling, verify CSV, audio and GIF playback under load and check login recovery.
+Linux x86_64 with Go 1.25.4, Rust 1.91.1 and Chromium passed local race, editor and syntax checks. Fan and NVIDIA inputs were simulated. Process tests used a substitute. tools/linux_smoke.py rendered all 40 PNGs, checked second launch, sensors, a GIF path, configuration stability after preview and shutdown. Repeat USB access as a regular user, compare temperatures and cooling, verify CSV, audio and GIF playback under load and check login recovery.
 
 ## 1.2.0
 
 ### Completed checks
 
 Linux Go 1.25.4 race tests passed. Checks covered empty startup, ten profiles, 94 templates, migration, backups, PNG dimensions, landscape text, mock LHM and CSV, decimal parsing, stopped fans, duplicate names, IDs, missing hardware, temperature differences, invalid paths, origins and stale drafts. Chromium tested GIF import, mood selection, mapping, layer edits and profile changes. Go vet, JS syntax and Windows cross-build passed. Use the isolated [browser test](../README.en.md#tests-and-documentation) with --screenshots to refresh images.
+
+## 1.8 · [Installation](INSTALL.en.md)
+
+CI checks installation, reinstallation and removal. On hardware, also save a profile, reopen it after updating and apply it to the LCD.
+
+[Manage profiles](PROFILES.en.md) · Archive a profile, restart and restore it. After an upgrade, check that only Atlas and personal profiles are listed. Verify seven Classic choices under Templates.
+
+## Pulse
+
+LCD output supports the bundled GIF pairs and simple layouts with text, rectangles, bars and rings. Custom media, audio spectrum, game and music screens and older tile layouts cannot be sent to the LCD in this version. Existing drafts are retained. [Display](DISPLAY.en.md)

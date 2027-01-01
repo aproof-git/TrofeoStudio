@@ -2,35 +2,26 @@ package main
 
 import (
 	"context"
-	"crypto/rand"
-	"crypto/sha256"
-	"errors"
+
 	"flag"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"strings"
-	"sync"
 	"syscall"
-	"time"
 )
 
 var noBrowser bool
 var studioPath, workPath string
 var cleanupSignals context.CancelFunc
-var driverMu sync.Mutex
-var child *exec.Cmd
-var childDone chan struct{}
-var stopped string
 
 func init() {
 	preparePlatform = linuxPrepare
 	startPlatform = linuxStart
 	stopPlatform = linuxStop
-	rendererCheck = linuxVerify
+
 	checkOutput = usbCheck
 	nativeSensors = linuxRead
 	platformInfo = linuxInfo
@@ -55,7 +46,7 @@ func linuxPrepare(exe string) error {
 		return fmt.Errorf("Unbekannte Argumente. Siehe --help")
 	}
 	studioPath = exe
-	driver = filepath.Join(filepath.Dir(exe), "trofeo_lcd")
+
 	workPath, e = filepath.Abs(root)
 	if e != nil {
 		return e
@@ -108,28 +99,6 @@ func show(u string) {
 	go cmd.Wait()
 }
 func hide(*exec.Cmd) {}
-func linuxVerify() error {
-	f, e := os.Open(driver)
-	if e != nil {
-		return fmt.Errorf("Linux-Renderer fehlt: %w", e)
-	}
-	defer f.Close()
-	info, e := f.Stat()
-	if e != nil {
-		return e
-	}
-	if !info.Mode().IsRegular() || info.Mode()&0111 == 0 {
-		return fmt.Errorf("trofeo_lcd ist nicht ausführbar")
-	}
-	h := sha256.New()
-	if _, e = io.Copy(h, f); e != nil {
-		return e
-	}
-	if fmt.Sprintf("%x", h.Sum(nil)) != driverHash {
-		return fmt.Errorf("Renderer stimmt nicht mit dem Studio-Build überein. Beide Programme aus demselben Paket verwenden")
-	}
-	return nil
-}
 func usbCheck() error {
 	paths, _ := filepath.Glob("/sys/bus/usb/devices/*/idVendor")
 	for _, file := range paths {
@@ -155,7 +124,6 @@ func usbCheck() error {
 	return fmt.Errorf("Kein Trofeo-USB-Gerät erkannt. Vorschau und Speichern bleiben verfügbar")
 }
 func linuxStart(host string) error {
-	bridgeURL = "http://" + host + "/" + rand.Text() + "/data.json"
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	cleanupSignals = cancel
 	go func() {
@@ -165,129 +133,13 @@ func linuxStart(host string) error {
 		default:
 		}
 	}()
-	if offline || db.Active == nil {
-		return nil
-	}
-	if e := usbCheck(); e != nil {
-		issue = e.Error()
-		return nil
-	}
-	if e := linuxVerify(); e != nil {
-		issue = e.Error()
-		return nil
-	}
-	if native(*db.Active) && current() {
-		conf := db.Active.conf()
-		old := contents("trofeo.conf")
-		if e := write("trofeo.conf", conf); e != nil {
-			return e
-		}
-		d := db
-		d.Hash = digest(conf)
-		if e := save(d); e != nil {
-			write("trofeo.conf", old)
-			return e
-		}
-	}
-	if e := startDriver(); e != nil {
-		issue = e.Error()
-	}
+	resumeNative()
 	return nil
 }
-func running() bool { driverMu.Lock(); defer driverMu.Unlock(); return child != nil }
-func linuxInfo() string {
-	driverMu.Lock()
-	defer driverMu.Unlock()
-	state := stopped
-	if offline {
-		state = "Offline · USB-Ausgabe deaktiviert"
-	} else if state == "" && child == nil {
-		if e := usbCheck(); e != nil {
-			state = e.Error()
-		}
-	}
-	return "Linux · " + workPath + " · " + state
-}
-func startDriver() error {
-	if offline {
-		return nil
-	}
-	driverMu.Lock()
-	defer driverMu.Unlock()
-	if child != nil {
-		return nil
-	}
-	file, e := os.OpenFile(data+"renderer.log", os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0600)
-	if e != nil {
-		return e
-	}
-	defer file.Close()
-	cmd := exec.Command(driver, "--config", filepath.Join(workPath, "trofeo.conf"))
-	cmd.Env = append(os.Environ(), "TROFEO_LAYOUTS_DIR="+filepath.Join(workPath, "layouts"))
-	cmd.Stdout = file
-	cmd.Stderr = file
-	cmd.SysProcAttr = &syscall.SysProcAttr{Pdeathsig: syscall.SIGTERM}
-	if e = cmd.Start(); e != nil {
-		return e
-	}
-	stopped = ""
-	child = cmd
-	done := make(chan struct{})
-	childDone = done
-	go func() {
-		e := cmd.Wait()
-		driverMu.Lock()
-		defer driverMu.Unlock()
-		if child == cmd {
-			child = nil
-			stopped = "Renderer beendet · StudioData/renderer.log prüfen"
-			if e != nil {
-				stopped += " (" + e.Error() + ")"
-			}
-		}
-		close(done)
-	}()
-	return nil
-}
+func linuxInfo() string { return "Linux · " + workPath }
 func linuxStop() {
 	if cleanupSignals != nil {
 		cleanupSignals()
-	}
-	if force, err := stopRenderer(false); force || err != nil {
-		_, _ = stopRenderer(true)
-	}
-}
-
-// Stopping the display must not cancel the Studio signal handler.
-func stopRenderer(force bool) (bool, error) {
-	driverMu.Lock()
-	cmd, done := child, childDone
-	driverMu.Unlock()
-	if cmd == nil {
-		return false, nil
-	}
-	var err error
-	if force {
-		err = cmd.Process.Kill()
-	} else {
-		err = cmd.Process.Signal(syscall.SIGTERM)
-	}
-	if err != nil && !errors.Is(err, os.ErrProcessDone) {
-		return false, err
-	}
-	select {
-	case <-done:
-		driverMu.Lock()
-		if childDone == done {
-			stopped = ""
-		}
-		driverMu.Unlock()
-		return false, nil
-	case <-time.After(5 * time.Second):
-		if force {
-			return false, fmt.Errorf("Renderer timeout")
-		}
-		return true, nil
 	}
 }
 func desktopArg(s string) (string, error) {

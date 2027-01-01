@@ -28,6 +28,7 @@ func (d DB) resolveSensors(p Profile) Profile {
 			b[k] = id
 		}
 	}
+	explicit := p.Bindings
 	p.Bindings = b
 	p.C = maps.Clone(p.C)
 	// Old drafts contain lhm=false even when the user never edited them.
@@ -36,11 +37,11 @@ func (d DB) resolveSensors(p Profile) Profile {
 		p.C["lhm"] = "true"
 	}
 	for k, field := range fanFields {
-		if local[k] == "" && def.Pins[k] != "" {
+		if explicit[k] == "" && local[k] == "" && def.Pins[k] != "" {
 			p.C[field] = def.Pins[k]
 		}
 	}
-	if p.Top == "" {
+	if explicit["TOP"] == "" && p.Top == "" {
 		p.Top = def.Pins["TOP"]
 	}
 	return p

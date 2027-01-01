@@ -1,6 +1,34 @@
 [Deutsch](CHANGELOG.md) · **English**
 
+## 1.8.0 · Pulse · 2027-01-01
+
+**Trofeo Display** handles USB output for a single Thermalright Trofeo Vision 9.16 on Windows and Linux. Studio and the display service run independently.
+
+Choose **Templates → Happy New 2027**. Fireworks light up a midnight skyline. The animation changes with orientation. CPU, GPU, clock and RAM stay clear of the lettering. Save it as a personal profile.
+
+LCD output supports the bundled GIF pairs and simple layouts with text, rectangles, bars and rings. Custom media, audio spectrum, game and music screens and older tile layouts cannot be sent to the LCD in this version. Existing drafts are retained.
+
 # Changelog
+
+## 1.8.0-beta.2
+
+The installed app includes a dedicated display service for the Trofeo Vision 9.16. Start it under **System → Native display control**. Exiting Studio keeps the LCD and sensor polling active. Reopen Studio and select **Stop display service** to release USB.
+
+Before updating, stop LCD output and exit Studio. Back up your data folder. Setup detects an existing managed installation and asks whether to replace it. Declining keeps the previous installation. Portable folders are never removed automatically.
+
+## 1.8.0-beta.1
+
+The public beta includes Windows Setup, per-user Linux installation, profile management, seven Classic templates and the visual editor. Direct USB output for the Trofeo Vision 9.16 is optional. The existing renderer remains the default.
+
+With LCD output active, **Quit Studio** closes the editor. The background process keeps updating sensors and the display. Launch Studio again to reopen the editor. To exit completely, stop LCD output first, then quit Studio.
+
+Under **Sensors → Map sensors**, select the RPM reading for the radiator, case, pump and top fan. Set the labels shown on the LCD in the editor.
+
+[Editor](docs/EDITOR.en.md) · Pick elements visually and edit them in the preview. The previous tools are available under **Expert**.
+
+[Manage profiles](docs/PROFILES.en.md) · Search, rename and archive profiles. After backing up the library, Studio removes unchanged, inactive Classic defaults. Customized and active legacy profiles become personal profiles.
+
+[Install and update](docs/INSTALL.en.md) · Windows Setup and Linux installation with optional desktop shortcuts.
 
 ## Trofeo Studio 1.7.0 · Desktop Edition
 

@@ -27,7 +27,8 @@ jobs:
           cache-dependency-path: go.mod
       - run: go vet ./...
       - run: go test -race -count=1 ./...
-      - run: node --check web/system.js && node --check web/setup.js && node --check web/i18n.js && node --check web/app.js && node --check web/editor.js
+      - run: python3 tools/display_service_smoke.py
+      - run: node --check web/management.js && node --check web/system.js && node --check web/setup.js && node --check web/i18n.js && node --check web/app.js && node --check web/simple.js && node --check web/editor.js
       - run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...
       - run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o TrofeoStudio.exe .
       - run: python3 tools/ci_package.py test
@@ -45,26 +46,30 @@ jobs:
         with:
           go-version-file: go.mod
           cache-dependency-path: go.mod
-      - run: sudo apt-get update && sudo apt-get install -y pkg-config libudev-dev libpulse-dev libwebkit2gtk-4.1-0 xvfb xauth x11-utils
-      - run: rustup toolchain install 1.91.1 --profile minimal --component clippy
+      - run: sudo apt-get update && sudo apt-get install -y pkg-config libudev-dev libwebkit2gtk-4.1-0 xvfb xauth x11-utils
+      - run: rustup toolchain install 1.91.1 --profile minimal
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            linux/renderer/target
-          key: linux-x64-rust-1.91.1-${{ hashFiles('linux/renderer/Cargo.lock', 'linux/renderer/Cargo.toml') }}
-      - working-directory: linux/renderer
-        run: |
-          cargo clippy --locked --all-targets
-          # The PNG path test expects a desktop directory on the headless runner.
-          mkdir -p "$HOME/Desktop"
-          # Render timing tests measure optimized frames at panel resolution.
-          cargo test --release --locked --all-targets -- --test-threads=1
+            display/target
+          key: linux-x64-rust-1.91.1-${{ hashFiles('display/Cargo.lock', 'display/Cargo.toml') }}
       - run: python3 tools/ci_package.py stamp
+      - name: Test native display output offline
+        working-directory: display
+        run: cargo +1.91.1 test --locked --release
+      - run: cargo +1.91.1 build --locked --release --manifest-path display/Cargo.toml
       - run: bash linux/build.sh
       - run: xvfb-run -a python3 tools/desktop_smoke.py dist/TrofeoStudio/trofeo-studio
       - run: python3 tools/ci_package.py linux
+      - run: python3 installer/test_install.py dist/TrofeoStudio
+      - uses: actions/upload-artifact@v7
+        with:
+          name: display-lab-linux
+          path: display/target/release/trofeo-display
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         with:
           name: studio-linux
@@ -78,6 +83,7 @@ jobs:
     timeout-minutes: 20
     env:
       CGO_ENABLED: '0'
+      RUSTUP_TOOLCHAIN: 1.91.1
     steps:
       - uses: actions/checkout@v7
         with:
@@ -91,7 +97,19 @@ jobs:
       - run: python tools/ci_package.py stamp
       - run: New-Item -ItemType Directory -Force dist/TrofeoStudio
       - run: go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico web/studio.ico -o studio_windows_amd64.syso
-      - run: go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o dist/TrofeoStudio/TrofeoStudio.exe .
+      - run: rustup toolchain install 1.91.1 --profile minimal
+      - name: Test native display output offline
+        working-directory: display
+        run: cargo +1.91.1 test --locked --release
+      - run: cargo +1.91.1 build --locked --release --manifest-path display/Cargo.toml
+      - shell: pwsh
+        run: |
+          $hash = ""
+          if (!(Test-Path display/target/release/trofeo-display.exe)) { throw "Missing native display module" } else {
+            Copy-Item display/target/release/trofeo-display.exe dist/TrofeoStudio/
+            $hash = (Get-FileHash dist/TrofeoStudio/trofeo-display.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          }
+          go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui -X main.displayHash=$hash" -o dist/TrofeoStudio/TrofeoStudio.exe .
       - name: Check Windows GUI startup before elevation
         shell: pwsh
         run: |
@@ -99,15 +117,26 @@ jobs:
           if (-not $p.WaitForExit(15000) -or $p.ExitCode -ne 0) { throw 'Studio startup failed' }
           $env:STUDIO_TEST_EXE = (Resolve-Path '.\dist\TrofeoStudio\TrofeoStudio.exe').Path
           go test -count=1 -v -run '^TestPackagedDesktop$' .
-      - name: Fetch pinned Windows renderer and sources
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release download v1.2.0 --repo aproof-git/TrofeoStudio --pattern TrofeoStudio-1.2.0-Windows-x64.zip --output dist/renderer.zip
       - run: python tools/ci_package.py windows
+      - run: ./installer/build.ps1
+      - run: ./installer/smoke.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: display-lab-windows
+          path: display/target/release/trofeo-display.exe
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         with:
           name: studio-windows
           path: dist/TrofeoStudio-*-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - uses: actions/upload-artifact@v7
+        with:
+          name: studio-setup
+          path: dist/TrofeoStudio-*-Windows-x64-Setup.exe
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
