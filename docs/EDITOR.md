@@ -6,11 +6,11 @@
 2. Wähle **Element hinzufügen → Sensorwert**. Unter **Live-Wert** kannst du zum Beispiel die GPU-Temperatur wählen. Ein einzelner Platzhalter wird ersetzt. Bei gemischtem Text fügt Studio den Wert an der Schreibmarke ein.
 3. Ziehe das Element in der Vorschau an seinen Platz. Die Hilfslinien richten Anker an anderen Ebenen und der Mitte aus. Halte **Alt** gedrückt, um ohne Einrasten zu ziehen. Der Eckpunkt ändert die Breite und Höhe, bei Text die Breite und Schriftgröße.
 4. Über die Ebenenauswahl erreichst du auch verdeckte Elemente. Per Rechtsklick kannst du duplizieren, sperren, ausblenden oder entfernen. Sperren schützt vor Änderungen im aktuellen Standard-Entwurf. Ausgeblendete Ebenen bleiben als Kommentar im gespeicherten Layout erhalten. Zum Einblenden die Ebene in der Liste auswählen.
-5. Prüfe das Ergebnis über **Trofeo-PNG**. **Speichern** behält den Entwurf. **Auf LCD anwenden** aktualisiert das Display.
+5. Prüfe das Ergebnis über **Pulse PNG**. **Speichern** behält den Entwurf. **Auf LCD anwenden** aktualisiert das Display.
 
 ## Medien und Audio
 
-Lade statische Bilder unter **Medien**. Anschließend erscheint die Auswahl **Bild**. GIFs und Videos verwendest du als Hintergrund. Das Hinzufügen eines Spektrums aktiviert die Audioanzeige für das Profil. Mit **Audiospektrum anzeigen** schaltest du sie wieder aus.
+Bilder, eigene GIFs, Videos und das Spektrum können im Entwurf vorkommen. Für Pulse PNG und die LCD-Ausgabe wähle ein mitgeliefertes GIF-Paar oder eine einfarbige Fläche. Entferne nicht unterstützte Ebenen in einer Kopie und schalte das Spektrum aus.
 
 ## Bearbeitungsverlauf
 

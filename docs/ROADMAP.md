@@ -25,7 +25,7 @@ Der Schwerpunkt liegt auf weiteren Medienformaten, der Darstellung zusätzlicher
 
 Welche Werte erscheinen, hängt von Modell, Treiber und Sensorquelle ab. Bei mehreren GPUs müssen Temperatur und Hotspot von derselben Karte stammen, damit das Delta aussagekräftig ist.
 
-[**Intel und Radeon einrichten**](SENSORS.md#intel-und-radeon-in-17) · [Testanleitung](TESTING.md) · [Hardware-Ergebnis melden](https://github.com/aproof-git/TrofeoStudio/issues/new/choose)
+[**Intel und Radeon einrichten**](SENSORS.md#intel-und-radeon-in-18) · [Testanleitung](TESTING.md) · [Hardware-Ergebnis melden](https://github.com/aproof-git/TrofeoStudio/issues/new/choose)
 
 ## Versionsgeschichte
 

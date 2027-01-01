@@ -31,7 +31,7 @@ Intervall, CSV und Warnwerte sind profilspezifisch. Der Standard gilt im jeweili
 | Rolle | Windows mit LHM | Linux |
 |---|---|---|
 | CPU / CCD | Core (Tctl/Tdie), CCD1 (Tdie) | k10temp, Tctl und Tccd1 |
-| CPU_W | Package im CPU-Zweig, Einheit W | RAPL oder [optionaler Watt-Dienst](Linux.md) |
+| CPU_W | Package im CPU-Zweig, Einheit W | RAPL oder [optionaler Watt-Dienst](Linux.md#optionaler-watt-dienst) |
 | DIMM1 / DIMM2 | Tatsächlich belegte Plätze, z. B. DIMM #1 und #3 | Zwei unterschiedliche spd5118-Geräte |
 | SSD1 / SSD2 | Composite Temperature pro Laufwerk | Composite pro NVMe-Gerät |
 | GPU1 / GPU2 | GPU Fan 1 und 2 | NVML, sofern der Treiber RPM liefert |
@@ -46,13 +46,13 @@ Bei Lüftern die Verkabelung prüfen. Auf dem Testgerät waren Fan #1 der Radiat
 
 **Warum meldet Studio OK, obwohl BOARD fehlt?** Der Status berücksichtigt die aktiven Kernwerte für Temperaturen und Kühlung. Zusätzliche Messpunkte wie BOARD und CHIPSET sind optional.
 
-**Warum fehlen Spiel-FPS?** Ein Layout mit `{fps}` wählen und den FPS-Monitor einschalten. Unter Windows den Renderer nach einer Änderung neu starten und das Spiel im Vordergrund lassen. Unter Linux die [MangoHud-Anleitung](Linux.md) befolgen. Die Vorschau zeigt Beispieldaten.
+**Warum fehlen Spiel-FPS?** Pulse übergibt keinen Spiel-FPS-Wert an das LCD. Unter System siehst du die USB-Übertragungsrate. Die Editor-Vorschau enthält Beispieldaten.
 
 **Was hilft bei einer Fehlermeldung?** Quelle, Profil, Betriebssystem und Studio-Version festhalten. Nach dem Laden der Sensoren **Diagnose exportieren** wählen. Vor dem Teilen die Sensornamen auf persönliche Angaben prüfen.
 
 ## Intel und Radeon in 1.8
 
-Verfügbar in Studio, freie Layouts und CSV. Die integrierten Renderer-Kacheln verwenden eigene Datenquellen.
+Welche Werte in Studio und der CSV erscheinen, hängt von Hardware, Treiber und Quelle ab. Für das LCD ist zusätzlich die Unterstützung des jeweiligen Feldes in Trofeo Display erforderlich.
 
 - **Windows** · In LibreHardwareMonitor die Messpunkte der Intel-CPU und Radeon prüfen. Studio erkennt CPU Package, P- und E-Kerne, GPU Core, Hot Spot, Speicher und Lüfter, soweit die Quelle diese Werte bereitstellt. Bei Intel die AMD-Rolle CCD auf **Nicht verbaut** setzen.
 - **Linux** · Unter **Sensoren** die Quelle hwmon auswählen. Für Intel die Werte von coretemp prüfen. CPU-Takte stammen aus cpufreq. Radeon nutzt amdgpu und die vom Treiber bereitgestellten DRM-Werte. Die Paketleistung der CPU benötigt weiterhin einen lesbaren Energiezähler oder den optionalen Dienst.

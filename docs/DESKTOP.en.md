@@ -8,8 +8,6 @@ On Windows 11 the embedded window follows the Windows app theme. Windows control
 
 ## First launch
 
-
-
 ```bash
 ./trofeo-studio --offline --data-dir "$HOME/.local/share/trofeo-desktop-test"
 ```
@@ -30,7 +28,6 @@ Windows requires the Microsoft Edge WebView2 Runtime. Linux uses GTK 3 and WebKi
 The Linux tray requires an active StatusNotifier host. Studio stores window size and position in `StudioData/window.json`. On Wayland, the compositor controls positioning. To reset window settings, rename only this file while Studio is stopped.
 
 ## Check Windows startup
-
 
 If the editor does not confirm startup within 20 seconds of WebView2 initialization, Studio tries an Edge app window, then the default browser if Edge cannot be launched. To bypass WebView2, quit Studio completely and run `TrofeoStudio.exe --app-window`. Use `--browser` for direct browser access. The Edge app window uses a separate browser profile. Closing it leaves the local server running. Use **Quit Studio** to exit. The tray controls described above apply to the embedded window.
 

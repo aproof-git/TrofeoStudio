@@ -28,7 +28,7 @@ In einer neuen Bibliothek startet Horizon ohne sichtbares Spektrum. Nach dem Ein
 ## Abnahme für 1.5 · Windows und Linux
 
 1. [Einrichtung](SYSTEM.md) in einem leeren Testordner überspringen, erneut öffnen und ein Profil anlegen. Beim Neustart müssen Sprache und Entwurf erhalten bleiben.
-2. Unter **System** ohne und mit Display prüfen. Sensorquelle deaktivieren und erneut prüfen. LCD-FPS und Spiel-FPS getrennt vergleichen.
+2. Unter **System** USB-Erkennung und Dienststatus getrennt prüfen. Sensorquelle deaktivieren und erneut prüfen.
 3. Sichern, eine Zuordnung ändern, speichern, Renderer stoppen und wiederherstellen. Beide Ausrichtungen und die Rücksicherung prüfen.
 4. Autostart einrichten, erneut anmelden und Startpfad prüfen. Autostart entfernen und die nächste Anmeldung testen.
 
@@ -58,7 +58,7 @@ Auf dem Ryzen-System mit GeForce RTX 4080 SUPER wurden unter Windows mit LHM und
 1. Datenordner sichern. Testprofil mit globalem Standard speichern und ein zweites Profil aufrufen.
 2. Eine lokale Ausnahme setzen, speichern, Studio neu starten und beide Profile vergleichen.
 3. Auf dem LCD beide Ausrichtungen prüfen. Lüfter im Leerlauf und unter Last mit einer Referenz vergleichen.
-4. Spiel im Vordergrund testen. Unter Linux die [FPS-Quelle](Linux.md) prüfen. Die Live-Vorschau separat beurteilen.
+4. USB-Rate während der Ausgabe prüfen. Die Live-Vorschau verwendet teilweise Beispieldaten.
 
 ## Prüfprotokoll · 1.3.0-beta.1
 
@@ -101,3 +101,6 @@ CI prüft Installation, erneute Installation und Entfernung. Auf echter Hardware
 ## Pulse
 
 Die LCD-Ausgabe unterstützt die mitgelieferten GIF-Paare und einfache Layouts mit Text, Rechtecken, Balken und Ringen. Eigene Mediendateien, das Audiospektrum, Spiele- und Musikbildschirme sowie ältere Kachel-Layouts lassen sich in dieser Version nicht an das LCD senden. Vorhandene Entwürfe bleiben erhalten. [Display](DISPLAY.md)
+## Pulse · Vorlagenprüfung
+
+13 Startprofile, Happy New 2027 und sieben Classic-Entwürfe jeweils in beiden Ausrichtungen über Pulse PNG prüfen. Am Gerät zwischen zwei Profilen wechseln, Studio schließen, den Weiterbetrieb des installierten Dienstes prüfen und die Ausgabe nach dem erneuten Öffnen stoppen.

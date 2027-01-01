@@ -28,7 +28,7 @@ Horizon starts with the spectrum hidden in a fresh library. Enable it, change or
 ## 1.5 acceptance on Windows and Linux
 
 1. Skip [Setup](SYSTEM.en.md) in an empty test directory, reopen it and create a profile. Restart and verify the language and draft.
-2. Check **System** with and without a display. Disable the sensor source and recheck. Compare LCD FPS and game FPS separately.
+2. Under **System**, check USB detection and service status separately. Disable the sensor source and check again.
 3. Back up, change a mapping, save, stop the renderer and restore. Verify both orientations and the rollback copy.
 4. Enable autostart, sign in again and check the launch path. Remove autostart and test the next login.
 
@@ -51,7 +51,7 @@ Development checks used Ryzen and RTX 4080 SUPER with Windows LHM and CachyOS hw
 1. Back up data. Save a global mapping and open another profile.
 2. Save an override, restart and compare both profiles.
 3. Check both orientations on the panel. Compare idle and loaded fan RPM with a reference.
-4. Test a foreground game. Check the [Linux FPS source](Linux.en.md) and assess the browser separately.
+4. Check USB throughput during output. The live preview includes sample data.
 
 ## 1.3.0-beta.1
 
@@ -72,3 +72,6 @@ CI checks installation, reinstallation and removal. On hardware, also save a pro
 ## Pulse
 
 LCD output supports the bundled GIF pairs and simple layouts with text, rectangles, bars and rings. Custom media, audio spectrum, game and music screens and older tile layouts cannot be sent to the LCD in this version. Existing drafts are retained. [Display](DISPLAY.en.md)
+## Pulse template checks
+
+Check 13 starter profiles, Happy New 2027 and seven Classic designs in both orientations using Pulse PNG. On hardware switch profiles, close Studio, verify the installed service stays active, then reopen Studio and stop output.

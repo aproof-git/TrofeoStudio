@@ -29,7 +29,7 @@ Die Abbildung zeigt Beispieldaten. Öffne **System** und wähle nach einer Ände
 | USB und Renderer | USB-Erkennung und laufender Prozess sind getrennte Signale. Modell und Ausrichtung stammen aus dem aktiven Profil. Kontrolliere die Bildausgabe am Panel. |
 | Konfiguration und Medien | Prüfe externe Änderungen an `trofeo.conf`, beide Profilausrichtungen und fehlende Mediendateien. |
 | Sensoren und Zuordnung | Die Abfrage nutzt den gewählten Entwurf. Zeit und Dauer beziehen sich auf die Abfrage. Das Alter einzelner Hardwarewerte kann unbekannt sein. Fehlende oder doppelte Rollen unter **Sensoren** kontrollieren. |
-| Leistung | Bei aktivem Performance-Log liest Studio die letzte passende Zeile eines höchstens zwei Minuten alten Logs. FPS beziehen sich auf das LCD. Spiel-FPS werden separat erfasst. |
+| USB-Rate | Bei laufender Ausgabe zeigt Studio die tatsächlich übertragenen Bilder pro Sekunde, sobald der Dienst Messwerte liefert. |
 
 ## Autostart verwalten
 
@@ -37,8 +37,6 @@ Unter **System → Studio-Autostart** prüft Studio den aktuellen Eintrag. Nach 
 
 - **Windows** prüft die Aufgaben `TrofeoStudio` und `TrofeoStudioX3D`. Bei zwei Treffern beide in der Aufgabenplanung prüfen. Die LCD-Aufgabe bleibt unabhängig.
 - **Linux** prüft den [XDG-Eintrag](Linux.md#daten-und-autostart) mit Programm- und Datenpfad. Der optionale Watt-Dienst bleibt unabhängig.
-
-
 
 ## Profilbibliothek wiederherstellen
 
