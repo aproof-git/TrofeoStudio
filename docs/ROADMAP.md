@@ -2,13 +2,13 @@
 
 # Trofeo Studio · Roadmap
 
-## [1.8.0 · Pulse](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.8.0)
+## 1.8 · Pulse
 
 **Trofeo Display** übernimmt die USB-Ausgabe für ein Thermalright Trofeo Vision 9.16 unter Windows und Linux. Studio und Displaydienst laufen unabhängig.
 
 Installation, Profilverwaltung, visueller Editor, sieben Classic-Vorlagen und Happy New 2027. [Display](DISPLAY.md)
 
-## 1.9 → 2.0
+## 1.9 · Nexus → 2.0
 
 Der Schwerpunkt liegt auf weiteren Medienformaten, der Darstellung zusätzlicher Editorelemente und Tests mit weiteren Hardwarekonfigurationen. Für diese Funktionen steht noch kein Veröffentlichungstermin fest.
 
@@ -39,5 +39,7 @@ Welche Werte erscheinen, hängt von Modell, Treiber und Sensorquelle ab. Bei meh
 | [1.6.0](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.6.0) | **Atlas Edition** · 13 Profile mit 26 animierten Hintergründen. Das Motiv folgt der Ausrichtung. Das Audiospektrum ist optional. |
 | [1.7.0](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.7.0) | **Desktop Edition** · Eigenes Fenster, Tray-Menü, Wiederherstellung der Fensterposition und optionaler Browserstart. |
 | [1.8.0](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.8.0) | **Pulse** · Trofeo Display · Happy New 2027 |
+| [1.8.1](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.8.1) | Windows überträgt lange Layouts. Identische automatische Sicherungen werden zusammengefasst. |
+| [1.8.2](https://github.com/aproof-git/TrofeoStudio/releases/tag/v1.8.2) | 180°-Drehung für LCD und Pulse PNG bei aufrechter Bearbeitung. |
 
 [Alle Änderungen](../CHANGELOG.md) · [Releases](https://github.com/aproof-git/TrofeoStudio/releases) · [Mitmachen](../CONTRIBUTING.md)
