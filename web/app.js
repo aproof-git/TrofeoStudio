@@ -83,9 +83,42 @@ function discard() {
 window.onbeforeunload = (e) => {
   if (dirty) e.returnValue = true
 }
+// The renderer and the Studio canvas already supply the plain background.
+function classicBody(layout) {
+  const clean = text => text.replace(/\r/g, '').trim()
+  const original = clean(layout || '')
+  const prefix = 'rect x=0 y=0 w=100 h=100 color=#07101E opacity=100\n'
+  const body = original.startsWith(prefix) ? original.slice(prefix.length) : original
+  return D.Classic.some(x => clean(x.Layout) === body || clean(x.Other.Layout) === body)
+    ? body : null
+}
+function revealClassic(profile) {
+  if (!profile?.C?.background) return
+  const body = classicBody(profile.Layout)
+  if (body && body !== profile.Layout.replace(/\r/g, '').trim()) profile.Layout = body
+}
+function selectBackground(path) {
+  const other = p.Other
+  const orientation = p.C.orientation
+  const classic = classicBody(p.Layout)
+  const stem = path?.match(/^BG\/Atlas\/[^/]+\/(?=portrait\.gif$|landscape\.gif$)/)?.[0]
+  if (classic && stem) {
+    const current = stem + orientation + '.gif'
+    if (D.Media.includes(current)) path = current
+    if (other?.C && !other.C.background && classicBody(other.Layout)) {
+      const pair = stem + (orientation === 'portrait' ? 'landscape' : 'portrait') + '.gif'
+      if (D.Media.includes(pair)) other.C.background = pair
+    }
+  }
+  p.C.background = path || ''
+  revealClassic(p)
+  revealClassic(other)
+}
 function choose(x, t = 0) {
   resetTools()
   p = structuredClone(x)
+  revealClassic(p)
+  revealClassic(p.Other)
   dirty = rawBad = false
   sel = -1
   live = {}
@@ -400,7 +433,8 @@ function cfg(a, k, raw = false) {
     v,
     (x) => {
       if (k === 'orientation') return switchOrientation(x)
-      if (x === '') delete p.C[k]
+      if (k === 'background') selectBackground(x)
+      else if (x === '') delete p.C[k]
       else p.C[k] = x
       mark()
       if (!raw && ['layout', 'background'].includes(k)) view()
@@ -512,7 +546,7 @@ function media() {
     if (!f) return
     let n = await api('upload?name=' + encodeURIComponent(f.name), {}, f)
     D.Media.push(n)
-    p.C.background = n
+    selectBackground(n)
     p.C.background_fit = 'contain'
     mark()
     view()
@@ -522,7 +556,7 @@ function media() {
       (x) => /^BG\/Mood\/.*\.gif$/i.test(x) && x !== p.C.background,
     )
     if (!l.length) return msg(tr('Keine weiteren Mood-GIFs'))
-    p.C.background = l[Math.floor(Math.random() * l.length)]
+    selectBackground(l[Math.floor(Math.random() * l.length)])
     p.C.background_fit = 'contain'
     mark()
     view()
@@ -552,7 +586,7 @@ function media() {
         g,
         '',
         () => {
-          p.C.background = n
+          selectBackground(n)
           mark()
           view()
         },

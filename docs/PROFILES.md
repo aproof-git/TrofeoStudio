@@ -18,6 +18,8 @@ Die sieben Classic-Designs findest du ausschließlich unter **Vorlagen → Klass
 | Cooling | Drehzahlen von Pumpe, Radiator, Heck- und Deckellüfter |
 | Neon | CPU-Takt und Leistungsaufnahme von CPU und GPU |
 
+Unter **Profil → Hintergrund** oder **Medien** kannst du ein Atlas-Motiv wählen. Studio verwendet die passende Ausrichtung und ergänzt das Gegenstück, wenn die andere Ansicht noch keinen Hintergrund hat. Ein bereits gewähltes Gegenstück bleibt erhalten. Eigene Medien sind in Pulse nur in der Vorschau sichtbar. Bei bearbeiteten Altprofilen kann ein bildschirmfüllendes Rechteck das Bild verdecken. Prüfe in diesem Fall die erste Ebene im Editor.
+
 Ein persönliches Profil kannst du einzeln archivieren. Aktive Profile und das letzte sichtbare Profil bleiben geschützt. Um ein aktives Profil zu archivieren, wende zuerst ein anderes auf das LCD an.
 
 ## Wiederherstellen und löschen
