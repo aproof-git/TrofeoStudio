@@ -3,7 +3,7 @@ module studio
 go 1.25.4
 
 require (
-	github.com/ebitengine/purego v0.9.1
+	github.com/ebitengine/purego v0.11.3
 	github.com/energye/systray v1.0.3
 	github.com/godbus/dbus/v5 v5.1.0
 	github.com/wailsapp/go-webview2 v1.0.23
