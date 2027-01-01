@@ -530,6 +530,15 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 	if op == "legacyStatus" {
 		return legacyStatus(), nil
 	}
+	if op == "openTaskScheduler" {
+		if runtime.GOOS != "windows" || r.Method != http.MethodPost {
+			return nil, fmt.Errorf("Windows only")
+		}
+		if err := openTaskScheduler(); err != nil {
+			return nil, err
+		}
+		return true, nil
+	}
 	if op == "loginStatus" {
 		return startupState(), nil
 	}
