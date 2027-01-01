@@ -178,12 +178,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "gif-dispose"
-version = "5.0.1"
+name = "gif"
+version = "0.14.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5e1aa07391f3d9c279f388cea6faf291555dd891df59bed01d4378583df946ac"
+checksum = "ee8cfcc411d9adbbaba82fb72661cc1bcca13e8bba98b364e62b2dba8f960159"
 dependencies = [
- "gif",
+ "weezl",
+]
+
+[[package]]
+name = "gif-dispose"
+version = "6.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8286d15964fdb9c181187f910412c964f62ce91306d890fd93e36b3c909e0de2"
+dependencies = [
+ "gif 0.14.2",
  "imgref",
  "rgb",
 ]
@@ -609,7 +618,7 @@ dependencies = [
  "chrono",
  "font8x8",
  "fontdue",
- "gif",
+ "gif 0.13.3",
  "gif-dispose",
  "jpeg-encoder",
  "rusb",
