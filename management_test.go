@@ -139,3 +139,53 @@ func TestRestoreLegacyLibrary(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestClassicTitlesMatchBothLayouts(t *testing.T) {
+	profiles := classicTemplates()
+	if len(profiles) != 7 {
+		t.Fatal("missing Classic designs")
+	}
+	seen := map[string]bool{}
+	for _, p := range profiles {
+		if p.Other == nil || seen[p.Name] || p.C["layout"] != "custom" || p.Other.C["layout"] != "custom" {
+			t.Fatal(p.Name)
+		}
+		seen[p.Name] = true
+		for _, layout := range []string{p.Layout, p.Other.Layout} {
+			_, rest, ok := strings.Cut(layout, `text="`)
+			label, _, closed := strings.Cut(rest, `"`)
+			if !ok || !closed || label != strings.ToUpper(p.Name) {
+				t.Fatalf("%s: %q", p.Name, label)
+			}
+		}
+	}
+}
+
+func TestClassicArtworkRoute(t *testing.T) {
+	for _, p := range classicTemplates() {
+		for _, orientation := range []string{"portrait", "landscape"} {
+			if orientation == "landscape" {
+				p.Layout = p.Other.Layout
+				for key, value := range p.Other.C {
+					p.C[key] = value
+				}
+			}
+			if strings.Contains(p.Layout, "rect x=0 y=0 w=100 h=100 color=#07101E opacity=100") {
+				t.Fatal(p.ID, orientation, "opaque background")
+			}
+			p.C["background"] = "BG/Atlas/Canopy/" + orientation + ".gif"
+			mode := nativeMode(p)
+			if !strings.HasPrefix(mode, "canopy/"+orientation+"/") {
+				t.Fatal(p.ID, orientation, mode)
+			}
+			request, err := serviceRequest(mode, p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			q, args, err := parseServiceRequest(request)
+			if err != nil || args[3] != "Canopy" || args[2] != orientation || q.Layout != p.Layout {
+				t.Fatal(p.ID, orientation, "lost Classic layout or Atlas artwork", err)
+			}
+		}
+	}
+}

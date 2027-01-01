@@ -78,7 +78,14 @@ with sync_playwright() as pw:
         assert f(".classic-options button").count() == 7
         assert page.evaluate("D.Classic.length===7")
         for i in range(7):
-            f(".classic-options button").nth(i).evaluate("b=>b.click()")
+            button = f(".classic-options button").nth(i)
+            assert button.locator("span").text_content()
+            title = button.locator("strong").text_content()
+            button.evaluate("b=>b.click()")
+            assert page.evaluate("p.Name") == title + " · Classic"
+            for orientation in ("portrait", "landscape"):
+                layout = page.evaluate("o=>oriented(p,o).Layout", orientation)
+                assert layout.split('text="', 1)[1].split('"', 1)[0] == title.upper()
             assert page.evaluate("p.ID.startsWith('user-') && p.Name.endsWith(' · Classic') && dirty && D.DB.Profiles.length===20")
             assert page.evaluate("oriented(p,'landscape').C.orientation==='landscape'")
             page.evaluate("choose(D.DB.Profiles[18])")
