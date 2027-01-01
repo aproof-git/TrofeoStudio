@@ -8,11 +8,18 @@ Studio verifies the Ed25519 signature with the embedded public key. An offer sho
 
 ## Moving from 1.8.0 through 1.8.3
 
+Download the helper for your platform and `SHA256SUMS.txt` from a stable Pulse release starting with 1.8.4. Compare the digest against the helper entry before running it.
+
+- Windows x64 · Run `Get-FileHash .\pulse-update.exe -Algorithm SHA256` in PowerShell. Use `.\pulse-update.exe` to start the local file.
+- Linux x86_64 · Run `sha256sum pulse-update`, then `chmod +x pulse-update` after verification.
+
+Use `--version` to view the platform and build commit offline. The catalog signature covers the Studio packages. It does not sign the helper itself. Until the signed catalog is available, install the full package from the release manually.
+
 The standalone downloader expects your installed version and package type. Examples for Windows Setup, portable Windows and Linux with 1.8.2:
 
 ```text
-pulse-update.exe 1.8.2 windows
-pulse-update.exe 1.8.2 portable
+.\pulse-update.exe 1.8.2 windows
+.\pulse-update.exe 1.8.2 portable
 ./pulse-update 1.8.2 linux
 ```
 
