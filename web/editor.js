@@ -363,8 +363,6 @@ function paint() {
     h = w / ratio
   s.style.width = w + 'px'
   s.style.height = h + 'px'
-  const direction = c.flip === 'true' ? -1 : 1
-  s.style.transform = direction < 0 ? 'rotate(180deg)' : ''
   s.style.backgroundColor = c.background_color || '#030711'
   $('#size').textContent = portrait ? '462 × 1920' : '1920 × 462'
   if (lastBG !== c.background) {
@@ -562,11 +560,11 @@ function paint() {
       document.onpointermove = (t) => {
         v.x = Math.max(
           0,
-          Math.min(100, X + ((t.clientX - ev.clientX) * direction * 100) / w),
+          Math.min(100, X + ((t.clientX - ev.clientX) * 100) / w),
         ).toFixed(2)
         v.y = Math.max(
           0,
-          Math.min(100, Y + ((t.clientY - ev.clientY) * direction * 100) / h),
+          Math.min(100, Y + ((t.clientY - ev.clientY) * 100) / h),
         ).toFixed(2)
         change(e)
       }

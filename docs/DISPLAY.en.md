@@ -19,3 +19,5 @@ Use 462 × 1920 or 1920 × 462, contain scaling, no effects, zero offset and dim
 Studio resumes the last output on launch. A manual stop persists. Portable Studio may remain in the background to keep output alive.
 
 [Installation](INSTALL.en.md) · [Linux](Linux.en.md)
+
+The 180° setting rotates the LCD and Pulse PNG in portrait and landscape. The live preview and editor stay upright, with normal drag and resize controls.

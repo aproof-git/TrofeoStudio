@@ -59,7 +59,7 @@ jobs:
           sha256sum "$win" "$setup" "$linux" > SHA256SUMS.txt
           flags=()
           title="Trofeo Studio ${tag#v}"
-          if [[ "$tag" == v1.8.0 || "$tag" == v1.8.1 ]]; then
+          if [[ "$tag" == v1.8.0 || "$tag" == v1.8.1 || "$tag" == v1.8.2 ]]; then
             title="$title · Pulse"
             unzip -Z1 "$win" > windows.list
             tar -tzf "$linux" > linux.list
@@ -81,6 +81,13 @@ jobs:
           **Deutsch** · Windows überträgt lange LCD-Layouts in kurzen Dienstargumenten. Identische Wiederholungen erzeugen keine zusätzlichen automatischen Sicherungen. Vor dem Update Daten sichern. Das Windows-Setup ist unsigniert.
 
           **English** · Windows now sends long LCD layouts in short service arguments. Identical retries no longer create duplicate automatic backups. Back up your data before updating. Windows Setup is unsigned.
+          END
+            fi
+            if [[ "$tag" == v1.8.2 ]]; then
+              cat > pulse.md <<"END"
+          **Deutsch** · Die 180°-Drehung gilt für LCD und Pulse PNG im Hoch- und Querformat. Live-Vorschau und Editor bleiben aufrecht. Verschieben und Skalieren funktionieren wie gewohnt. Vor dem Update Daten sichern. Das Windows-Setup ist unsigniert.
+
+          **English** · The 180° setting rotates the LCD and Pulse PNG in portrait and landscape. The live preview and editor stay upright, with normal drag and resize controls. Back up your data before updating. Windows Setup is unsigned.
           END
             fi
             flags+=(--latest --notes-file pulse.md)

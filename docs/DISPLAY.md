@@ -19,3 +19,5 @@ Verwende 462 × 1920 oder 1920 × 462, Skalierung contain, keine Effekte, Versat
 Studio setzt beim nächsten Start die letzte Ausgabe fort. Ein manueller Stopp bleibt gespeichert. Bei portabler Nutzung kann Studio dafür im Hintergrund bleiben.
 
 [Installation](INSTALL.md) · [Linux](Linux.md)
+
+Die 180°-Drehung gilt für LCD und Pulse PNG im Hoch- und Querformat. Live-Vorschau und Editor bleiben aufrecht. Verschieben und Skalieren funktionieren wie gewohnt.

@@ -1,5 +1,9 @@
 [Deutsch](CHANGELOG.md) · **English**
 
+## 1.8.2 · Pulse
+
+The 180° setting rotates the LCD and Pulse PNG in portrait and landscape. The live preview and editor stay upright, with normal drag and resize controls.
+
 ## 1.8.1 · Pulse
 
 Windows sends long LCD layouts in short service arguments. Identical retries no longer create duplicate automatic backups. Setup and System detect the old Windows driver trofeo_lcd.exe.
