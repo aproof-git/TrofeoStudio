@@ -22,7 +22,17 @@ jobs:
       - id: guard
         run: |
           channel=$(python3 tools/ci_package.py channel)
-          git merge-base --is-ancestor HEAD "origin/$channel"
+          if [[ "$GITHUB_REF_NAME" =~ ^v1\.8\.[0-9]+$ ]]; then
+            channel=maintenance/1.8
+            git merge-base --is-ancestor HEAD origin/main
+            python3 tools/patch_version.py check "${GITHUB_REF_NAME#v}"
+            if ! git merge-base --is-ancestor HEAD origin/maintenance/1.8; then
+              git merge-base --is-ancestor origin/maintenance/1.8 HEAD
+              git diff --quiet HEAD origin/maintenance/1.8
+            fi
+          else
+            git merge-base --is-ancestor HEAD "origin/$channel"
+          fi
           echo "channel=$channel" >> "$GITHUB_OUTPUT"
   build:
     needs: validate
@@ -59,7 +69,7 @@ jobs:
           sha256sum "$win" "$setup" "$linux" > SHA256SUMS.txt
           flags=()
           title="Trofeo Studio ${tag#v}"
-          if [[ "$tag" == v1.8.0 || "$tag" == v1.8.1 || "$tag" == v1.8.2 ]]; then
+          if [[ "$CHANNEL" == maintenance/1.8 ]]; then
             title="$title · Pulse"
             unzip -Z1 "$win" > windows.list
             tar -tzf "$linux" > linux.list
@@ -71,26 +81,21 @@ jobs:
                 grep -Fxq "TrofeoStudio/BG/Atlas/Happy2027/$view.gif" "$list"
               done
             done
-            cat > pulse.md <<'END'
-          **Deutsch** · Pulse steuert ein Trofeo Vision 9.16 mit Trofeo Display an. Neu sind das Setup, die Profilverwaltung, der visuelle Editor und **Happy New 2027** in zwei Ausrichtungen. Daten sichern und bisherige LCD-Autostarts deaktivieren. Windows-Setup unsigniert. Die native Ausgabe unterstützt Atlas-GIFs und einfache Ebenen. [Grenzen und Einrichtung](https://github.com/aproof-git/TrofeoStudio/blob/v1.8.0/docs/DISPLAY.md)
-
-          **English** · Pulse drives one Trofeo Vision 9.16 with Trofeo Display. Includes setup, profile management, visual editing and **Happy New 2027** in both orientations. Back up your data and disable previous LCD startup tasks. Windows Setup is unsigned. Native output supports Atlas GIFs and basic layers. [Scope and setup](https://github.com/aproof-git/TrofeoStudio/blob/v1.8.0/docs/DISPLAY.en.md)
-          END
-            if [[ "$tag" == v1.8.1 ]]; then
-              cat > pulse.md <<'END'
-          **Deutsch** · Windows überträgt lange LCD-Layouts in kurzen Dienstargumenten. Identische Wiederholungen erzeugen keine zusätzlichen automatischen Sicherungen. Vor dem Update Daten sichern. Das Windows-Setup ist unsigniert.
-
-          **English** · Windows now sends long LCD layouts in short service arguments. Identical retries no longer create duplicate automatic backups. Back up your data before updating. Windows Setup is unsigned.
-          END
+            latest=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+            [[ "$latest" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            if [[ $(printf '%s\n' "$latest" "$tag" | sort -V | tail -1) == "$tag" ]]; then
+              flags+=(--latest)
+            else
+              flags+=(--latest=false)
             fi
-            if [[ "$tag" == v1.8.2 ]]; then
-              cat > pulse.md <<"END"
-          **Deutsch** · Die 180°-Drehung gilt für LCD und Pulse PNG im Hoch- und Querformat. Live-Vorschau und Editor bleiben aufrecht. Verschieben und Skalieren funktionieren wie gewohnt. Vor dem Update Daten sichern. Das Windows-Setup ist unsigniert.
-
-          **English** · The 180° setting rotates the LCD and Pulse PNG in portrait and landscape. The live preview and editor stay upright, with normal drag and resize controls. Back up your data before updating. Windows Setup is unsigned.
-          END
-            fi
-            flags+=(--latest --notes-file pulse.md)
+            gh api "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md?ref=$tag" --jq .content | base64 -d > de.md
+            gh api "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.en.md?ref=$tag" --jq .content | base64 -d > en.md
+            for lang in de en; do
+              awk -v v="${tag#v}" '/^## /{if(found)exit;found=($2==v);next} found' "$lang.md" > "$lang.txt"
+              grep -q '[^[:space:]]' "$lang.txt"
+            done
+            printf '**Deutsch**\n\n%s\n\n**English**\n\n%s\n' "$(cat de.txt)" "$(cat en.txt)" > pulse.md
+            flags+=(--notes-file pulse.md)
           fi
           if [[ "$CHANNEL" == develop ]]; then flags+=(--prerelease --latest=false); fi
           gh release create "$tag" "$win" "$setup" "$linux" SHA256SUMS.txt \
