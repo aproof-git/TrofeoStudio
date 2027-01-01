@@ -89,6 +89,10 @@ func resumeNative() {
 	if req == "" || req == "off" {
 		return
 	}
+	if running, _ := legacyRunning(); running {
+		issue = "trofeo_lcd.exe läuft. Bitte zuerst beenden. / Close trofeo_lcd.exe before applying"
+		return
+	}
 	if e := runRequest(req); e != nil {
 		issue = e.Error()
 	}
@@ -128,6 +132,9 @@ func switchNative(p Profile, mode string) (string, string, error) {
 	req, e := serviceRequest(mode, p)
 	if e != nil {
 		return "", "", e
+	}
+	if running, _ := legacyRunning(); running {
+		return "", "", fmt.Errorf("trofeo_lcd.exe läuft. Bitte zuerst beenden. / Close trofeo_lcd.exe before applying")
 	}
 	previous := ""
 	if displayActive() {

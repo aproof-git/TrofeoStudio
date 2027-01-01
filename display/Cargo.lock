@@ -448,7 +448,7 @@ dependencies = [
 
 [[package]]
 name = "trofeo-display"
-version = "1.8.0"
+version = "1.8.1"
 dependencies = [
  "chrono",
  "font8x8",

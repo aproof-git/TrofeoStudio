@@ -1,5 +1,9 @@
 [Deutsch](CHANGELOG.md) · **English**
 
+## 1.8.1 · Pulse
+
+Windows sends long LCD layouts in short service arguments. Identical retries no longer create duplicate automatic backups. Setup and System detect the old Windows driver trofeo_lcd.exe.
+
 ## 1.8.0 · Pulse · 2027-01-01
 
 **Trofeo Display** handles USB output for a single Thermalright Trofeo Vision 9.16 on Windows and Linux. Studio and the display service run independently.
