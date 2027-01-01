@@ -49,6 +49,7 @@ type Result struct {
 	Notes                                         map[string]string
 	Size                                          int64
 	Available                                     bool
+	Digest                                        string
 }
 
 func rank(v string) int {
@@ -190,6 +191,7 @@ func run(ctx context.Context, get fetcher, key []byte, current, channel, target,
 	if err != nil || closeErr != nil || n != a.Size || hex.EncodeToString(h.Sum(nil)) != a.Hash {
 		return zero, errors.New("integrity")
 	}
+	r.Digest = a.Hash
 	r.Path = filepath.Join(dest, r.File)
 	if os.Rename(temp, r.Path) != nil {
 		return zero, errors.New("storage")
