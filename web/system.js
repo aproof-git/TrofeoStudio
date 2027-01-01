@@ -22,6 +22,7 @@ function systemCenter() {
   }
   function go(to) {tab=to;view()}
   nativeDisplayCard(t)
+  updateCard(t)
   const healthBox=card(t('Systemzustand','System Health Center'))
   const buttons=row(healthBox)
   btn(buttons,t('Erneut prüfen','Recheck'),view,'primary').id='health-retry'
@@ -247,3 +248,54 @@ setInterval(async () => {
     else updateDriverStatus()
   } catch {}
 }, 1500)
+
+function updateCard(t) {
+  const box=card(t('Updates','Updates'))
+  const current=document.title.replace(/^Trofeo Studio /,'')
+  note(box,t('Installiert · ','Installed · ')+current)
+  const controls=row(box)
+  const channel=el('select',controls)
+  channel.setAttribute('aria-label',t('Updatekanal','Update channel'))
+  el('option',channel,t('Stabil','Stable')).value='stable'
+  el('option',channel,t('Vorschau · Beta','Preview · Beta')).value='preview'
+  const check=btn(controls,t('Nach Updates suchen','Check for updates'),()=>run(''))
+  const status=note(box,'')
+  status.setAttribute('aria-live','polite')
+  status.style.overflowWrap='anywhere'
+  const action=row(box)
+  const reset=()=>{
+    action.replaceChildren()
+    status.textContent=t('Manuelle Prüfung über GitHub. Keine automatische Installation.','Manual check via GitHub. No automatic installation.')
+  }
+  reset()
+  channel.onchange=reset
+  if (D.Offline || current.startsWith('dev-')) {
+    check.disabled=channel.disabled=true
+    status.textContent=t('Die Onlineprüfung ist in diesem Testmodus deaktiviert.','Online checks are disabled in this test build.')
+  }
+  async function run(review) {
+    check.disabled=channel.disabled=true
+    action.replaceChildren()
+    status.textContent=review?t('Paket wird geladen und geprüft …','Downloading and verifying package …'):t('Katalog wird geprüft …','Verifying catalog …')
+    try {
+      const r=await api('updateCenter',{Mode:channel.value+':'+review})
+      if(r.Path) {
+        status.textContent=t('Paket geprüft und gespeichert · ','Package verified and saved · ')+r.Path
+      } else if(!r.Available) {
+        status.textContent=t('Keine neuere Version in diesem Kanal.','No newer version on this channel.')
+      } else {
+        status.textContent=r.Version+' · '+r.Notes[t('de','en')]
+        btn(action,t('Herunterladen','Download')+' · '+Math.ceil(r.Size/1048576)+' MiB',()=>run(r.Review),'primary')
+        el('span',action,r.File)
+      }
+    } catch(e) {
+      const code=String(e.message).trim()
+      status.textContent=code==='missing'?t('Noch kein Katalog oder Paket verfügbar.','No catalog or package available yet.'):
+        code==='changed'?t('Angebot geändert. Bitte erneut prüfen.','Offer changed. Please check again.'):
+        code==='busy'?t('Prüfung oder Download läuft bereits.','A check or download is already running.'):
+        code==='storage'?t('Speicherort nicht verfügbar.','Storage unavailable.'):
+        code==='network'?t('GitHub ist nicht erreichbar.','GitHub is unavailable.'):
+        t('Updateprüfung fehlgeschlagen. Kein Paket freigegeben.','Update verification failed. No package approved.')
+    } finally {check.disabled=channel.disabled=false}
+  }
+}
