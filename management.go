@@ -36,21 +36,21 @@ func (d DB) archiveValid() bool {
 // These seven layouts are templates only. Never insert them into a new library.
 func classicTemplates() []Profile {
 	var out []Profile
-	for _, p := range factory() {
-		switch p.ID {
-		case "apex", "focus", "mood-game", "mood-focus", "thermal", "horizon", "neon":
-			base := factory()[0]
-			base.Name = p.Name
-			base.ID = p.ID
-			base.Layout = templateText("pulse/" + p.ID + ".layout")
-			base.Other.Layout = templateText("pulse/" + p.ID + ".wide.layout")
-			for _, c := range []Config{base.C, base.Other.C} {
-				c["background_fit"] = "contain"
-				c["background_offset_y"] = "0"
-				c["background"] = ""
-			}
-			out = append(out, base)
+	for _, item := range []struct{ id, name string }{
+		{"apex", "Apex"}, {"focus", "Focus"}, {"mood-game", "Game"},
+		{"mood-focus", "Studio"}, {"thermal", "Thermal"}, {"horizon", "Cooling"}, {"neon", "Neon"},
+	} {
+		base := factory()[0]
+		base.Name = item.name
+		base.ID = item.id
+		base.Layout = templateText("pulse/" + item.id + ".layout")
+		base.Other.Layout = templateText("pulse/" + item.id + ".wide.layout")
+		for _, c := range []Config{base.C, base.Other.C} {
+			c["background_fit"] = "contain"
+			c["background_offset_y"] = "0"
+			c["background"] = ""
 		}
+		out = append(out, base)
 	}
 	return out
 }

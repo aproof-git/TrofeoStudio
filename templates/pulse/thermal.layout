@@ -1,4 +1,3 @@
-rect x=0 y=0 w=100 h=100 color=#07101E opacity=100
 text x=50 y=5 anchor=c size=4 w=85 font=smooth weight=medium color=#FF8659 text="THERMAL"
 text x=50 y=13.75 anchor=c size=3 w=90 font=smooth weight=medium color=#FF8659 text="CPU TEMP"
 text x=50 y=19.75 anchor=c size=8 w=90 font=smooth weight=medium color=#F3F8FF text="{cpu_temp}"
