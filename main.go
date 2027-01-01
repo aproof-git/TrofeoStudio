@@ -528,6 +528,9 @@ func action(w http.ResponseWriter, r *http.Request, op string) (any, error) {
 		}
 		return nil, nil
 	}
+	if op == "updateCenter" {
+		return updateCenter(r.Context(), q.Mode)
+	}
 	if op == "legacyStatus" {
 		return legacyStatus(), nil
 	}
