@@ -160,6 +160,16 @@ var numberedAtlas = map[string]string{
 func refreshAtlasLayouts(profiles []Profile) bool {
 	changed := false
 	refresh := func(id string, layout *string) {
+		if id == "atlas-duel" {
+			for _, file := range []string{"duel.layout", "duel.wide.layout"} {
+				next := templateText("atlas/" + file)
+				if next != "" && next != *layout && *layout == strings.Replace(next, "DUELL", "DUEL", 1) {
+					*layout = next
+					changed = true
+					return
+				}
+			}
+		}
 		if file, ok := numberedAtlas[digest(*layout)]; ok && id == "atlas-"+strings.TrimSuffix(file, ".layout") {
 			if next := templateText("atlas/" + file); next != "" && next != *layout {
 				*layout = next

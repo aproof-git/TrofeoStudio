@@ -83,9 +83,42 @@ function discard() {
 window.onbeforeunload = (e) => {
   if (dirty) e.returnValue = true
 }
+// The renderer and the Studio canvas already supply the plain background.
+function classicBody(layout) {
+  const clean = text => text.replace(/\r/g, '').trim()
+  const original = clean(layout || '')
+  const prefix = 'rect x=0 y=0 w=100 h=100 color=#07101E opacity=100\n'
+  const body = original.startsWith(prefix) ? original.slice(prefix.length) : original
+  return D.Classic.some(x => clean(x.Layout) === body || clean(x.Other.Layout) === body)
+    ? body : null
+}
+function revealClassic(profile) {
+  if (!profile?.C?.background) return
+  const body = classicBody(profile.Layout)
+  if (body && body !== profile.Layout.replace(/\r/g, '').trim()) profile.Layout = body
+}
+function selectBackground(path) {
+  const other = p.Other
+  const orientation = p.C.orientation
+  const classic = classicBody(p.Layout)
+  const stem = path?.match(/^BG\/Atlas\/[^/]+\/(?=portrait\.gif$|landscape\.gif$)/)?.[0]
+  if (classic && stem) {
+    const current = stem + orientation + '.gif'
+    if (D.Media.includes(current)) path = current
+    if (other?.C && !other.C.background && classicBody(other.Layout)) {
+      const pair = stem + (orientation === 'portrait' ? 'landscape' : 'portrait') + '.gif'
+      if (D.Media.includes(pair)) other.C.background = pair
+    }
+  }
+  p.C.background = path || ''
+  revealClassic(p)
+  revealClassic(other)
+}
 function choose(x, t = 0) {
   resetTools()
   p = structuredClone(x)
+  revealClassic(p)
+  revealClassic(p.Other)
   dirty = rawBad = false
   sel = -1
   live = {}
@@ -400,7 +433,8 @@ function cfg(a, k, raw = false) {
     v,
     (x) => {
       if (k === 'orientation') return switchOrientation(x)
-      if (x === '') delete p.C[k]
+      if (k === 'background') selectBackground(x)
+      else if (x === '') delete p.C[k]
       else p.C[k] = x
       mark()
       if (!raw && ['layout', 'background'].includes(k)) view()
@@ -512,7 +546,7 @@ function media() {
     if (!f) return
     let n = await api('upload?name=' + encodeURIComponent(f.name), {}, f)
     D.Media.push(n)
-    p.C.background = n
+    selectBackground(n)
     p.C.background_fit = 'contain'
     mark()
     view()
@@ -522,7 +556,7 @@ function media() {
       (x) => /^BG\/Mood\/.*\.gif$/i.test(x) && x !== p.C.background,
     )
     if (!l.length) return msg(tr('Keine weiteren Mood-GIFs'))
-    p.C.background = l[Math.floor(Math.random() * l.length)]
+    selectBackground(l[Math.floor(Math.random() * l.length)])
     p.C.background_fit = 'contain'
     mark()
     view()
@@ -552,7 +586,7 @@ function media() {
         g,
         '',
         () => {
-          p.C.background = n
+          selectBackground(n)
           mark()
           view()
         },
@@ -964,19 +998,19 @@ $('#atlas-open').onclick = () => {
   const legacy = fold(box, tr('Klassische Vorlagen'))
   const buttons = row(legacy)
   buttons.classList.add('classic-options')
-  const classics = [
-    ['apex', 'Bildrate', 'Frame rate'],
-    ['focus', 'Systemlast', 'System load'],
-    ['mood-game', 'Spiel-Overlay', 'Game overlay'],
-    ['mood-focus', 'Uhr & Netzwerk', 'Clock & network'],
-    ['thermal', 'Kühlung', 'Cooling'],
-    ['horizon', 'Sensoren & Maxima', 'Sensors & peaks'],
-    ['neon', 'Temperatur & Takt', 'Temperature & clocks'],
-  ]
-  for (const [id, de, en] of classics) {
-    const original = D.Classic.find(x => x.ID === id)
-    const name = document.documentElement.lang === 'en' ? en : de
-    btn(buttons, name, () => {
+  const summaries = {
+    apex: ['Auslastung von CPU, GPU und RAM', 'CPU, GPU and RAM usage'],
+    focus: ['Ortszeit und Datum', 'Local time and date'],
+    'mood-game': ['GPU-Temperatur, Last, Leistung und RAM', 'GPU temperature, load, power and RAM'],
+    'mood-focus': ['Uhrzeit, RAM-Belegung und CPU-Last', 'Clock, RAM used and CPU load'],
+    thermal: ['Temperaturen von CPU, GPU, Hotspot und VRAM', 'CPU, GPU, hotspot and VRAM temperatures'],
+    horizon: ['Drehzahlen von Pumpe, Radiator, Heck und Deckel', 'Pump, radiator, rear and top fan speeds'],
+    neon: ['CPU-Takt und Leistungsaufnahme von CPU und GPU', 'CPU clock and CPU/GPU power'],
+  }
+  for (const original of D.Classic) {
+    const name = original.Name
+    const details = summaries[original.ID]
+    const button = btn(buttons, '', () => {
       if (!discard()) return
       const x = oriented(original, p.C.orientation)
       x.ID = 'user-' + crypto.randomUUID().slice(0,12)
@@ -984,7 +1018,11 @@ $('#atlas-open').onclick = () => {
       box.close()
       choose(x)
       mark()
+      $('#work').scrollTop = 0
+      $('#name').focus({preventScroll:true})
     })
+    el('strong', button, name)
+    if (details) el('span', button, details[document.documentElement.lang === 'en' ? 1 : 0])
   }
   box.showModal()
   box.scrollTop = 0

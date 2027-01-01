@@ -1,5 +1,9 @@
 [Deutsch](CHANGELOG.md) · **English**
 
+## 1.8.3 · Pulse
+
+Fix default rings, GPU hotspot and CPU clock in MHz. Layouts accept font sizes up to 80 and up to 200 lines within 9000 bytes. Preserve custom labels and correct the built-in Duell captions. Keep opacity settings out of the Canopy clock. Match Classic template names and summaries to the displayed readings. Show Atlas backgrounds in all seven Classic designs.
+
 ## 1.8.2 · Pulse
 
 The 180° setting rotates the LCD and Pulse PNG in portrait and landscape. The live preview and editor stay upright, with normal drag and resize controls.
