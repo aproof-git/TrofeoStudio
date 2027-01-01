@@ -18,6 +18,10 @@ Im Standardmodus kannst du bis zu 50 Ebenenänderungen mit **Strg+Z** rückgäng
 
 **Experte** öffnet die bisherigen Werkzeuge mit Vorlagenimport, Koordinaten, Ankern und Layout-Quelltext. Der Wechsel behält deinen Entwurf. Speichere vor dem Ersetzen eines Layouts eine Kopie.
 
+## Display kopfüber montieren
+
+Ist das Display kopfüber montiert? Aktiviere **Profil → Um 180° drehen** und klicke auf **Auf LCD anwenden**. Im Hoch- und Querformat drehen sich Hintergrund und Ebenen gemeinsam. **Pulse PNG** zeigt die gedrehte Ausgabe auch ohne USB. Live-Vorschau und Editor bleiben aufrecht.
+
 ## Pulse
 
 Die LCD-Ausgabe unterstützt die mitgelieferten GIF-Paare und einfache Layouts mit Text, Rechtecken, Balken und Ringen. Eigene Mediendateien, das Audiospektrum, Spiele- und Musikbildschirme sowie ältere Kachel-Layouts lassen sich in dieser Version nicht an das LCD senden. Vorhandene Entwürfe bleiben erhalten. [Display](DISPLAY.md)

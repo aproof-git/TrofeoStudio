@@ -2,7 +2,7 @@
 
 ![Trofeo Studio](docs/branding/banner.svg)
 
-# Trofeo Studio 1.8.2 · Pulse
+# Trofeo Studio · Pulse
 
 [![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
@@ -19,15 +19,18 @@
 
 ## Downloads und Systemanforderungen
 
-Wähle unter **Assets** das Paket für dein System. Die Downloadanzeige zählt die Downloads aller Releases zusammen. Die Tabelle gilt für Pulse 1.8.0.
+Öffne **Assets** in der [aktuellen stabilen Version](https://github.com/aproof-git/TrofeoStudio/releases/latest). Am Ende des Dateinamens erkennst du das Paket für dein System. Die Downloadanzeige zählt die Downloads aller Releases zusammen.
 
-| System | Paket | Voraussetzung |
+| System | Datei endet auf | Voraussetzung |
 |---|---|---|
-| Windows x64 | `TrofeoStudio-1.8.0-Windows-x64-Setup.exe` | WebView2, Administratorrechte für das Setup |
-| Windows x64, portabel | `TrofeoStudio-1.8.0-Windows-x64.zip` | WebView2, ZIP vollständig entpacken |
-| Linux x86_64 | `TrofeoStudio-1.8.0-Linux-x86_64.tar.gz` | GTK 3, WebKitGTK 4.1, Python 3 für die Installation und USB-Zugriff |
+| Windows x64 | `-Windows-x64-Setup.exe` | WebView2, Administratorrechte für das Setup |
+| Windows x64, portabel | `-Windows-x64.zip` | WebView2, ZIP vollständig entpacken |
+| Linux x86_64 | `-Linux-x86_64.tar.gz` | GTK 3, WebKitGTK 4.1, Python 3 für die Installation und USB-Zugriff |
 
-Lade zusätzlich `SHA256SUMS.txt` aus demselben Release. Vergleiche unter Windows die Ausgabe von `Get-FileHash .\TrofeoStudio-1.8.2-Windows-x64-Setup.exe -Algorithm SHA256` mit der Zeile für das Setup. Unter Linux prüft `sha256sum -c --ignore-missing SHA256SUMS.txt` die vorhandenen Dateien. Achte auf ein **OK** für dein Archiv. Das Windows-Setup ist unsigniert.
+Lade auch `SHA256SUMS.txt` aus demselben Release herunter. Lege Paket und Prüfsummendatei zusammen in einen leeren Ordner und öffne dort ein Terminal.
+
+- **Windows** · Führe in PowerShell `Get-FileHash -Path .\TrofeoStudio-*-Windows-x64* -Algorithm SHA256` aus. Vergleiche den Hash mit dem Eintrag für genau diese Datei. Das Windows-Setup ist unsigniert.
+- **Linux** · Führe `sha256sum -c --ignore-missing SHA256SUMS.txt` aus. Prüfe, dass neben deinem Archiv **OK** steht.
 
 ## Schnellstart
 
@@ -55,38 +58,38 @@ Unter Windows liefert LibreHardwareMonitor Daten über den lokalen Webserver. Li
 
 ## Studio in Bildern
 
-Die folgenden Aufnahmen zeigen frühere Studio-Versionen mit Beispieldaten. Einzelne Schaltflächen und Vorlagen haben sich in Pulse geändert.
+Die Aufnahmen zeigen Studio unter Linux im Offline-Modus mit simulierten Sensor- und Systemdaten. Im Offline-Modus speichert **Offline übernehmen** den Entwurf ohne USB-Ausgabe.
 
 <details>
 <summary>Profile und beide Ausrichtungen</summary>
 
-![Atlas · Hochformat](docs/screenshots/atlas-de.png)
+![Meadow im Hochformat](docs/screenshots/atlas-de.png)
 
-![Trofeo Studio mit der Profilauswahl links, den Einstellungen in der Mitte und der Hochformatvorschau von Horizon Pro rechts](docs/screenshots/overview.png)
+![Horizon mit der Profilansicht und der aufrechten Vorschau](docs/screenshots/overview.png)
 
-![Atlas · Querformat](docs/screenshots/atlas-wide-de.png)
+![Meadow im Querformat](docs/screenshots/atlas-wide-de.png)
 
-![Horizon Pro mit vier Messbereichen im Querformat](docs/screenshots/landscape.png)
+![Horizon mit breiter Vorschau über den Einstellungen](docs/screenshots/landscape.png)
 
 </details>
 
 <details>
 <summary>Editor, Sensoren und Parameter</summary>
 
-![Freier Layout-Editor mit Ebenenauswahl, Position, Größe und Textvariablen](docs/screenshots/editor.png)
+![Horizon im Editor mit Ebenen und Textformatierung](docs/screenshots/editor.png)
 
-![Zuordnung von Messpunkten mit einer simulierten Pumpe im Offline-Test](docs/screenshots/sensors.png)
+![Linux-Sensoren mit simulierten Temperaturen](docs/screenshots/sensors.png)
 
-![Suche nach Einstellungen für das Audiospektrum im Parameterkatalog](docs/screenshots/parameters.png)
+![Parameter nach Kategorien durchsuchen](docs/screenshots/parameters.png)
 
 </details>
 
 <details>
 <summary>System und Prüfung</summary>
 
-![Systemzustand mit Beispieldaten](docs/screenshots/system-de.png)
+![Systemzustand und Autostart mit simulierten Daten](docs/screenshots/system-de.png)
 
-![Profilprüfung mit Ergebnissen für die Vorlagen und Optionen zum Autostart](docs/screenshots/checks.png)
+![Profilprüfung und Autostartoptionen](docs/screenshots/checks.png)
 
 </details>
 
@@ -95,9 +98,11 @@ Die folgenden Aufnahmen zeigen frühere Studio-Versionen mit Beispieldaten. Einz
 1. Wähle **Vorlagen** für eine persönliche Kopie. Atlas umfasst 13 Startprofile. **Happy New 2027** und sieben Classic-Entwürfe findest du in der Auswahl. Angepasste Altprofile bleiben erhalten.
 2. Wechsle zwischen Hochformat (462 × 1920) und Querformat (1920 × 462). Jedes der 14 animierten Designs hat unter `BG/Atlas` einen Ordner mit `portrait.gif` und `landscape.gif`. Belasse beide Dateien zusammen.
 3. Öffne **Editor → Element hinzufügen**. Ziehe die Ebene in der Vorschau an ihren Platz. Mit **Alt** setzt du sie ohne Einrasten. Prüfe beide Ausrichtungen separat.
-4. **Speichern** sichert den Entwurf. **Pulse PNG** rendert die aktuelle Ansicht ohne USB. **Auf LCD anwenden** überträgt das Profil mit den unterstützten Ebenen. Unter **System** startest du dagegen eine Standardvorlage mit der aktuellen Sensorzuordnung.
+4. **Speichern** sichert den Entwurf. **Pulse PNG** rendert die LCD-Ausgabe ohne USB. **Auf LCD anwenden** überträgt das Profil mit den unterstützten Ebenen. Unter **System** startest du dagegen eine Standardvorlage mit der aktuellen Sensorzuordnung.
 
-Für die LCD-Ausgabe wähle `custom`, Skalierung `contain`, keinen Effekt, keine Drehung, Versatz und Abdunklung null. Probiere bei Problemen zuerst eine unveränderte Vorlage. Eigene Medien bleiben im Editor verfügbar. Die routinemäßige Sicherung ersetzt keine separate Kopie deiner Medien.
+Ist das Display kopfüber montiert? Aktiviere **Profil → Um 180° drehen** und klicke auf **Auf LCD anwenden**. Im Hoch- und Querformat drehen sich Hintergrund und Ebenen gemeinsam. **Pulse PNG** zeigt die gedrehte Ausgabe auch ohne USB. Live-Vorschau und Editor bleiben aufrecht.
+
+Für die LCD-Ausgabe wähle `custom`, Skalierung `contain`, keinen Effekt, Versatz und Abdunklung null. Probiere bei Problemen zuerst eine unveränderte Vorlage. Eigene Medien bleiben im Editor verfügbar. Die routinemäßige Sicherung ersetzt keine separate Kopie deiner Medien.
 
 <details>
 <summary>Beispiel für zwei Textebenen</summary>
