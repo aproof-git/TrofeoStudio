@@ -242,9 +242,9 @@ impl Canvas {
         }
         Ok(())
     }
-    fn jpeg(self, wire: bool, full_chroma_y: bool) -> Result<Vec<u8>> {
+    fn pixels(self, wire: bool, flip: bool) -> (Vec<u8>, usize, usize) {
         let (mut w, mut h) = (self.w as usize, self.h as usize);
-        let rgb = if wire && w == 462 {
+        let mut rgb = if wire && w == 462 {
             let mut rotated = vec![0; self.rgb.len()];
             for (i, p) in self.rgb.chunks_exact(3).enumerate() {
                 let off = ((i % w) * h + h - 1 - i / w) * 3;
@@ -255,6 +255,14 @@ impl Canvas {
         } else {
             self.rgb
         };
+        // Reverse whole RGB pixels after the panel-specific portrait transform.
+        if flip {
+            rgb.as_chunks_mut::<3>().0.reverse();
+        }
+        (rgb, w, h)
+    }
+    fn jpeg(self, wire: bool, full_chroma_y: bool, flip: bool) -> Result<Vec<u8>> {
+        let (rgb, w, h) = self.pixels(wire, flip);
         for q in [75, 66, 54, 42] {
             let mut out = vec![];
             let mut encoder = jpeg_encoder::Encoder::new(&mut out, q);
@@ -273,6 +281,7 @@ impl Canvas {
 }
 pub struct Atlas {
     pub full_chroma_y: bool,
+    flip: bool,
     movie: Option<Movie>,
     vertical: bool,
     font: Font,
@@ -298,6 +307,7 @@ impl Atlas {
         )?;
         Ok(Self {
             full_chroma_y: false,
+            flip: std::env::var("TROFEO_STUDIO_FLIP").as_deref() == Ok("true"),
             movie,
             vertical,
             font,
@@ -332,7 +342,7 @@ impl Atlas {
             h,
         };
         image.paint(&self.layout, &self.font, v, fps)?;
-        image.jpeg(wire, self.full_chroma_y)
+        image.jpeg(wire, self.full_chroma_y, self.flip)
     }
     pub fn preview(&mut self, file: &str) -> Result<()> {
         let v = monitor().recv_timeout(Duration::from_secs(2))?.1;
@@ -387,6 +397,34 @@ impl Atlas {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn rotation_preserves_pixels_and_dimensions() {
+        for (w, h) in [(462, 1920), (1920, 462)] {
+            let frame = || {
+                let mut rgb = vec![0u8; w * h * 3];
+                for (i, p) in rgb.chunks_exact_mut(3).enumerate() {
+                    p.copy_from_slice(&[i as u8, (i >> 8) as u8, (i >> 16) as u8]);
+                }
+                Canvas { rgb, w: w as i32, h: h as i32 }
+            };
+            for wire in [false, true] {
+                for flip in [false, true] {
+                    let (data, width, height) = frame().pixels(wire, flip);
+                    assert_eq!((width, height), if wire { (1920, 462) } else { (w, h) });
+                    for (i, px) in data.chunks_exact(3).enumerate() {
+                        let j = if flip { w * h - 1 - i } else { i };
+                        let source = if wire && w == 462 {
+                            (h - 1 - j % h) * w + j / h
+                        } else {
+                            j
+                        };
+                        assert_eq!(px, &source.to_le_bytes()[..3]);
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn catalog() -> Result<()> {
         let list: serde_json::Value =

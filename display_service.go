@@ -20,7 +20,7 @@ type displayRequest struct {
 
 func serviceRequest(mode string, p Profile) (string, error) {
 	r := displayRequest{mode, Config{}, p.Top, p.Bindings, p.Layout}
-	for _, k := range []string{"lhm", "lhm_url", "lhm_cpu_fan", "lhm_case_fan", "lhm_pump", "lhm_interval"} {
+	for _, k := range []string{"lhm", "lhm_url", "lhm_cpu_fan", "lhm_case_fan", "lhm_pump", "lhm_interval", "flip"} {
 		r.C[k] = p.C[k]
 	}
 	b, e := json.Marshal(r)

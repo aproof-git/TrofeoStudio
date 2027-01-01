@@ -328,6 +328,7 @@ func preview(p Profile, mode string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, path, "studio-preview", args[2], args[3], args[4], file)
+	setDisplayRotation(cmd,p)
 	cmd.Stdin = strings.NewReader(p.outputLayout())
 	if b, e := cmd.CombinedOutput(); e != nil {
 		return nil, fmt.Errorf("LCD: %w %s", e, b)

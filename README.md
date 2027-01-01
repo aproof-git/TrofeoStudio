@@ -2,7 +2,7 @@
 
 ![Trofeo Studio](docs/branding/banner.svg)
 
-# Trofeo Studio 1.8.1 · Pulse
+# Trofeo Studio 1.8.2 · Pulse
 
 [![Release](https://img.shields.io/github/v/release/aproof-git/TrofeoStudio)](https://github.com/aproof-git/TrofeoStudio/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/aproof-git/TrofeoStudio/total)](https://github.com/aproof-git/TrofeoStudio/releases)
@@ -27,7 +27,7 @@ Wähle unter **Assets** das Paket für dein System. Die Downloadanzeige zählt d
 | Windows x64, portabel | `TrofeoStudio-1.8.0-Windows-x64.zip` | WebView2, ZIP vollständig entpacken |
 | Linux x86_64 | `TrofeoStudio-1.8.0-Linux-x86_64.tar.gz` | GTK 3, WebKitGTK 4.1, Python 3 für die Installation und USB-Zugriff |
 
-Lade zusätzlich `SHA256SUMS.txt` aus demselben Release. Vergleiche unter Windows die Ausgabe von `Get-FileHash .\TrofeoStudio-1.8.1-Windows-x64-Setup.exe -Algorithm SHA256` mit der Zeile für das Setup. Unter Linux prüft `sha256sum -c --ignore-missing SHA256SUMS.txt` die vorhandenen Dateien. Achte auf ein **OK** für dein Archiv. Das Windows-Setup ist unsigniert.
+Lade zusätzlich `SHA256SUMS.txt` aus demselben Release. Vergleiche unter Windows die Ausgabe von `Get-FileHash .\TrofeoStudio-1.8.2-Windows-x64-Setup.exe -Algorithm SHA256` mit der Zeile für das Setup. Unter Linux prüft `sha256sum -c --ignore-missing SHA256SUMS.txt` die vorhandenen Dateien. Achte auf ein **OK** für dein Archiv. Das Windows-Setup ist unsigniert.
 
 ## Schnellstart
 
