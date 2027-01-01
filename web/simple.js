@@ -226,7 +226,8 @@ function enableHandles(box,e,w,h) {
     sel=e.i
     function move(t){
       if(t.pointerId!==ev.pointerId)return
-      const dx=t.clientX-ev.clientX,dy=t.clientY-ev.clientY
+      const direction=p.C.flip==='true'?-1:1
+      const dx=(t.clientX-ev.clientX)*direction,dy=(t.clientY-ev.clientY)*direction
       if(!moved && Math.abs(dx)+Math.abs(dy)<3)return
       if(!moved)remember()
       moved=true

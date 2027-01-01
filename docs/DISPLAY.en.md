@@ -14,7 +14,7 @@ Under **System**, start a stock template with current sensor mappings. For custo
 
 LCD output supports the bundled GIF pairs and simple layouts with text, rectangles, bars and rings. Custom media, audio spectrum, game and music screens and older tile layouts cannot be sent to the LCD in this version. Existing drafts are retained.
 
-Use 462 × 1920 or 1920 × 462, contain scaling, no effects or rotation, zero offset and dimming. Pulse PNG checks the layout without USB. Missing values appear as dashes. If busy, check other display software, cables and USB permissions. No second output engine starts automatically.
+Use 462 × 1920 or 1920 × 462, contain scaling, no effects, zero offset and dimming. The 180° option in **Profile** rotates the entire image including GIF and sensors in portrait and landscape. Select **Apply to LCD** to send it. Pulse PNG checks the layout without USB. Missing values appear as dashes. If busy, check other display software, cables and USB permissions. No second output engine starts automatically.
 
 Studio resumes the last output on launch. A manual stop persists. Portable Studio may remain in the background to keep output alive.
 

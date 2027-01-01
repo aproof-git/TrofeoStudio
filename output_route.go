@@ -13,7 +13,7 @@ func routeMode(p Profile, edited bool) string {
 		return ""
 	}
 	o := p.C["orientation"]
-	if (o != "portrait" && o != "landscape") || p.ShowSpectrum || p.C["layout"] != "custom" {
+	if (o != "portrait" && o != "landscape") || (p.C["flip"] != "" && p.C["flip"] != "true" && p.C["flip"] != "false") || p.ShowSpectrum || p.C["layout"] != "custom" {
 		return ""
 	}
 	choices := gallery
@@ -28,7 +28,7 @@ func routeMode(p Profile, edited bool) string {
 		if o == "landscape" {
 			suffix = ".wide.layout"
 		}
-		for k, v := range map[string]string{"flip": "false", "background_dim": "0", "background_fit": "contain", "background_offset_x": "0", "background_offset_y": "0", "background_position": "center", "background_effect": "none", "music_screen": "false", "gaming_screen": "false", "pixel_game": "false"} {
+		for k, v := range map[string]string{"background_dim": "0", "background_fit": "contain", "background_offset_x": "0", "background_offset_y": "0", "background_position": "center", "background_effect": "none", "music_screen": "false", "gaming_screen": "false", "pixel_game": "false"} {
 			if p.C[k] != "" && p.C[k] != v {
 				return ""
 			}

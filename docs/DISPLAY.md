@@ -14,7 +14,7 @@ Unter **System** startet die gewählte Standardvorlage mit der aktuellen Sensorz
 
 Die LCD-Ausgabe unterstützt die mitgelieferten GIF-Paare und einfache Layouts mit Text, Rechtecken, Balken und Ringen. Eigene Mediendateien, das Audiospektrum, Spiele- und Musikbildschirme sowie ältere Kachel-Layouts lassen sich in dieser Version nicht an das LCD senden. Vorhandene Entwürfe bleiben erhalten.
 
-Verwende 462 × 1920 oder 1920 × 462, Skalierung contain, keine Effekte, keine Drehung, Versatz und Abdunklung null. Pulse PNG prüft das Layout ohne USB. Ein fehlender Messwert erscheint als Strich. Bei einem Konflikt prüfe andere LCD-Programme, Kabel und USB-Rechte. Eine zweite Ausgabe startet nicht automatisch.
+Verwende 462 × 1920 oder 1920 × 462, Skalierung contain, keine Effekte, Versatz und Abdunklung null. **Profil → Um 180° drehen** dreht das gesamte Bild einschließlich GIF und Sensoren im Hoch- und Querformat. Mit **Auf LCD anwenden** übernehmen. Pulse PNG prüft das Layout ohne USB. Ein fehlender Messwert erscheint als Strich. Bei einem Konflikt prüfe andere LCD-Programme, Kabel und USB-Rechte. Eine zweite Ausgabe startet nicht automatisch.
 
 Studio setzt beim nächsten Start die letzte Ausgabe fort. Ein manueller Stopp bleibt gespeichert. Bei portabler Nutzung kann Studio dafür im Hintergrund bleiben.
 

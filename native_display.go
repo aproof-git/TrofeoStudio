@@ -142,7 +142,13 @@ func launchNativeHelper(p Profile, args []string) error {
 	}
 	return launchDisplay(exec.Command(path, args...), p, args[3]+" · "+args[2]+" · "+args[5]+" FPS · "+args[6])
 }
+func setDisplayRotation(cmd *exec.Cmd, p Profile) {
+	// Set an explicit value on this child only, including after a service restart.
+	cmd.Env = append(cmd.Environ(), fmt.Sprintf("TROFEO_STUDIO_FLIP=%t", p.C["flip"] == "true"))
+}
+
 func launchDisplay(cmd *exec.Cmd, p Profile, label string) error {
+	setDisplayRotation(cmd, p)
 	hide(cmd)
 	input, err := cmd.StdinPipe()
 	if err != nil {
