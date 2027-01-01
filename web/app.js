@@ -964,19 +964,19 @@ $('#atlas-open').onclick = () => {
   const legacy = fold(box, tr('Klassische Vorlagen'))
   const buttons = row(legacy)
   buttons.classList.add('classic-options')
-  const classics = [
-    ['apex', 'Bildrate', 'Frame rate'],
-    ['focus', 'Systemlast', 'System load'],
-    ['mood-game', 'Spiel-Overlay', 'Game overlay'],
-    ['mood-focus', 'Uhr & Netzwerk', 'Clock & network'],
-    ['thermal', 'Kühlung', 'Cooling'],
-    ['horizon', 'Sensoren & Maxima', 'Sensors & peaks'],
-    ['neon', 'Temperatur & Takt', 'Temperature & clocks'],
-  ]
-  for (const [id, de, en] of classics) {
-    const original = D.Classic.find(x => x.ID === id)
-    const name = document.documentElement.lang === 'en' ? en : de
-    btn(buttons, name, () => {
+  const summaries = {
+    apex: ['Auslastung von CPU, GPU und RAM', 'CPU, GPU and RAM usage'],
+    focus: ['Ortszeit und Datum', 'Local time and date'],
+    'mood-game': ['GPU-Temperatur, Last, Leistung und RAM', 'GPU temperature, load, power and RAM'],
+    'mood-focus': ['Uhrzeit, RAM-Belegung und CPU-Last', 'Clock, RAM used and CPU load'],
+    thermal: ['Temperaturen von CPU, GPU, Hotspot und VRAM', 'CPU, GPU, hotspot and VRAM temperatures'],
+    horizon: ['Drehzahlen von Pumpe, Radiator, Heck und Deckel', 'Pump, radiator, rear and top fan speeds'],
+    neon: ['CPU-Takt und Leistungsaufnahme von CPU und GPU', 'CPU clock and CPU/GPU power'],
+  }
+  for (const original of D.Classic) {
+    const name = original.Name
+    const details = summaries[original.ID]
+    const button = btn(buttons, '', () => {
       if (!discard()) return
       const x = oriented(original, p.C.orientation)
       x.ID = 'user-' + crypto.randomUUID().slice(0,12)
@@ -984,7 +984,11 @@ $('#atlas-open').onclick = () => {
       box.close()
       choose(x)
       mark()
+      $('#work').scrollTop = 0
+      $('#name').focus({preventScroll:true})
     })
+    el('strong', button, name)
+    if (details) el('span', button, details[document.documentElement.lang === 'en' ? 1 : 0])
   }
   box.showModal()
   box.scrollTop = 0

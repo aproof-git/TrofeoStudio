@@ -113,6 +113,7 @@ impl Canvas {
         size: f32,
         text: &str,
         color: Color,
+        alpha: u8,
     ) {
         let measure = |s: f32| {
             text.chars()
@@ -141,7 +142,7 @@ impl Canvas {
                         pen.round() as i32 + m.xmin + (i % m.width) as i32,
                         base - m.ymin - m.height as i32 + (i / m.width) as i32,
                         color,
-                        a,
+                        ((a as u16 * alpha as u16 + 127) / 255) as u8,
                     )
                 }
             }
@@ -151,8 +152,15 @@ impl Canvas {
     fn paint(&mut self, layout: &str, font: &Font, v: &Values, fps: Option<f32>) -> Result<()> {
         let now = chrono::Local::now();
         for line in layout.lines() {
-            let (head, label) = line.split_once("text=\"").unwrap_or((line, ""));
-            let mut parts = head.split_whitespace();
+            // Editor edits can append properties after the quoted label.
+            let (head, label, tail) = match line.split_once(r#"text=""#) {
+                Some((before, rest)) => {
+                    let (value, after) = rest.split_once('"').ok_or("Unclosed text label")?;
+                    (before, value, after)
+                }
+                None => (line, "", ""),
+            };
+            let mut parts = head.split_whitespace().chain(tail.split_whitespace());
             let Some(kind) = parts.next() else { continue };
             if kind == "spectrum" {
                 continue;
@@ -174,7 +182,6 @@ impl Canvas {
             let fg = color("color")?;
             let fraction = v.get(sensor_key(get("value"))).copied().unwrap_or(0.).clamp(0.,100.) / 100.;
             let mut text = label
-                .trim_end_matches('"')
                 .replace("{time_short}", &now.format("%H:%M").to_string())
                 .replace("{date}", &now.format("%d.%m.%Y").to_string())
                 .replace("{fps}", &fps.map_or("--".into(), |x| format!("{x:.0}")));
@@ -219,9 +226,14 @@ impl Canvas {
             if text.contains(['@', '{', '}']) {
                 return Err(format!("Unresolved field: {text}").into());
             }
+            let alpha = if fields.contains_key("opacity") {
+                (num("opacity").clamp(0., 100.) * 2.55).round() as u8
+            } else {
+                255
+            };
             match kind {
                 "rect" => self.rect(x, y, w, h, fg, (num("opacity") * 2.55).round() as u8),
-                "text" => self.text(font, x, y, get("anchor"), w, num("size"), &text, fg),
+                "text" => self.text(font, x, y, get("anchor"), w, num("size"), &text, fg, alpha),
                 "bar" => {
                     self.rect(x, y, w, h, color("back")?, 255);
                     self.rect(x, y, (fraction * w as f32).round() as i32, h, fg, 255)
@@ -249,12 +261,12 @@ impl Canvas {
                                     x + i,
                                     y + j,
                                     if angle < fraction { fg } else { back },
-                                    255,
+                                    alpha,
                                 )
                             }
                         }
                     }
-                    self.text(font, x, y, "c", r, r as f32 * 0.42, &text, fg)
+                    self.text(font, x, y, "c", r, r as f32 * 0.42, &text, fg, alpha)
                 }
                 _ => return Err(format!("Unsupported layer {kind}").into()),
             }
@@ -435,9 +447,32 @@ mod tests {
             let mut reference = blank();
             let layer = format!(r##"text x=50 y=50 anchor=c w=100 size=3 color=#FFFFFF text="{input}""##);
             actual.paint(&layer, &a.font, &values, None)?;
-            reference.text(&a.font, 200, 100, "c", 400, 3., expected, [255; 3]);
+            reference.text(&a.font, 200, 100, "c", 400, 3., expected, [255; 3], 255);
             assert!(reference.rgb.iter().any(|&p| p != 0));
             assert!(actual.rgb == reference.rgb, "label {input}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn canopy_label_ends_at_quote() -> Result<()> {
+        let a = Atlas::open("", "Classic", true)?;
+        for vertical in [true, false] {
+            let (_, source) = layout("Canopy", vertical)?;
+            let clock = source.lines().find(|l| l.contains("{time_short}")).unwrap();
+            let fixed = clock.replace("{time_short}", "21:07");
+            let mut reference = blank();
+            reference.paint(&fixed, &a.font, &Values::new(), None)?;
+            let mut edited = blank();
+            edited.paint(&format!("{fixed} opacity=88"), &a.font, &Values::new(), None)?;
+            let mut reordered = blank();
+            reordered.paint(&fixed.replacen("text ", "text opacity=88 ", 1),
+                            &a.font, &Values::new(), None)?;
+            assert!(edited.rgb == reordered.rgb);
+            assert!(edited.rgb != reference.rgb && edited.rgb.iter().any(|&v| v > 0));
+            let mut hidden = blank();
+            hidden.paint(&format!("{clock} opacity=0"), &a.font, &Values::new(), None)?;
+            assert!(hidden.rgb.iter().all(|&v| v == 0));
         }
         Ok(())
     }

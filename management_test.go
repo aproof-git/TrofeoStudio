@@ -139,3 +139,24 @@ func TestRestoreLegacyLibrary(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestClassicTitlesMatchBothLayouts(t *testing.T) {
+	profiles := classicTemplates()
+	if len(profiles) != 7 {
+		t.Fatal("missing Classic designs")
+	}
+	seen := map[string]bool{}
+	for _, p := range profiles {
+		if p.Other == nil || seen[p.Name] || p.C["layout"] != "custom" || p.Other.C["layout"] != "custom" {
+			t.Fatal(p.Name)
+		}
+		seen[p.Name] = true
+		for _, layout := range []string{p.Layout, p.Other.Layout} {
+			_, rest, ok := strings.Cut(layout, `text="`)
+			label, _, closed := strings.Cut(rest, `"`)
+			if !ok || !closed || label != strings.ToUpper(p.Name) {
+				t.Fatalf("%s: %q", p.Name, label)
+			}
+		}
+	}
+}

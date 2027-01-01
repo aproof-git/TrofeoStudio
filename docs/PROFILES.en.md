@@ -8,6 +8,16 @@ Save your draft first and open **Manage profiles** in the sidebar. Use **Visible
 
 The seven Classic designs appear only under **Templates → Classic templates**. Save a draft to create a personal profile. After backing up the library, Studio removes unchanged, inactive Classic defaults. Customized and active legacy profiles become personal profiles. Removed defaults stay out of the archive. Restoring older backups follows the same rules.
 
+| Classic | Readings |
+| --- | --- |
+| Apex | CPU, GPU and RAM usage |
+| Focus | Local time and date |
+| Game | GPU temperature, load, power and RAM usage |
+| Studio | Clock, used RAM and CPU load |
+| Thermal | CPU, GPU, hotspot and VRAM temperatures |
+| Cooling | Pump, radiator, rear and top fan speeds |
+| Neon | CPU clock and CPU/GPU power |
+
 You can archive a personal profile individually. The active profile and last visible profile are protected. To archive an active profile, apply another one to the LCD first.
 
 ## Restore and delete

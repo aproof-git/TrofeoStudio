@@ -8,6 +8,16 @@ Speichere zuerst deinen Entwurf und öffne links **Profile verwalten**. Unter **
 
 Die sieben Classic-Designs findest du ausschließlich unter **Vorlagen → Klassische Vorlagen**. Erst beim Speichern entsteht ein persönliches Profil. Nach einer Sicherung entfernt Studio unveränderte, inaktive Classic-Standardprofile. Angepasste und aktive Altprofile bleiben als persönliche Profile erhalten. Die entfernten Standardprofile erscheinen auch im Archiv nicht. Bei einer Wiederherstellung älterer Sicherungen gelten dieselben Regeln.
 
+| Classic | Anzeige |
+| --- | --- |
+| Apex | CPU-, GPU- und RAM-Auslastung |
+| Focus | Ortszeit und Datum |
+| Game | GPU-Temperatur, GPU-Last, GPU-Leistung und RAM |
+| Studio | Uhrzeit, belegter RAM und CPU-Last |
+| Thermal | CPU-, GPU-, Hotspot- und VRAM-Temperatur |
+| Cooling | Drehzahlen von Pumpe, Radiator, Heck- und Deckellüfter |
+| Neon | CPU-Takt und Leistungsaufnahme von CPU und GPU |
+
 Ein persönliches Profil kannst du einzeln archivieren. Aktive Profile und das letzte sichtbare Profil bleiben geschützt. Um ein aktives Profil zu archivieren, wende zuerst ein anderes auf das LCD an.
 
 ## Wiederherstellen und löschen

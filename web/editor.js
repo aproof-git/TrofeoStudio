@@ -21,6 +21,7 @@ function change(e) {
     e.kind +
     ' ' +
     Object.entries(e.obj)
+      .sort(([a], [b]) => Number(a === 'text') - Number(b === 'text'))
       .filter(([k, v]) => v !== '' || k === 'text')
       .map(
         ([k, v]) =>
