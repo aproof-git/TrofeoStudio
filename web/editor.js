@@ -40,7 +40,7 @@ const base = {
   text: 'x=50 y=50 anchor=c w=90 size=5 color=#FFFFFF font=smooth text="CPU {cpu_temp}"',
   rect: 'x=5 y=46 w=90 h=8 color=#142433 opacity=80',
   bar: 'x=5 y=50 w=90 h=1 value=cpu color=#65F0CD back=#244153',
-  ring: 'x=50 y=50 w=40 h=10 anchor=c value=gpu color=#65F0CD text="{gpu}"',
+  ring: 'x=50 y=50 w=40 h=10 anchor=c value=gpu color=#65F0CD back=#183142 thick=10 text="{gpu}"',
   spectrum:
     'x=5 y=47 w=90 h=6 style=area bars=48 sym=true color=#59DAFF color2=#FF4667',
   image: 'x=10 y=45 w=80 h=10 opacity=90',
@@ -525,7 +525,7 @@ function paint() {
       case 'ring':
         box.style.borderRadius = '50%'
         box.style.border = '3px solid ' + col
-        box.style.borderLeftColor = '#334455'
+        box.style.borderLeftColor = v.back || '#183142'
         break
       case 'image':
         if (D.Media.includes(v.file)) {

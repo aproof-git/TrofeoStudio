@@ -27,3 +27,17 @@ func TestAtlasDesktopUpgrade(t *testing.T) {
 		t.Fatal("upgrade changed custom data or repeated")
 	}
 }
+
+func TestDuellFactoryLabels(t *testing.T) {
+	portrait, wide := templateText("atlas/duel.layout"), templateText("atlas/duel.wide.layout")
+	old := func(s string) string { return strings.Replace(s, "DUELL", "DUEL", 1) }
+	p := []Profile{
+		{ID: "atlas-duel", Layout: old(portrait), Other: &Variant{Layout: old(wide)}},
+		{ID: "copy", Layout: old(portrait)},
+		{ID: "atlas-duel", Layout: old(wide) + " edited"},
+	}
+	if !refreshAtlasLayouts(p) || p[0].Layout != portrait || p[0].Other.Layout != wide ||
+		p[1].Layout != old(portrait) || p[2].Layout != old(wide)+" edited" || refreshAtlasLayouts(p) {
+		t.Fatal("only original Duell labels should migrate once")
+	}
+}
