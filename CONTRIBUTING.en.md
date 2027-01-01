@@ -2,7 +2,7 @@
 
 # Contributing to Trofeo Studio
 
-Branch from develop and open your PR against develop. Describe changes, tested platforms and remaining hardware checks. Include sample-data screenshots for UI changes. Maintain German and English controls and documentation together. Preserve configuration keys, identifiers and units.
+For new features, branch from develop and open your PR against develop. For 1.8.x, start fix/* and hotfix/* from maintenance/1.8 and target that branch. Describe changes, tested platforms and remaining hardware checks. Include sample-data screenshots for UI changes. Maintain German and English controls and documentation together. Preserve configuration keys, identifiers and units.
 
 ## Local checks
 
