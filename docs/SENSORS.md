@@ -12,7 +12,7 @@
 4. **Als globalen Standard speichern** speichert auch die übrigen Änderungen am Entwurf. Alle Profile mit derselben Quelladresse erben die Zuordnung und Aktivierung. Eigene Zuweisungen bleiben erhalten.
 5. In einem zweiten Profil **Global · Ein** prüfen. Für ein Profil ohne Messwerte **Aus · nur dieses Profil** wählen und die Sensor-CSV deaktivieren. **Speichern** aktualisiert den Entwurf. **Auf LCD anwenden** aktualisiert die Ausgabe.
 
-![Horizon Pro mit globaler Sensoraktivierung im Linux-Offline-Test und simulierten Werten](screenshots/global.png)
+![Horizon mit globaler Sensoraktivierung im Linux-Offline-Test und simulierten Werten](screenshots/global.png)
 
 ## Was passiert bei Änderungen?
 
