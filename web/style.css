@@ -573,6 +573,10 @@ button.primary:hover {background:#9beef9}
   height:clamp(192px,27vh,274px); overflow:hidden; background:linear-gradient(120deg,var(--ink),var(--glow));
   border:1px solid #324358; border-radius:12px; color:white; white-space:normal;
 }
+#atlas .classic-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));align-items:stretch;gap:10px}
+#atlas .classic-options button {display:block;text-align:left;white-space:normal;height:auto;padding:12px 14px}
+#atlas .classic-options strong {display:block;color:var(--a);font-size:15px}
+#atlas .classic-options span {display:block;margin-top:4px;color:#c1cee1;font-size:13px;line-height:1.4}
 .atlas-card img,.atlas-card::before {position:absolute;inset:0; width:100%;height:100%;object-fit:cover;z-index:-2}
 .atlas-card::before {content:"";z-index:-1;background:linear-gradient(#05091799,transparent 36%,#050917ee 79%,#050917)}
 #atlas .atlas-card small {font-size:10px;letter-spacing:1px;color:white;position:absolute;top:14px;text-shadow:0 1px 5px #000}
