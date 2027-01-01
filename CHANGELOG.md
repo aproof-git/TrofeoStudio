@@ -1,5 +1,9 @@
 **Deutsch** · [English](CHANGELOG.en.md)
 
+## 1.8.3 · Pulse
+
+Standardringe, GPU-Hotspot und CPU-Takt in MHz werden korrekt verarbeitet. Layouts unterstützen Schriftgrößen bis 80 und bis zu 200 Zeilen bei maximal 9000 Byte. Eigene Beschriftungen bleiben erhalten. Die Duell-Vorlagen erhalten die korrigierte Schreibweise. Bei Canopy bleiben Angaben zur Deckkraft außerhalb der Uhrzeit. Classic zeigt zu jedem Layout die passenden Messwerte an. Atlas-Hintergründe sind in allen sieben Classic-Vorlagen sichtbar.
+
 ## 1.8.2 · Pulse
 
 Die 180°-Drehung gilt für LCD und Pulse PNG im Hoch- und Querformat. Live-Vorschau und Editor bleiben aufrecht. Verschieben und Skalieren funktionieren wie gewohnt.
