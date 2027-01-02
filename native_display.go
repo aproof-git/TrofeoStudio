@@ -60,6 +60,11 @@ func displayStatus() map[string]any {
 			result["Label"] = d.label
 		}
 	}
+	if result["Running"] == true {
+		if _, args, err := parseServiceRequest(resumeRequest()); err == nil {
+			result["Output"] = map[string]string{"Orientation": args[2], "FPS": args[5], "Chroma": args[6]}
+		}
+	}
 	return result
 }
 func displayActive() bool { return displayStatus()["Running"].(bool) }
