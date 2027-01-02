@@ -23,6 +23,17 @@ func serviceRequest(mode string, p Profile) (string, error) {
 	for _, k := range []string{"lhm", "lhm_url", "lhm_cpu_fan", "lhm_case_fan", "lhm_pump", "lhm_interval", "flip"} {
 		r.C[k] = p.C[k]
 	}
+	if !validMediaSettings(p.C) {
+		return "", fmt.Errorf("Hintergrund prüfen / Check background")
+	}
+	if p.MediaOnly {
+		r.Layout = p.outputLayout()
+	}
+	for _, k := range []string{"background_dim", "background_color"} {
+		if p.C[k] != "" {
+			r.C[k] = p.C[k]
+		}
+	}
 	b, e := json.Marshal(r)
 	if e != nil || len(b) > 12000 {
 		return "", fmt.Errorf("Sensorzuordnung zu groß / Sensor mapping too large")
@@ -32,7 +43,7 @@ func serviceRequest(mode string, p Profile) (string, error) {
 func parseServiceRequest(arg string) (Profile, []string, error) {
 	var r displayRequest
 	b, e := base64.RawURLEncoding.DecodeString(arg)
-	if e != nil || len(b) > 12000 || json.Unmarshal(b, &r) != nil {
+	if e != nil || len(b) > 12000 || json.Unmarshal(b, &r) != nil || !validMediaSettings(r.C) {
 		return Profile{}, nil, fmt.Errorf("invalid display request")
 	}
 	p := Profile{C: r.C, Top: r.Top, Bindings: r.Bindings, Layout: r.Layout}

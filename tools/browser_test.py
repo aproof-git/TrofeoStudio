@@ -99,6 +99,14 @@ with sync_playwright() as pw:
         page.set_viewport_size({"width":390, "height":844})
         assert page.evaluate("['html','header','main','#work','#tabs','#preview'].every(s=>$(s).scrollWidth<=$(s).clientWidth+2)")
         page.set_viewport_size(viewport)
+        assert f("#show-spectrum").count() == 0
+        page.evaluate("selectBackground('BG/Atlas/Canopy/portrait.gif'); view()")
+        layout = page.evaluate("p.Layout")
+        f("#media-only").check()
+        assert f("#layers > *").count() == 0
+        f("#media-only").uncheck()
+        assert page.evaluate("p.Layout") == layout
+        page.evaluate("choose(D.DB.Profiles[18], 1)")
         bars = f("#layers [data-kind=spectrum]")
         assert not f("#show-spectrum").is_checked() and bars.count() == 0
         f("#show-spectrum").check()
@@ -255,7 +263,7 @@ with sync_playwright() as pw:
         assert page.evaluate("()=>!p.Bindings.PUMP && D.DB.Defaults[p.C.lhm_url].Bindings.PUMP==='demo'")
         page.locator("#work").evaluate("n=>n.scrollTop=0")
         click("Parameter")
-        page.get_by_placeholder("Parameter oder Beschreibung suchen …").fill("spectrum")
+        page.get_by_placeholder("Parameter oder Beschreibung suchen …").fill("background")
         shot("parameters")
         click("Prüfung")
         click("Alle prüfen")
