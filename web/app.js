@@ -102,15 +102,20 @@ function selectBackground(path) {
   const orientation = p.C.orientation
   const classic = classicBody(p.Layout)
   const stem = path?.match(/^BG\/Atlas\/[^/]+\/(?=portrait\.gif$|landscape\.gif$)/)?.[0]
-  if (classic && stem) {
+  if (stem) {
     const current = stem + orientation + '.gif'
     if (D.Media.includes(current)) path = current
-    if (other?.C && !other.C.background && classicBody(other.Layout)) {
+    if (classic && other?.C && !other.C.background && classicBody(other.Layout)) {
       const pair = stem + (orientation === 'portrait' ? 'landscape' : 'portrait') + '.gif'
       if (D.Media.includes(pair)) other.C.background = pair
     }
   }
   p.C.background = path || ''
+  if (stem) {
+    Object.assign(p.C, {background_fit:'contain', background_offset_x:'0', background_offset_y:'0'})
+  } else {
+    p.MediaOnly = false
+  }
   revealClassic(p)
   revealClassic(other)
 }
@@ -230,6 +235,9 @@ function view() {
   )
   $('#tabs .on').setAttribute('aria-current','page')
   body.replaceChildren()
+  if (tab === 1 && p.MediaOnly) {
+    note(body, tr('Nur Hintergrund ist aktiv. Schalte die Option im Profil aus, um die Ebenen auf dem LCD zu sehen.'))
+  }
   ;[home, editor, media, sensors, params, checks, systemCenter][tab]()
   paint()
 }
@@ -394,6 +402,7 @@ const labels = {
   weather_city: 'Ort',
   background: 'Hintergrund',
   background_fit: 'Skalierung',
+  background_color: 'Hintergrundfarbe',
   background_dim: 'Abdunklung (%)',
   background_position: 'Position',
   performance_max_fps: 'Bildrate · FPS',
@@ -502,6 +511,32 @@ function spectrumControl(parent) {
     mark()
   }
 }
+function mediaControls(d) {
+  cfg(d, 'background')
+  const art = p.C.background || ''
+  const supported = /^BG\/Atlas\/[^/]+\/(portrait|landscape)\.gif$/.test(art) &&
+    art.endsWith('/' + p.C.orientation + '.gif')
+  if (art && !supported) {
+    note(d, tr('Nur Vorschau. Auf dem LCD sind derzeit die mitgelieferten GIFs und einfarbige Flächen verfügbar.'))
+    group(d, 'background_fit background_dim')
+  } else if (art) {
+    cfg(d, 'background_dim')
+  } else {
+    cfg(d, 'background_color')
+  }
+  if (p.C.layout !== 'custom' || (!supported && !p.MediaOnly)) return
+  const label = el('label', d, null, 'audio-toggle')
+  const toggle = el('input', label)
+  toggle.id = 'media-only'
+  toggle.type = 'checkbox'
+  toggle.checked = !!p.MediaOnly
+  el('span', label, tr('Nur Hintergrund'))
+  toggle.onchange = () => {
+    p.MediaOnly = toggle.checked
+    mark()
+  }
+  note(d, tr('Deine Ebenen bleiben gespeichert und im Editor sichtbar.'))
+}
 function home() {
   let d = card(tr('Display & Layout'))
   group(d, 'layout orientation weather_city flip')
@@ -510,31 +545,20 @@ function home() {
     tr('Das Layout custom verwendet die Ebenen aus dem Editor. Uhrzeit und Ort liefert der Treiber.'),
   )
   d = card(tr('Hintergrund'))
-  cfg(d, 'background')
-  group(d, 'background_fit background_dim')
+  mediaControls(d)
   btn(row(d), tr('Medien durchsuchen →'), () => {
     tab = 2
     view()
   })
-  d = card(tr('Leistung & Audio'))
-  spectrumControl(d)
-  group(
-    d,
-    'performance_max_fps performance_spectrum_fps performance_sensor_interval_ms fps_monitor music_screen gaming_screen',
-  )
-  note(
-    d,
-    tr('Das Spektrum ist pro Profil optional. Der Musikbildschirm wird separat gesteuert. ↻ erfordert einen Treiberneustart.'),
-  )
+  if (p.ShowSpectrum) {
+    note(d, tr('Das Spektrum ist nur in der Vorschau sichtbar. Für die LCD-Ausgabe bitte ausschalten.'))
+    spectrumControl(d)
+  }
   logging(body)
 }
 function media() {
   let d = card(tr('Medienbibliothek'))
-  cfg(d, 'background')
-  group(
-    d,
-    'background_fit background_position background_dim background_effect background_offset_x background_offset_y background_color',
-  )
+  mediaControls(d)
   let r = row(d),
     file = el('input', d)
   file.type = 'file'
@@ -567,7 +591,7 @@ function media() {
   })
   note(
     d,
-    tr('Import kopiert nach BG/Studio. Für die Zufallsauswahl GIFs in BG/Mood ablegen. MP4 benötigt FFmpeg. GIFs in der Galerie per Klick auswählen.'),
+    tr('Importierte Medien findest du unter BG/Studio. Klicke auf ein Motiv für die Vorschau.'),
   )
   if (!D.Media.length)
     note(
@@ -849,12 +873,10 @@ function sensors() {
   logging(body)
 }
 function params() {
-  const parameters = Object.entries(S.fields).filter(([k])=>!['lhm_cpu_fan','lhm_case_fan','lhm_pump'].includes(k))
-  let d = card('Trofeo 3.20 · ' + parameters.length + tr(' Felder'))
-  note(
-    d,
-    tr('Layout-Rotation z. B. default:30, weather:5. Leere Felder verwenden den Treiberstandard. Hinweise per Mauszeiger · ↻ Neustart · Mehrfachwerte mit Komma. Zugangsdaten stehen lokal im Klartext.'),
-  )
+  const hidden = new Set(['lhm_cpu_fan','lhm_case_fan','lhm_pump','fps_monitor','music_screen','gaming_screen','pixel_game','background_effect','performance_max_fps','performance_sensor_interval_ms'])
+  const parameters = Object.entries(S.fields).filter(([k])=>!hidden.has(k) && !/^(performance_spectrum|spectrum|music_|gaming_|pixel_game|layout_spectrum)/.test(k))
+  let d = card('Trofeo Studio · ' + parameters.length + tr(' Felder'))
+  note(d, tr('Bildrate und JPEG-Qualität stellst du unter System ein. Zugangsdaten stehen lokal im Klartext.'))
   let input = el('input', d, null, 'wide')
   input.placeholder = tr('Parameter oder Beschreibung suchen …')
   let a = el('div', body)

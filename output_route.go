@@ -13,7 +13,10 @@ func routeMode(p Profile, edited bool) string {
 		return ""
 	}
 	o := p.C["orientation"]
-	if (o != "portrait" && o != "landscape") || (p.C["flip"] != "" && p.C["flip"] != "true" && p.C["flip"] != "false") || p.ShowSpectrum || p.C["layout"] != "custom" {
+	if (o != "portrait" && o != "landscape") || (p.C["flip"] != "" && p.C["flip"] != "true" && p.C["flip"] != "false") || (p.ShowSpectrum && !p.MediaOnly) || p.C["layout"] != "custom" {
+		return ""
+	}
+	if !validMediaSettings(p.C) || (p.MediaOnly && p.C["background"] == "") {
 		return ""
 	}
 	choices := gallery
@@ -28,9 +31,16 @@ func routeMode(p Profile, edited bool) string {
 		if o == "landscape" {
 			suffix = ".wide.layout"
 		}
-		for k, v := range map[string]string{"background_dim": "0", "background_fit": "contain", "background_offset_x": "0", "background_offset_y": "0", "background_position": "center", "background_effect": "none", "music_screen": "false", "gaming_screen": "false", "pixel_game": "false"} {
-			if p.C[k] != "" && p.C[k] != v {
+		if a.ID != "classic" {
+			switch p.C["background_fit"] {
+			case "", "original", "contain", "cover", "stretch": // Atlas art already matches the panel.
+			default:
 				return ""
+			}
+			for _, k := range []string{"background_offset_x", "background_offset_y"} {
+				if p.C[k] != "" && p.C[k] != "0" {
+					return ""
+				}
 			}
 		}
 		norm := func(s string) string { return strings.TrimSpace(strings.ReplaceAll(s, "\r\n", "\n")) }
@@ -160,6 +170,7 @@ func displayStart(p Profile, mode string) error {
 		}
 	} else {
 		// An explicit template selection intentionally uses its stock layout.
+		p.MediaOnly = false
 		p.Layout = ""
 		p = db.resolveSensors(p)
 	}

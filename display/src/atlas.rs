@@ -310,7 +310,19 @@ impl Canvas {
         Err("JPEG > 450000".into())
     }
 }
+fn dim_background(rgb: &mut [u8], percent: u8) {
+    if percent == 0 {
+        return;
+    }
+    let light = u16::from(100 - percent.min(100));
+    for channel in rgb {
+        *channel = ((u16::from(*channel) * light + 50) / 100) as u8;
+    }
+}
+
 pub struct Atlas {
+    dim: u8,
+    solid: Color,
     pub full_chroma_y: bool,
     flip: bool,
     movie: Option<Movie>,
@@ -337,6 +349,12 @@ impl Atlas {
             Default::default(),
         )?;
         Ok(Self {
+            dim: std::env::var("TROFEO_STUDIO_DIM")
+                .ok().and_then(|v| v.parse::<u8>().ok()).unwrap_or(0).min(100),
+            solid: std::env::var("TROFEO_STUDIO_COLOR").ok()
+                .and_then(|v| u32::from_str_radix(v.strip_prefix('#')?, 16).ok())
+                .map(|n| [((n >> 16) & 255) as u8, ((n >> 8) & 255) as u8, n as u8])
+                .unwrap_or([7, 16, 30]),
             full_chroma_y: false,
             flip: std::env::var("TROFEO_STUDIO_FLIP").as_deref() == Ok("true"),
             movie,
@@ -367,11 +385,14 @@ impl Atlas {
         let mut image = Canvas {
             rgb: match self.movie.as_mut() {
                 Some(m) => m.background(elapsed)?,
-                None => [7u8, 16, 30].repeat(462 * 1920),
+                None => self.solid.repeat((w * h) as usize),
             },
             w,
             h,
         };
+        if self.movie.is_some() {
+            dim_background(&mut image.rgb, self.dim);
+        }
         image.paint(&self.layout, &self.font, v, fps)?;
         image.jpeg(wire, self.full_chroma_y, self.flip)
     }
@@ -428,6 +449,17 @@ impl Atlas {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn background_brightness_boundaries() {
+        let mut pixels = [0, 100, 255];
+        dim_background(&mut pixels, 0);
+        assert_eq!(pixels, [0, 100, 255]);
+        dim_background(&mut pixels, 50);
+        assert_eq!(pixels, [0, 50, 128]);
+        dim_background(&mut pixels, 100);
+        assert_eq!(pixels, [0, 0, 0]);
+    }
+
     fn blank() -> Canvas {
         Canvas { rgb: vec![0; 400 * 200 * 3], w: 400, h: 200 }
     }

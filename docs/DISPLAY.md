@@ -29,3 +29,15 @@ Studio setzt beim nächsten Start die letzte Ausgabe fort. Ein manueller Stopp b
 Unter **System → Native Displaysteuerung** ist bei laufender Ausgabe **Aktuelle Ausgabe** ausgewählt. **Ausgabe aktualisieren** übernimmt Bildrate und JPEG-Farbunterabtastung. Das LCD behält Layout, Hintergrund, Ausrichtung, Drehung und Sensorzuordnung auch dann, wenn im Editor ein anderes Profil geöffnet ist.
 
 Wähle eine Vorlage ausdrücklich aus, um zur Standardansicht dieser Vorlage zu wechseln. Um ein bearbeitetes Profil oder eine andere Profilausrichtung zu übertragen, verwende **Auf LCD anwenden**.
+
+## Hintergrund ohne Anzeigen
+
+Wähle im Profil ein mitgeliefertes GIF und aktiviere **Nur Hintergrund**.
+Mit **Auf LCD anwenden** blendest du die Ebenen auf dem Display aus.
+Im Editor kannst du sie weiter bearbeiten. Schalte die Option aus und wende
+das Profil erneut an, um die Anzeigen zurückzuholen.
+
+Die Abdunklung wirkt auf das GIF. Text und Messwerte behalten ihre Helligkeit.
+Ohne GIF kannst du eine Hintergrundfarbe wählen. Eigene Importe sind in
+diesem Stand auf die Vorschau beschränkt. Bildrate und JPEG-Einstellungen
+änderst du unter **System** für die laufende Ausgabe.
