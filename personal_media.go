@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
-	"image/draw"
+	imagedraw "image/draw"
 	_ "image/gif"
 	_ "image/jpeg"
 	_ "image/png"
@@ -138,8 +138,8 @@ func mediaBytes(name string, c Config) ([]byte, error) {
 	if hexRE.MatchString(c["background_color"]) {
 		col, _ = strconv.ParseUint(c["background_color"][1:], 16, 24)
 	}
-	draw.Draw(rgba, rgba.Bounds(), image.NewUniform(color.RGBA{R: byte(col >> 16), G: byte(col >> 8), B: byte(col), A: 255}), image.Point{}, draw.Src)
-	draw.Draw(rgba, rgba.Bounds(), img, img.Bounds().Min, draw.Over)
+	imagedraw.Draw(rgba, rgba.Bounds(), image.NewUniform(color.RGBA{R: byte(col >> 16), G: byte(col >> 8), B: byte(col), A: 255}), image.Point{}, imagedraw.Src)
+	imagedraw.Draw(rgba, rgba.Bounds(), img, img.Bounds().Min, imagedraw.Over)
 	data := make([]byte, 20+cfg.Width*cfg.Height*3)
 	copy(data, header)
 	for i, j := 0, 20; i < len(rgba.Pix); i, j = i+4, j+3 {
