@@ -17,6 +17,14 @@
 
 [Install](docs/INSTALL.en.md) · [Display](docs/DISPLAY.en.md) · [Linux](docs/Linux.en.md) · [Desktop](docs/DESKTOP.en.md) · [Profiles](docs/PROFILES.en.md) · [Editor](docs/EDITOR.en.md) · [Sensors](docs/SENSORS.en.md) · [System](docs/SYSTEM.en.md) · [Roadmap](docs/ROADMAP.en.md) · [Build](docs/RELEASE.en.md) · [Tests](docs/TESTING.en.md)
 
+## How is Trofeo Studio working for you?
+
+Thanks for over 190 downloads! What works well on your display? What took a second look? Even a short note helps us improve Studio.
+
+[Share feedback, report a bug or suggest a feature](https://github.com/aproof-git/TrofeoStudio/issues/new/choose)
+
+If something went wrong, include your Studio version, operating system, display model and the steps to reproduce it. For updates, please also tell us your previous version and how you installed Studio. Remove personal details from screenshots and logs before posting them publicly.
+
 ## Downloads and requirements
 
 Open **Assets** in the [latest stable release](https://github.com/aproof-git/TrofeoStudio/releases/latest) and match the end of the filename to your system. The download badge counts downloads across all releases.

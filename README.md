@@ -17,6 +17,14 @@
 
 [Installation](docs/INSTALL.md) · [Display](docs/DISPLAY.md) · [Linux](docs/Linux.md) · [Desktop](docs/DESKTOP.md) · [Profile](docs/PROFILES.md) · [Editor](docs/EDITOR.md) · [Sensoren](docs/SENSORS.md) · [System](docs/SYSTEM.md) · [Roadmap](docs/ROADMAP.md) · [Build](docs/RELEASE.md) · [Tests](docs/TESTING.md)
 
+## Wie läuft Trofeo Studio bei dir?
+
+Danke für über 190 Downloads! Was klappt auf deinem Display schon gut? Wo musstest du zweimal hinschauen? Auch ein kurzer Erfahrungsbericht hilft uns.
+
+[Feedback geben, Fehler melden oder eine Funktion vorschlagen](https://github.com/aproof-git/TrofeoStudio/issues/new/choose)
+
+Bei Problemen helfen uns die Studio-Version, dein Betriebssystem, das Displaymodell und die Schritte zum Nachstellen. Geht es um ein Update, nenne bitte auch die bisherige Version und die Installationsart. Entferne persönliche Daten aus Screenshots und Protokollen, bevor du sie öffentlich teilst.
+
 ## Downloads und Systemanforderungen
 
 Öffne **Assets** in der [aktuellen stabilen Version](https://github.com/aproof-git/TrofeoStudio/releases/latest). Am Ende des Dateinamens erkennst du das Paket für dein System. Die Downloadanzeige zählt die Downloads aller Releases zusammen.
