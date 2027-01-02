@@ -66,7 +66,17 @@ jobs:
           test -s "$setup"
           unzip -tq "$win"
           tar -tzf "$linux" >/dev/null
-          sha256sum "$win" "$setup" "$linux" > SHA256SUMS.txt
+          helpers=()
+          if [[ "$tag" =~ ^v1\.8\.[4-9](-beta\.[1-9][0-9]{0,3})?$ ]]; then
+            helpers=(pulse-update.exe pulse-update)
+            for helper in "${helpers[@]}"; do
+              test -s "$helper"
+              test -f "$helper.sha256"
+              test "$(sha256sum "$helper")" = "$(cat "$helper.sha256")"
+            done
+          fi
+          sha256sum "$win" "$setup" "$linux" "${helpers[@]}" > SHA256SUMS.txt
+          sha256sum --strict -c SHA256SUMS.txt
           flags=()
           title="Trofeo Studio ${tag#v}"
           if [[ "$CHANNEL" == maintenance/1.8 ]]; then
@@ -98,6 +108,6 @@ jobs:
             flags+=(--notes-file pulse.md)
           fi
           if [[ "$CHANNEL" == develop ]]; then flags+=(--prerelease --latest=false); fi
-          gh release create "$tag" "$win" "$setup" "$linux" SHA256SUMS.txt \
+          gh release create "$tag" "$win" "$setup" "$linux" "${helpers[@]}" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
             --title "$title" "${flags[@]}"

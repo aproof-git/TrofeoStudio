@@ -8,11 +8,18 @@ Studio prüft die Ed25519-Signatur mit dem eingebetteten öffentlichen Schlüsse
 
 ## Übergang von 1.8.0 bis 1.8.3
 
+Lade aus dem stabilen Pulse-Release ab 1.8.4 den Helfer für dein System und `SHA256SUMS.txt` herunter. Vergleiche die Prüfsumme vor dem Start mit dem Eintrag für den Helfer.
+
+- Windows x64 · `Get-FileHash .\pulse-update.exe -Algorithm SHA256` in PowerShell. Starte die lokale Datei mit `.\pulse-update.exe`.
+- Linux x86_64 · `sha256sum pulse-update`. Nach dem Abgleich mit `chmod +x pulse-update` ausführbar machen.
+
+Mit `--version` zeigt der Helfer Plattform und Build-Commit offline an. Die Katalogsignatur prüft die angebotenen Studio-Pakete. Sie signiert den Helfer selbst nicht. Solange der signierte Katalog fehlt, steht das Vollpaket im Release zur manuellen Installation bereit.
+
 Das separate Downloadprogramm erwartet die installierte Version und die Installationsart. Beispiel für 1.8.2 unter Windows mit Setup oder portabler Installation und unter Linux:
 
 ```text
-pulse-update.exe 1.8.2 windows
-pulse-update.exe 1.8.2 portable
+.\pulse-update.exe 1.8.2 windows
+.\pulse-update.exe 1.8.2 portable
 ./pulse-update 1.8.2 linux
 ```
 

@@ -16,7 +16,13 @@ func main() {
 		os.Exit(1)
 	}
 }
+var revision = "local"
+
 func run() error {
+	if len(os.Args) == 2 && os.Args[1] == "--version" {
+		fmt.Printf("pulse-update %s/%s %s\n", runtime.GOOS, runtime.GOARCH, revision)
+		return nil
+	}
 	if len(os.Args) == 3 && os.Args[1] == "restore" {
 		return restore(os.Args[2])
 	}
