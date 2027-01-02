@@ -149,7 +149,8 @@ func launchNativeHelper(p Profile, args []string) error {
 }
 func setDisplayRotation(cmd *exec.Cmd, p Profile) {
 	// Set an explicit value on this child only, including after a service restart.
-	cmd.Env = append(cmd.Environ(), fmt.Sprintf("TROFEO_STUDIO_FLIP=%t", p.C["flip"] == "true"))
+	cmd.Env = append(cmd.Environ(), fmt.Sprintf("TROFEO_STUDIO_FLIP=%t", p.C["flip"] == "true"),
+		"TROFEO_STUDIO_DIM="+p.C["background_dim"], "TROFEO_STUDIO_COLOR="+p.C["background_color"])
 }
 
 func launchDisplay(cmd *exec.Cmd, p Profile, label string) error {

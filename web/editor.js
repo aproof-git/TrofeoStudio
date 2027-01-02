@@ -395,7 +395,7 @@ function paint() {
       '-',
       ' ',
     )
-    m.style.opacity = 1 - (+c.background_dim || 0) / 100
+    m.style.filter = 'brightness(' + (100 - Math.max(0, Math.min(100, +c.background_dim || 0))) + '%)'
     m.style.transform =
       'translate(' +
       ((+c.background_offset_x || 0) * w) / (portrait ? 462 : 1920) +
@@ -405,6 +405,7 @@ function paint() {
   }
   l.replaceChildren()
   l.style.display = 'block'
+  if (p.MediaOnly && c.layout === 'custom' && tab !== 1) return
   let scale = Math.min(w, h) / 462
   if (c.layout === 'tiles') {
     let rows = (c.tiles || '').split('|')
