@@ -63,91 +63,16 @@ function editor() {
     })
     button.setAttribute('aria-pressed',String(expert===expertMode))
   }
-  if(!expertMode){
-    if(p.C.layout==='custom')return simplePanel(d)
-    if(p.C.layout!=='tiles'){
-      note(d,say('Für feste Layouts stehen im Expertenmodus weitere Optionen bereit.','Switch to Expert for fixed layouts.'))
-      return
-    }
-  }
-  if(expertMode)cfg(d, 'layout')
-  let presets = Object.keys(D.Builtins)
-    .filter((k) => !k.endsWith('.portrait'))
-    .sort()
-  if (expertMode && presets.length) {
-    let load = row(d)
-    load.style.marginTop = '12px'
-    let pick = select(
-      load,
-      presets,
-      presets.includes(p.C.layout) ? p.C.layout : 'halo',
-      () => {},
-    )
-    btn(load, tr('Als Ebenen laden'), () => {
-      if (p.Layout && !confirm(tr('Ebenen im Entwurf ersetzen?'))) return
-      p.C.layout = 'custom'
-      p.Layout =
-        D.Builtins[
-          pick.value + (p.C.orientation === 'portrait' ? '.portrait' : '')
-        ] || D.Builtins[pick.value]
-      sel = -1
-      mark()
-      view()
-    })
-  }
-  if (p.C.layout === 'tiles') {
-    note(d, tr('Komma trennt Spalten, | beginnt eine neue Zeile.'))
-    cfg(d, 'tiles')
-    let rows =
-      p.C.tiles?.split('|').map((s) => s.split(',').map((x) => x.trim())) || []
-    function sync() {
-      p.C.tiles = rows.map((r) => r.join(', ')).join(' | ')
-      mark()
-      view()
-    }
-    rows.forEach((ls, i) => {
-      let r = row(d)
-      r.style.marginTop = '9px'
-      ls.forEach((x, j) =>
-        select(
-          r,
-          [tr('– entfernen –'), ...S.tiles, ...S.tiles.map((n) => n + ':ring'), x],
-          x,
-          (v) => {
-            if (v.startsWith('–')) ls.splice(j, 1)
-            else ls[j] = v
-            if (!ls.length) rows.splice(i, 1)
-            sync()
-          },
-        ),
-      )
-      btn(r, '＋', () => {
-        ls.push('cpu')
-        sync()
-      })
-    })
-    btn(d, tr('＋ Zeile'), () => {
-      rows.push(['cpu', 'gpu'])
-      sync()
-    })
-    group(
-      card(tr('Kacheldesign')),
-      'tiles_opacity tiles_radius tiles_gap tiles_theme tiles_font tiles_color tiles_text_color tiles_bg tiles_bg_dim tiles_rpm tiles_fan_max tiles_bar_color',
-    )
+  if (p.C.layout!=='custom') {
+    note(d,say('Älteres Layout. Öffne eine native Vorlage als neues Profil.','Legacy layout. Open a native template as a new profile.'))
     return
   }
-  if (p.C.layout !== 'custom') {
-    note(
-      d,
-      tr('Die Anordnung ist in diesem Trofeo-Layout festgelegt. Für freie Ebenen „custom“ wählen.'),
-    )
-    return
-  }
+  if (!expertMode) return simplePanel(d)
   spectrumControl(d)
-  let list = elements()
+  let list = elements().filter(e=>e.kind!=='spectrum')
   if (!list.some((e) => e.i === sel)) sel = list[0]?.i ?? -1
   let r = row(d),
-    kind = select(r, kinds, 'text', () => {})
+    kind = select(r, ['text','bar','ring','rect'], 'text', () => {})
   r.style.margin = '12px 0'
   btn(
     r,
@@ -226,7 +151,7 @@ function editor() {
     btn(r, tr('Entfernen'), () => edit('del'))
     let box = card(tr('Eigenschaften · ') + e.kind)
     function prop(g, k) {
-      let choices = S.props[k] || [],
+      let choices = k==='value' ? readings().map(x=>x[0]).filter(k=>k!=='fps') : S.props[k] || [],
         range = S.ranges[k]
       if (k === 'file') choices = D.Media.filter((x) => !x.endsWith('.mp4'))
       let a = field(
@@ -248,30 +173,15 @@ function editor() {
       }
       return a
     }
-    let keys = new Set([
-      'x',
-      'y',
-      'w',
-      'h',
-      'anchor',
-      'opacity',
-      'color',
-      ...Object.keys(v),
-    ])
     if (e.kind === 'text' || e.kind === 'ring') {
-      keys.add('text')
-      keys.add('size')
-      keys.add('weight')
-      keys.add('font')
       let txt = prop(box, 'text'),
         r = row(box)
       r.style.margin = '10px 0'
       let a = select(
         r,
         [
-          ...S.placeholders.map((k) => '{' + k + '}'),
-          ...D.Columns.flatMap((k) => ['@' + k + '@', '@MAX' + k + '@']),
-          '@STATUS@',
+          ...nativeTokens.map(k=>'{'+k+'}'),
+          ...nativeSensors.map(k=>'@'+k+'@'),
         ],
         '{cpu}',
         () => {},
@@ -282,14 +192,9 @@ function editor() {
         txt.focus()
       })
     }
-    if (e.kind === 'spectrum')
-      'style shape gap bars sym color2 flow flip band channel'
-        .split(' ')
-        .forEach((k) => keys.add(k))
-    let g = grid(box)
-    for (let k of keys) if (k !== 'text') prop(g, k)
-    let more = grid(fold(box, tr('Weitere Eigenschaften')))
-    for (let k of Object.keys(S.props)) if (!keys.has(k)) prop(more, k)
+    const g=grid(box)
+    const fields={text:['x','y','w','anchor','size','color','opacity'],bar:['x','y','w','h','value','color','back'],rect:['x','y','w','h','color','opacity'],ring:['x','y','w','h','value','color','back','thick','opacity']}
+    for(const k of fields[e.kind]||[])prop(g,k)
   }
   let f = fold(body, tr('Layout-Quelltext · .layout'))
   let raw = el('textarea', f)
@@ -376,8 +281,27 @@ function paint() {
       m.src = url(lastBG)
     }
   }
+  const movable=tab===2 && importedImage(c.background)
+  s.style.cursor=movable?'move':''
+  s.style.touchAction=movable?'none':''
+  s.onpointerdown=movable?ev=>{
+    if(ev.button!==0)return
+    ev.preventDefault()
+    const draft=p, x=+c.background_offset_x||0,y=+c.background_offset_y||0
+    const scale=(portrait?462:1920)/w
+    const limit=v=>String(Math.max(-2000,Math.min(2000,Math.round(v))))
+    s.setPointerCapture(ev.pointerId)
+    s.onpointermove=t=>{
+      if(draft!==p||tab!==2||t.pointerId!==ev.pointerId)return
+      c.background_offset_x=limit(x+(t.clientX-ev.clientX)*scale)
+      c.background_offset_y=limit(y+(t.clientY-ev.clientY)*scale)
+      mark()
+    }
+    s.onlostpointercapture=()=>{s.onpointermove=null}
+  }:null
   let m = bg.firstChild
   if (m) {
+    const bundled=c.background.startsWith('BG/Atlas/')
     // Match the native renderer's 1:1 image fit in a scaled preview.
     const nativeSize = c.background_fit === 'original' && m.naturalWidth
     const pos = c.background_position || 'center'
@@ -398,9 +322,9 @@ function paint() {
     m.style.filter = 'brightness(' + (100 - Math.max(0, Math.min(100, +c.background_dim || 0))) + '%)'
     m.style.transform =
       'translate(' +
-      ((+c.background_offset_x || 0) * w) / (portrait ? 462 : 1920) +
+      ((bundled?0:+c.background_offset_x || 0) * w) / (portrait ? 462 : 1920) +
       'px,' +
-      ((+c.background_offset_y || 0) * h) / (portrait ? 1920 : 462) +
+      ((bundled?0:+c.background_offset_y || 0) * h) / (portrait ? 1920 : 462) +
       'px)'
   }
   l.replaceChildren()
@@ -581,6 +505,9 @@ new ResizeObserver(paint).observe($('#stage'))
 fetch('schema.json')
   .then((r) => r.json())
   .then((x) => {
-    S = x
+    const keep=(obj,allowed)=>Object.fromEntries(Object.entries(obj).filter(([k])=>allowed.includes(k)))
+    const props=['x','y','w','h','color','back','size','anchor','thick','opacity','text','value']
+    S = {fields:keep(x.fields,nativeParams),props:keep(x.props,props),ranges:keep(x.ranges,props)}
+    S.props.value=readings().map(([k])=>k)
     return init()
   })

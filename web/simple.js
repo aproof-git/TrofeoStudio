@@ -41,15 +41,17 @@ function simpleLayers() {
     const hidden = line.startsWith(hiddenPrefix)
     const e = parse(hidden ? line.slice(hiddenPrefix.length) : line,i)
     return e && {...e,hidden}
-  }).filter(Boolean)
+  }).filter(e=>e && e.kind!=='spectrum')
 }
+const nativeSensors=['CCD','HOT','VRAM','PUMP','RAD','REAR','TOP','GPU1','GPU2','DIMM1','DIMM2','SSD1','SSD2','DELTA']
+const nativeTokens=['cpu','gpu','ram','cpu_temp','gpu_temp','cpu_power','gpu_power','ram_used','cpu_freq','cpu_mhz','gpu_hotspot','time_short','date']
 function readings() {
   return [
     ['cpu_temp','CPU · '+say('Temperatur','Temperature')],
     ['gpu_temp','GPU · '+say('Temperatur','Temperature')],
     ['gpu_hotspot','GPU · Hotspot'],['cpu_power','CPU · Watt'],['gpu_power','GPU · Watt'],
     ['cpu','CPU · '+say('Auslastung','Load')],['gpu','GPU · '+say('Auslastung','Load')],
-    ['ram','RAM'],['fps','FPS'],['cpu_mhz','CPU · MHz'],
+    ['ram','RAM'],['cpu_mhz','CPU · MHz'],
   ]
 }
 function options(parent,title,pairs,value,fn) {
@@ -78,13 +80,9 @@ function pickElement() {
   tile(say('Ring','Ring'),'◔ 65%',insert('ring',{w:wide?'7':'32',h:wide?'29':'7.7'}))
   tile(say('Uhrzeit','Clock'),'21:07',insert('text',{text:'{time_short}'}))
   tile(say('Datum','Date'),'31.12.',insert('text',{text:'{date}'}))
-  tile(say('Spektrum','Spectrum'),'▂▅▇▃▆▂',insert('spectrum',{h:wide?'26':'8'}))
   tile(say('Fläche','Rectangle'),'▬',insert('rect',{h:wide?'18':'6'}))
   tile(say('Trennlinie','Divider'),'────',insert('rect',{color:'#65F0CD',h:wide?'0.65':'0.16'}))
-  const images=stillImages()
-  if(images.length) tile(say('Bild','Image'),'▧',insert('image',{file:images[0],h:wide?'32':'12'}))
   tile(say('Medien & Animation','Media & animation'),'▷ GIF',()=>{tab=2;view()})
-  note(picker,say('Bilder zuerst unter Medien laden. GIF und Video laufen als Hintergrund.','Load images in Media first. GIFs and videos play as backgrounds.'))
 }
 function stillImages(){return D.Media.filter(n=>/\.(png|jpe?g|webp|bmp)$/i.test(n))}
 function addSimple(kind,props,copy) {
@@ -160,7 +158,7 @@ function simplePanel(d) {
   function set(k,value,group){remember(group);v[k]=String(value);change(e)}
   if(e.kind==='text'||e.kind==='ring'){
     const txt=field(box,'Text',v.text||'',value=>set('text',value,txt))
-    const pairs=[['',say('Messwert einfügen …','Insert reading …')],...readings(),['time_short',say('Uhrzeit','Clock')],['date',say('Datum','Date')],...D.Columns.map(c=>['@'+c+'@',c])]
+    const pairs=[['',say('Messwert einfügen …','Insert reading …')],...readings(),['time_short',say('Uhrzeit','Clock')],['date',say('Datum','Date')],...nativeSensors.map(c=>['@'+c+'@',c])]
     const n=options(box,say('Live-Wert','Live value'),pairs,'',value=>{
       if(!value)return
       const token=value.startsWith('@')?value:'{'+value+'}'
@@ -184,10 +182,10 @@ function simplePanel(d) {
     n.type='range';n.min=k==='opacity'?0:1;n.max=max;n.value=v[k]??defaultValue
     n.oninput=()=>set(k,n.value,n)
   }
-  if(['text','ring'].includes(e.kind))slider('size',say('Schriftgröße','Font size'),3,80)
+  if(e.kind==='text')slider('size',say('Schriftgröße','Font size'),3,80)
   slider('w',say('Breite','Width'),20,100)
   if(e.kind!=='text')slider('h',say('Höhe','Height'),4,100)
-  slider('opacity',say('Deckkraft','Opacity'),100,100)
+  if(e.kind!=='bar')slider('opacity',say('Deckkraft','Opacity'),100,100)
   if(e.kind!=='image'){
     const col=el('input',el('label',g,say('Farbe','Color'),'easy-field'))
     col.type='color';col.value=/^#[\da-f]{6}$/i.test(v.color)?v.color:'#ffffff'
