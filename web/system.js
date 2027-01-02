@@ -190,7 +190,7 @@ function nativeDisplayCard(t) {
   if (!D.NativeDisplay?.Available) return
   const box = card(t('Native Displaysteuerung','Native display control') + ' · 9.16')
   box.id = 'native-display'
-  note(box, t('Die Ausgabe nutzt die gewählte Atlas-Vorlage und die Sensorzuordnung des aktuellen Profils. Editoränderungen und Audio bleiben außen vor.','Output uses the selected Atlas template and the current profile’s sensor mappings. Editor changes and audio are excluded.'))
+  note(box, t('„Aktuelle Ausgabe“ behält Layout, Ausrichtung und Sensoren bei. Für ein anderes Profil nutze „Auf LCD anwenden“. Eine gewählte Vorlage ersetzt das Layout.', '“Current output” keeps the layout, orientation and sensors. Use “Apply to LCD” for a different profile. Choosing a template replaces the layout.'))
   if (D.NativeDisplay.Service) note(box,t('Nativer Dienst · Läuft unabhängig von Studio bis zum Stopp.','Native service · Runs independently until stopped.'))
   const fields = grid(box)
   function pick(title, options, value) {
@@ -200,10 +200,25 @@ function nativeDisplayCard(t) {
     if (value && options.some(([id]) => id === value)) sel.value = value
     return sel
   }
-  const design = pick(t('Vorlage','Template'), D.Atlas.map(a => [a.ID, a.ID === 'duel' ? t('Duell','Duel') : a.Profile.Name]),p.ID.replace(/^atlas-/, ''))
+  const choices = D.Atlas.map(a => [a.ID, a.ID === 'duel' ? t('Duell','Duel') : a.Profile.Name])
+  const design = pick(t('Vorlage','Template'), [
+    ['',t('Vorlage wählen','Choose a template')],
+    ['current',t('Aktuelle Ausgabe','Current output')], ...choices
+  ])
   const orientation = pick(t('Ausrichtung','Orientation'),[['portrait',tr('Hochformat')],['landscape',tr('Querformat')]], p.C.orientation)
   const rate = pick(t('Bildrate','Frame rate'),[['24','24 FPS'],['30',t('30 FPS · experimentell','30 FPS · experimental')]])
   const chroma = pick('JPEG · Q75',[['420','4:2:0'],['422','4:2:2']])
+  let running
+  function selectOutput(state) {
+    running = !!state.Running
+    design.options[1].disabled = !running
+    const id = p.ID.replace(/^atlas-/, '')
+    design.value = running ? 'current' : choices.some(([key]) => key === id) ? id : ''
+    if (state.Output) {
+      rate.value = state.Output.FPS
+      chroma.value = state.Output.Chroma
+    }
+  }
   const controls = row(box)
   const start = btn(controls,D.NativeDisplay.Service ? t('Displaydienst starten','Start display service') : t('Native Ausgabe starten','Start native output'),()=>change(true),'primary')
   const stop = btn(controls,D.NativeDisplay.Service ? t('Displaydienst stoppen','Stop display service') : t('Ausgabe stoppen','Stop output'),()=>change(false))
@@ -212,7 +227,11 @@ function nativeDisplayCard(t) {
   function show(state) {
     D.NativeDisplay = state
     fields.inert = busy
-    start.disabled = busy
+    if (running !== !!state.Running) selectOutput(state)
+    const keep = design.value === 'current'
+    orientation.disabled = keep
+    if (keep && state.Output) orientation.value = state.Output.Orientation
+    start.disabled = busy || !design.value || (keep && !state.Output)
     if (state.Running) start.textContent=t('Ausgabe aktualisieren','Update output')
     else start.textContent=state.Service?t('Displaydienst starten','Start display service'):t('Native Ausgabe starten','Start native output')
     stop.disabled = busy || !state.Running
@@ -226,12 +245,15 @@ function nativeDisplayCard(t) {
     pending = busy = true
     show(D.NativeDisplay)
     try {
-      const Mode = [design,orientation,rate,chroma].map(s=>s.value).join('/')
-      D.NativeDisplay = await api(on?'displayStart':'displayStop',on?{Mode,P:p,Version:D.DB.Version}:{})
+      const keep = design.value === 'current'
+      const Mode = [design.value,keep ? 'keep' : orientation.value,rate.value,chroma.value].join('/')
+      D.NativeDisplay = await api(on?'displayStart':'displayStop',on?{Mode,P:keep ? {} : p,Version:D.DB.Version}:{})
       if (on) D.Driver = false
+      selectOutput(D.NativeDisplay)
     } catch (e) { msg(e.message,true) }
     finally { pending = busy = false; show(D.NativeDisplay) }
   }
+  design.onchange = () => show(D.NativeDisplay)
   show(D.NativeDisplay)
   box.refreshNative = show
 }

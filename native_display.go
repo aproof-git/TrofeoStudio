@@ -60,6 +60,11 @@ func displayStatus() map[string]any {
 			result["Label"] = d.label
 		}
 	}
+	if result["Running"] == true {
+		if _, args, err := parseServiceRequest(resumeRequest()); err == nil {
+			result["Output"] = map[string]string{"Orientation": args[2], "FPS": args[5], "Chroma": args[6]}
+		}
+	}
 	return result
 }
 func displayActive() bool { return displayStatus()["Running"].(bool) }
@@ -144,7 +149,8 @@ func launchNativeHelper(p Profile, args []string) error {
 }
 func setDisplayRotation(cmd *exec.Cmd, p Profile) {
 	// Set an explicit value on this child only, including after a service restart.
-	cmd.Env = append(cmd.Environ(), fmt.Sprintf("TROFEO_STUDIO_FLIP=%t", p.C["flip"] == "true"))
+	cmd.Env = append(cmd.Environ(), fmt.Sprintf("TROFEO_STUDIO_FLIP=%t", p.C["flip"] == "true"),
+		"TROFEO_STUDIO_DIM="+p.C["background_dim"], "TROFEO_STUDIO_COLOR="+p.C["background_color"])
 }
 
 func launchDisplay(cmd *exec.Cmd, p Profile, label string) error {

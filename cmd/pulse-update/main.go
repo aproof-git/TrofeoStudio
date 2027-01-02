@@ -1,4 +1,4 @@
-// Download bridge for installations predating the Update Center. No installation.
+// Download bridge for installations predating the Update Center. Installation is opt-in.
 package main
 
 import (
@@ -16,11 +16,25 @@ func main() {
 		os.Exit(1)
 	}
 }
+var revision = "local"
+
 func run() error {
-	if len(os.Args) != 3 {
-		return fmt.Errorf("pulse-update 1.8.[0-3] windows|portable|linux")
+	if len(os.Args) == 2 && os.Args[1] == "--version" {
+		fmt.Printf("pulse-update %s/%s %s\n", runtime.GOOS, runtime.GOARCH, revision)
+		return nil
+	}
+	if len(os.Args) == 3 && os.Args[1] == "restore" {
+		return restore(os.Args[2])
+	}
+	install := len(os.Args) == 4 && os.Args[3] == "--install"
+	if !install && len(os.Args) != 3 {
+		return fmt.Errorf("pulse-update 1.8.[0-3] windows|portable|linux|linux-portable [--install] | restore BACKUP")
 	}
 	current, target := os.Args[1], os.Args[2]
+	mode := target
+	if target == "linux-portable" {
+		target = "linux"
+	}
 	switch current {
 	case "1.8.0", "1.8.1", "1.8.2", "1.8.3":
 	default:
@@ -51,6 +65,9 @@ func run() error {
 	r, e = updates.Run(ctx, current, "stable", target, r.Review, root)
 	if e == nil {
 		fmt.Println("Verified / Geprüft:", r.Path)
+		if install {
+			return installUpdate(mode, r)
+		}
 	}
 	return e
 }

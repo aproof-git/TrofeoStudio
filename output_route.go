@@ -13,7 +13,10 @@ func routeMode(p Profile, edited bool) string {
 		return ""
 	}
 	o := p.C["orientation"]
-	if (o != "portrait" && o != "landscape") || (p.C["flip"] != "" && p.C["flip"] != "true" && p.C["flip"] != "false") || p.ShowSpectrum || p.C["layout"] != "custom" {
+	if (o != "portrait" && o != "landscape") || (p.C["flip"] != "" && p.C["flip"] != "true" && p.C["flip"] != "false") || (p.ShowSpectrum && !p.MediaOnly) || p.C["layout"] != "custom" {
+		return ""
+	}
+	if !validMediaSettings(p.C) || (p.MediaOnly && p.C["background"] == "") {
 		return ""
 	}
 	choices := gallery
@@ -28,9 +31,16 @@ func routeMode(p Profile, edited bool) string {
 		if o == "landscape" {
 			suffix = ".wide.layout"
 		}
-		for k, v := range map[string]string{"background_dim": "0", "background_fit": "contain", "background_offset_x": "0", "background_offset_y": "0", "background_position": "center", "background_effect": "none", "music_screen": "false", "gaming_screen": "false", "pixel_game": "false"} {
-			if p.C[k] != "" && p.C[k] != v {
+		if a.ID != "classic" {
+			switch p.C["background_fit"] {
+			case "", "original", "contain", "cover", "stretch": // Atlas art already matches the panel.
+			default:
 				return ""
+			}
+			for _, k := range []string{"background_offset_x", "background_offset_y"} {
+				if p.C[k] != "" && p.C[k] != "0" {
+					return ""
+				}
 			}
 		}
 		norm := func(s string) string { return strings.TrimSpace(strings.ReplaceAll(s, "\r\n", "\n")) }
@@ -149,8 +159,22 @@ func switchNative(p Profile, mode string) (string, string, error) {
 	return req, previous, nil
 }
 func displayStart(p Profile, mode string) error {
-	p.Layout = ""
-	req, previous, e := switchNative(db.resolveSensors(p), mode)
+	if strings.HasPrefix(mode, "current/") {
+		if !displayActive() {
+			return fmt.Errorf("Ausgabe nicht mehr aktiv / Output is no longer active")
+		}
+		var err error
+		p, mode, err = refreshDisplayOptions(resumeRequest(), mode)
+		if err != nil {
+			return err
+		}
+	} else {
+		// An explicit template selection intentionally uses its stock layout.
+		p.MediaOnly = false
+		p.Layout = ""
+		p = db.resolveSensors(p)
+	}
+	req, previous, e := switchNative(p, mode)
 	if e != nil {
 		return e
 	}
@@ -161,4 +185,30 @@ func displayStart(p Profile, mode string) error {
 		return restoreOutput(previous, e)
 	}
 	return nil
+}
+
+// Reuse the exact applied layout and resolved sensors, even when the editor
+// has since opened another profile. Only transport settings may change.
+func refreshDisplayOptions(request, mode string) (Profile, string, error) {
+	p, args, err := parseServiceRequest(request)
+	parts := strings.Split(mode, "/")
+	if err != nil || len(parts) != 4 || parts[0] != "current" || parts[1] != "keep" {
+		return Profile{}, "", fmt.Errorf("LCD-Profil erneut anwenden / Reapply the LCD profile")
+	}
+	id := ""
+	if args[3] == "Classic" {
+		id = "classic"
+	} else {
+		for _, design := range gallery {
+			if design.Name == args[3] {
+				id = design.ID
+				break
+			}
+		}
+	}
+	next := strings.Join([]string{id, args[2], parts[2], parts[3]}, "/")
+	if _, err := displayOptions(next); err != nil {
+		return Profile{}, "", err
+	}
+	return p, next, nil
 }

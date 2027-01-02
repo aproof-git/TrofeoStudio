@@ -23,6 +23,7 @@ type Profile struct {
 	Other                 *Variant
 	ShowSpectrum          bool `json:",omitempty"`
 	LocalActivation       bool `json:",omitempty"`
+	MediaOnly             bool `json:",omitempty"`
 }
 type DB struct {
 	NativeResume   string                    `json:",omitempty"`
@@ -100,7 +101,7 @@ perf_log=false`)
 			c["lhm"] = "true"
 			c["lhm_url"] = "hwmon"
 		}
-		list = append(list, Profile{id, []string{"Duel", "Apex", "Prism", "Focus", "Original", "Mood Gaming", "Mood Focus", "Thermal", "Horizon Pro", "Neon"}[i], l, "", c, map[string]string{}, false, opt.WarnC, wide(id), false, false})
+		list = append(list, Profile{id, []string{"Duel", "Apex", "Prism", "Focus", "Original", "Mood Gaming", "Mood Focus", "Thermal", "Horizon Pro", "Neon"}[i], l, "", c, map[string]string{}, false, opt.WarnC, wide(id), false, false, false})
 	}
 	return list
 }
@@ -244,6 +245,10 @@ func validate(p Profile) error {
 // The draft retains hidden layers. Freeze only the active copy so live
 // updates and recovery replay exactly what the user applied.
 func (p Profile) outputLayout() string {
+	if p.MediaOnly && p.C["layout"] == "custom" {
+		// A non-empty transparent layer prevents the player's stock layout fallback.
+		return "rect x=0 y=0 w=1 h=1 color=#000000 opacity=0"
+	}
 	if p.ShowSpectrum || p.C["layout"] != "custom" {
 		return p.Layout
 	}
