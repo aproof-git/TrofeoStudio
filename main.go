@@ -308,7 +308,7 @@ func verifiedDisplay() (string, error) {
 }
 func verifyDriver() error { _, e := verifiedDisplay(); return e }
 func unsupported() error {
-	return fmt.Errorf("Bitte Bild oder GIF und native Ebenen prüfen / Check image or GIF and native layers")
+	return fmt.Errorf("LCD-Profil nicht unterstützt. Bitte Hintergrund und Ebenen prüfen. / Unsupported LCD profile. Check the background and layers.")
 }
 func preview(p Profile, mode string) ([]byte, error) {
 	args, e := displayOptions(nativeMode(p))
