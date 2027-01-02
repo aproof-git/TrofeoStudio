@@ -12,7 +12,7 @@ Sichere vor dem Update den Datenordner. Beende die bisherige LCD-Ausgabe und dea
 
 Unter **System** startet die gewählte Standardvorlage mit der aktuellen Sensorzuordnung. Für eigene Ebenen verwende **Auf LCD anwenden**. Die Auswahl 24 oder 30 FPS ist ein Zielwert. Der angezeigte USB-Durchsatz misst die übertragenen Bilder pro Sekunde, nicht die Bildwiederholfrequenz des Panels.
 
-Die LCD-Ausgabe unterstützt die mitgelieferten GIF-Paare und einfache Layouts mit Text, Rechtecken, Balken und Ringen. Eigene Mediendateien, das Audiospektrum, Spiele- und Musikbildschirme sowie ältere Kachel-Layouts lassen sich in dieser Version nicht an das LCD senden. Vorhandene Entwürfe bleiben erhalten.
+Die LCD-Ausgabe unterstützt die mitgelieferten GIF-Paare und einfache Layouts mit Text, Rechtecken, Balken und Ringen. Das Audiospektrum, Spiele- und Musikbildschirme sowie ältere Kachel-Layouts lassen sich in dieser Version nicht an das LCD senden. Vorhandene Entwürfe bleiben erhalten.
 
 Verwende 462 × 1920 oder 1920 × 462, Skalierung contain, keine Effekte, Versatz und Abdunklung null.
 
@@ -32,12 +32,19 @@ Wähle eine Vorlage ausdrücklich aus, um zur Standardansicht dieser Vorlage zu 
 
 ## Hintergrund ohne Anzeigen
 
-Wähle im Profil ein mitgeliefertes GIF und aktiviere **Nur Hintergrund**.
+Wähle im Profil ein Bild oder GIF und aktiviere **Nur Hintergrund**.
 Mit **Auf LCD anwenden** blendest du die Ebenen auf dem Display aus.
 Im Editor kannst du sie weiter bearbeiten. Schalte die Option aus und wende
 das Profil erneut an, um die Anzeigen zurückzuholen.
 
 Die Abdunklung wirkt auf das GIF. Text und Messwerte behalten ihre Helligkeit.
-Ohne GIF kannst du eine Hintergrundfarbe wählen. Eigene Importe sind in
-diesem Stand auf die Vorschau beschränkt. Bildrate und JPEG-Einstellungen
+Ohne GIF kannst du eine Hintergrundfarbe wählen. Bildrate und JPEG-Einstellungen
 änderst du unter **System** für die laufende Ausgabe.
+
+## Eigene Medien
+
+Ziehe eine Datei unter **Medien** in das Ablagefeld oder wähle **Importieren**. Wähle Einpassen oder Ausfüllen und verschiebe das Bild in der Vorschau. Klicke auf **Auf LCD anwenden**. GIFs laufen in einer Schleife. Beim Import wandelt Studio statische WebP-Dateien in PNG um. Ältere WebP-Dateien bitte für die LCD-Ausgabe erneut importieren.
+
+GIFs dürfen bis zu 4.194.304 Pixel enthalten, PNG und JPEG bis zu 16.777.216 Pixel. Die maximale Seitenlänge beträgt 8192 Pixel, die Dateigröße höchstens 64 MiB. Lass die importierte Kopie für Neustarts in der Bibliothek. Der Renderer erhält das Bild beim Start einmalig über die lokale Loopback-Verbindung. Der installierte Dienst kann nach dem Schließen von Studio weiterspielen.
+
+**Parameter** zeigt native Display- und Sensoreinstellungen. Im Editor stehen Text, Rechteck, Balken und Ring zur Verfügung. Ältere Felder bleiben in gespeicherten Profilen erhalten. Animiertes WebP und Videos werden nicht unterstützt.

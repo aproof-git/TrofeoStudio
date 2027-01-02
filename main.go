@@ -308,7 +308,7 @@ func verifiedDisplay() (string, error) {
 }
 func verifyDriver() error { _, e := verifiedDisplay(); return e }
 func unsupported() error {
-	return fmt.Errorf("Dieses Profil benötigt einen Atlas-Hintergrund oder eine einfarbige Fläche und native Ebenen ohne Spektrum / Unsupported LCD profile. Use Atlas artwork or a plain background and native layers without spectrum.")
+	return fmt.Errorf("LCD-Profil nicht unterstützt. Bitte Hintergrund und Ebenen prüfen. / Unsupported LCD profile. Check the background and layers.")
 }
 func preview(p Profile, mode string) ([]byte, error) {
 	args, e := displayOptions(nativeMode(p))
@@ -328,7 +328,12 @@ func preview(p Profile, mode string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, path, "studio-preview", args[2], args[3], args[4], file)
-	setDisplayRotation(cmd,p)
+	closeMedia, err := prepareMedia(&p, p.C["background"])
+	if err != nil {
+		return nil, err
+	}
+	defer closeMedia()
+	setDisplayRotation(cmd, p)
 	cmd.Stdin = strings.NewReader(p.outputLayout())
 	if b, e := cmd.CombinedOutput(); e != nil {
 		return nil, fmt.Errorf("LCD: %w %s", e, b)

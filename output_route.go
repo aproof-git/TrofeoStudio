@@ -20,7 +20,7 @@ func routeMode(p Profile, edited bool) string {
 		return ""
 	}
 	choices := gallery
-	if edited && p.C["background"] == "" {
+	if edited && (p.C["background"] == "" || (personalFile(p.C["background"]) && mediaOK(p.C["background"]))) {
 		choices = []atlasEntry{{ID: "classic", Name: "Classic"}}
 	}
 	for _, a := range choices {
@@ -37,11 +37,7 @@ func routeMode(p Profile, edited bool) string {
 			default:
 				return ""
 			}
-			for _, k := range []string{"background_offset_x", "background_offset_y"} {
-				if p.C[k] != "" && p.C[k] != "0" {
-					return ""
-				}
-			}
+			// Bundled artwork always fills the physical panel.
 		}
 		norm := func(s string) string { return strings.TrimSpace(strings.ReplaceAll(s, "\r\n", "\n")) }
 		expected := Profile{Layout: templateText("atlas/" + a.ID + suffix), C: p.C}
@@ -86,8 +82,17 @@ func runRequest(req string) error {
 	if e != nil {
 		return e
 	}
+	closeMedia, err := prepareMedia(&p, p.C[sourceKey])
+	if err != nil {
+		return err
+	}
+	defer closeMedia()
 	if installedDisplay() {
-		return serviceStart(req)
+		wire, err := wireMedia(req, p.C)
+		if err != nil {
+			return err
+		}
+		return serviceStart(wire)
 	}
 	return launchNativeHelper(p, args)
 }

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -34,6 +35,7 @@ func serviceRequest(mode string, p Profile) (string, error) {
 			r.C[k] = p.C[k]
 		}
 	}
+	rememberMedia(&r, p)
 	b, e := json.Marshal(r)
 	if e != nil || len(b) > 12000 {
 		return "", fmt.Errorf("Sensorzuordnung zu groß / Sensor mapping too large")
@@ -51,6 +53,12 @@ func parseServiceRequest(arg string) (Profile, []string, error) {
 		if err := validateEndpoint(p); err != nil {
 			return Profile{}, nil, err
 		}
+	}
+	if name := p.C[sourceKey]; name != "" {
+		if !personalFile(name) || !strings.HasPrefix(r.Mode, "classic/") {
+			return Profile{}, nil, fmt.Errorf("invalid media reference")
+		}
+		p.C["background"] = name
 	}
 	args, err := displayOptions(r.Mode)
 	return p, args, err

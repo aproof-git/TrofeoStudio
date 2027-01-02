@@ -320,7 +320,11 @@ fn dim_background(rgb: &mut [u8], percent: u8) {
     }
 }
 
+#[path = "personal.rs"]
+mod personal;
+
 pub struct Atlas {
+    personal: Option<personal::Personal>,
     dim: u8,
     solid: Color,
     pub full_chroma_y: bool,
@@ -349,6 +353,7 @@ impl Atlas {
             Default::default(),
         )?;
         Ok(Self {
+            personal: if name == "Classic" { personal::Personal::receive(vertical)? } else { None },
             dim: std::env::var("TROFEO_STUDIO_DIM")
                 .ok().and_then(|v| v.parse::<u8>().ok()).unwrap_or(0).min(100),
             solid: std::env::var("TROFEO_STUDIO_COLOR").ok()
@@ -385,12 +390,13 @@ impl Atlas {
         let mut image = Canvas {
             rgb: match self.movie.as_mut() {
                 Some(m) => m.background(elapsed)?,
+                None if self.personal.is_some() => self.personal.as_mut().unwrap().frame(elapsed, self.solid)?,
                 None => self.solid.repeat((w * h) as usize),
             },
             w,
             h,
         };
-        if self.movie.is_some() {
+        if self.movie.is_some() || self.personal.is_some() {
             dim_background(&mut image.rgb, self.dim);
         }
         image.paint(&self.layout, &self.font, v, fps)?;

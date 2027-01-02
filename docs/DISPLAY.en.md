@@ -12,7 +12,7 @@ Open **Setup**, select the sensor source and check assignments. Open a template,
 
 Under **System**, start a stock template with current sensor mappings. For custom layers use **Apply to LCD**. 24 or 30 FPS is a target. USB throughput measures transmitted frames per second, not panel refresh rate.
 
-LCD output supports the bundled GIF pairs and simple layouts with text, rectangles, bars and rings. Custom media, audio spectrum, game and music screens and older tile layouts cannot be sent to the LCD in this version. Existing drafts are retained.
+LCD output supports the bundled GIF pairs and simple layouts with text, rectangles, bars and rings. Audio spectrum, game and music screens and older tile layouts cannot be sent to the LCD in this version. Existing drafts are retained.
 
 Use 462 × 1920 or 1920 × 462, contain scaling, no effects, zero offset and dimming.
 
@@ -32,11 +32,18 @@ Choose a template explicitly to switch to its stock layout. Use **Apply to LCD**
 
 ## Background only
 
-Choose a bundled GIF in your profile and enable **Background only**.
+Choose an image or GIF in your profile and enable **Background only**.
 Apply the profile to the LCD to hide its layers. You can still edit them.
 Turn the option off and apply again to restore the overlays.
 
 Dimming affects the GIF. Text and readings keep their brightness.
-Without a GIF you can select a solid colour. Imported files are currently
-limited to the preview. Change the frame rate and JPEG settings for the
+Without a GIF you can select a solid colour. Change the frame rate and JPEG settings for the
 running display under **System**.
+
+## Personal media
+
+Drop one file into **Media** or choose **Import**. Pick Fit or Fill and drag the image in the preview to reposition it. Select **Apply to LCD**. GIF animations loop automatically. Static WebP files are converted to PNG on import. Reimport older WebP files for LCD output.
+
+Use GIF up to 4,194,304 pixels or PNG and JPEG up to 16,777,216 pixels. Each dimension is limited to 8192 pixels and the file to 64 MiB. Keep the imported copy in the library for restarts. On startup the renderer receives the image once over loopback. The installed service can continue playback when Studio closes.
+
+**Parameters** lists native display and sensor settings. The editor offers text, rectangles, bars and rings. Existing legacy fields stay in saved profiles. Animated WebP and video are unsupported.
