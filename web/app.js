@@ -113,6 +113,8 @@ function selectBackground(path) {
   p.C.background = path || ''
   if (stem) {
     Object.assign(p.C, {background_fit:'contain', background_offset_x:'0', background_offset_y:'0'})
+  } else if (importedImage(path)) {
+    Object.assign(p.C,{background_fit:'contain',background_position:'center',background_offset_x:'0',background_offset_y:'0'})
   } else {
     p.MediaOnly = false
   }
@@ -258,6 +260,7 @@ function oriented(source, to) {
   x.Other = {Layout:x.Layout, C}
   x.Layout = next.Layout
   x.C.orientation = to
+  if (!panelArt(x.C.background,to)) x.MediaOnly=false
   return x
 }
 function switchOrientation(to) {
@@ -402,6 +405,8 @@ const labels = {
   weather_city: 'Ort',
   background: 'Hintergrund',
   background_fit: 'Skalierung',
+  background_offset_x: 'X (px)',
+  background_offset_y: 'Y (px)',
   background_color: 'Hintergrundfarbe',
   background_dim: 'Abdunklung (%)',
   background_position: 'Position',
@@ -433,8 +438,8 @@ function cfg(a, k, raw = false) {
     v = p.C[k] ?? '',
     choices = f.c || []
   if (f.t === 'Multi' || (raw && ['layout', 'theme'].includes(k))) choices = []
-  if (!raw && k === 'layout') choices = ['custom', ...S.layouts]
-  if (k === 'background') choices = D.Media
+  if(k==='background' && !choices.length) choices=['']
+  if (k === 'background') choices = D.Media.filter(n=>panelArt(n,p.C.orientation))
   let h = helpText(k, f) || k
   let n = field(
     a,
@@ -446,7 +451,7 @@ function cfg(a, k, raw = false) {
       else if (x === '') delete p.C[k]
       else p.C[k] = x
       mark()
-      if (!raw && ['layout', 'background'].includes(k)) view()
+      if (k==='background') view()
     },
     k === 'orientation' ? ['portrait','landscape'] : choices.length ? ['', ...choices, ...(v ? [v] : [])] : [],
     f.t === 'Secret'
@@ -491,39 +496,47 @@ function logging(a) {
     },
     ['false', 'true'],
   )
-  cfg(g, 'perf_log')
-  note(
-    d,
-    tr('CSV ab Anwendung in StudioData/Logs · Performance-Log über Trofeo. Neue Profile starten mit beiden Schaltern aus.'),
-  )
+  note(d, say('Sensor-CSV ab Anwendung unter StudioData/Logs.', 'Sensor CSV files are saved in StudioData/Logs after applying.'))
 }
 function spectrumControl(parent) {
-  if (p.C.layout !== 'custom' || !elements().some(e => e.kind === 'spectrum')) return
-  const label = el('label', parent, null, 'audio-toggle')
-  const toggle = el('input', label)
-  toggle.id = 'show-spectrum'
-  toggle.type = 'checkbox'
-  toggle.checked = !!p.ShowSpectrum
-  el('span', label, tr('Audiospektrum anzeigen'))
-  toggle.onchange = () => {
-    if (!expertMode) remember()
-    p.ShowSpectrum = toggle.checked
+  if (!p.ShowSpectrum) return
+  btn(parent, say('Altes Spektrum deaktivieren','Disable legacy spectrum'), () => {
+    p.ShowSpectrum = false
     mark()
-  }
+    view()
+  })
+}
+const importedImage = n => !!n && !n.startsWith('BG/Atlas/') && /\.(png|jpe?g|gif)$/i.test(n)
+const panelArt = (n,o) => importedImage(n) || /^BG\/Atlas\/[^/]+\/(portrait|landscape)\.gif$/.test(n) && n.endsWith('/'+o+'.gif')
+const nativeParams = ['orientation','flip','background','background_color','background_dim','background_fit','background_position','background_offset_x','background_offset_y','lhm','lhm_url','lhm_interval']
+function activeParams(c) {
+  return nativeParams.filter(k => {
+    if (['background_fit','background_position','background_offset_x','background_offset_y'].includes(k)) return importedImage(c.background)
+    if (k==='background_color') return !c.background || importedImage(c.background)
+    if (k==='background_dim') return panelArt(c.background,c.orientation)
+    return true
+  })
 }
 function mediaControls(d) {
   cfg(d, 'background')
   const art = p.C.background || ''
-  const supported = /^BG\/Atlas\/[^/]+\/(portrait|landscape)\.gif$/.test(art) &&
-    art.endsWith('/' + p.C.orientation + '.gif')
-  if (art && !supported) {
-    note(d, tr('Nur Vorschau. Auf dem LCD sind derzeit die mitgelieferten GIFs und einfarbige Flächen verfügbar.'))
-    group(d, 'background_fit background_dim')
-  } else if (art) {
-    cfg(d, 'background_dim')
-  } else {
-    cfg(d, 'background_color')
-  }
+  const supported = panelArt(art,p.C.orientation)
+  if (importedImage(art)) {
+    const g=grid(d)
+    const fit=cfg(g,'background_fit')
+    const names={contain:say('Einpassen','Fit'),cover:say('Ausfüllen','Fill'),stretch:say('Strecken','Stretch'),original:'1:1'}
+    for(const o of fit.options) o.text=names[o.value]||o.text
+    cfg(g,'background_dim')
+    if(tab===2) {
+      note(d,say('Ziehe das Bild in der Vorschau, um es zu verschieben.','Drag the image in the preview to reposition it.'))
+      btn(row(d),say('Zentrieren','Centre'),()=>{
+        Object.assign(p.C,{background_position:'center',background_offset_x:'0',background_offset_y:'0'})
+        mark()
+      })
+    }
+  } else if (supported) cfg(d,'background_dim')
+  else if (!art) cfg(d,'background_color')
+  else note(d,say('Dieses Medium ist nur in der Vorschau verfügbar.','This file is preview-only.'))
   if (p.C.layout !== 'custom' || (!supported && !p.MediaOnly)) return
   const label = el('label', d, null, 'audio-toggle')
   const toggle = el('input', label)
@@ -539,11 +552,7 @@ function mediaControls(d) {
 }
 function home() {
   let d = card(tr('Display & Layout'))
-  group(d, 'layout orientation weather_city flip')
-  note(
-    d,
-    tr('Das Layout custom verwendet die Ebenen aus dem Editor. Uhrzeit und Ort liefert der Treiber.'),
-  )
+  group(d, 'orientation flip')
   d = card(tr('Hintergrund'))
   mediaControls(d)
   btn(row(d), tr('Medien durchsuchen →'), () => {
@@ -551,7 +560,6 @@ function home() {
     view()
   })
   if (p.ShowSpectrum) {
-    note(d, tr('Das Spektrum ist nur in der Vorschau sichtbar. Für die LCD-Ausgabe bitte ausschalten.'))
     spectrumControl(d)
   }
   logging(body)
@@ -562,19 +570,46 @@ function media() {
   let r = row(d),
     file = el('input', d)
   file.type = 'file'
-  file.accept = '.gif,.png,.jpg,.jpeg,.mp4,.webp,.bmp'
+  file.accept = '.gif,.png,.jpg,.jpeg,.webp'
   file.hidden = true
   btn(r, tr('＋ Importieren'), () => file.click(), 'primary')
-  file.onchange = async () => {
-    let f = file.files[0]
-    if (!f) return
-    let n = await api('upload?name=' + encodeURIComponent(f.name), {}, f)
-    D.Media.push(n)
-    selectBackground(n)
-    p.C.background_fit = 'contain'
-    mark()
-    view()
+  const zone=el('div',d,say('Bild oder GIF hier ablegen','Drop an image or GIF here'))
+  zone.style.cssText='padding:20px;margin-top:12px;border:1px dashed #538497;border-radius:10px;text-align:center'
+  let busy=false
+  async function load(f) {
+    if (!f || busy) return
+    busy=true
+    const draft=p
+    try {
+      if(f.size>64*1024*1024 || !/\.(png|jpe?g|gif|webp)$/i.test(f.name)) throw Error(say('GIF, PNG, JPEG oder WebP bis 64 MiB wählen.','Choose GIF, PNG, JPEG or WebP up to 64 MiB.'))
+      let name=f.name
+      if (/\.webp$/i.test(name)) {
+        const h=new Uint8Array(await f.slice(0,32).arrayBuffer())
+        if(String.fromCharCode(...h.slice(12,16))==='VP8X' && (h[20]&2)) throw Error(say('Für Animationen bitte GIF verwenden.','For animation use GIF.'))
+        const bmp=await createImageBitmap(f)
+        try {
+          if(bmp.width*bmp.height>16777216||Math.max(bmp.width,bmp.height)>8192)throw Error('WebP max. 16 MP / 8192 px')
+          const canvas=document.createElement('canvas')
+          canvas.width=bmp.width;canvas.height=bmp.height
+          canvas.getContext('2d').drawImage(bmp,0,0)
+          f=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+          if(!f||f.size>64*1024*1024)throw Error('PNG max. 64 MiB')
+          name=name.replace(/\.webp$/i,'.png')
+        } finally {bmp.close()}
+      }
+      const n = await api('upload?name=' + encodeURIComponent(name), {}, f)
+      if(!D.Media.includes(n))D.Media.push(n)
+      if(p!==draft)return
+      selectBackground(n)
+      mark()
+      view()
+    } catch(e){msg(e.message,true)}
+    finally {busy=false;file.value=''}
   }
+  file.onchange=()=>load(file.files[0])
+  zone.ondragover=e=>{e.preventDefault();zone.style.borderColor='#39ddeb'}
+  zone.ondragleave=()=>{zone.style.borderColor='#538497'}
+  zone.ondrop=e=>{e.preventDefault();zone.ondragleave();load(e.dataTransfer.files[0])}
   btn(r, tr('Zufälliges Mood-GIF'), () => {
     let l = D.Media.filter(
       (x) => /^BG\/Mood\/.*\.gif$/i.test(x) && x !== p.C.background,
@@ -591,7 +626,7 @@ function media() {
   })
   note(
     d,
-    tr('Importierte Medien findest du unter BG/Studio. Klicke auf ein Motiv für die Vorschau.'),
+    say('GIF bis 4 MP, PNG und JPEG bis 16 MP. Statische WebP-Dateien werden beim Import als PNG gespeichert.','GIF up to 4 MP, PNG and JPEG up to 16 MP. Static WebP files are saved as PNG on import.'),
   )
   if (!D.Media.length)
     note(
@@ -604,7 +639,7 @@ function media() {
   function list() {
     g.replaceChildren()
     D.Media.filter((n) =>
-      n.toLowerCase().includes(search.value.toLowerCase()),
+      panelArt(n,p.C.orientation) && n.toLowerCase().includes(search.value.toLowerCase()),
     ).forEach((n) => {
       let b = btn(
         g,
@@ -873,8 +908,7 @@ function sensors() {
   logging(body)
 }
 function params() {
-  const hidden = new Set(['lhm_cpu_fan','lhm_case_fan','lhm_pump','fps_monitor','music_screen','gaming_screen','pixel_game','background_effect','performance_max_fps','performance_sensor_interval_ms'])
-  const parameters = Object.entries(S.fields).filter(([k])=>!hidden.has(k) && !/^(performance_spectrum|spectrum|music_|gaming_|pixel_game|layout_spectrum)/.test(k))
+  const parameters = activeParams(p.C).map(k=>[k,S.fields[k]]).filter(([,f])=>f)
   let d = card('Trofeo Studio · ' + parameters.length + tr(' Felder'))
   note(d, tr('Bildrate und JPEG-Qualität stellst du unter System ein. Zugangsdaten stehen lokal im Klartext.'))
   let input = el('input', d, null, 'wide')
@@ -900,47 +934,6 @@ function params() {
   }
   input.oninput = list
   list()
-  let b = fold(body, tr('Expertenmodus · alle Schlüssel als Text'))
-  let text = el('textarea', b)
-  text.rows = 16
-  b.ontoggle = () => {
-    if (b.open && !rawBad)
-      text.value = Object.entries(D.DB.Defaults?.[p.C.lhm_url] && !p.LocalActivation ? {...p.C,lhm:"true"} : p.C)
-        .map(([k, v]) => k + ' = ' + v)
-        .join('\n')
-  }
-  let err = note(b, '')
-  text.oninput = () => {
-    let c = Object.create(null)
-    rawBad = false
-    for (let line of text.value.split('\n')) {
-      if (!line.trim() || line.trim().startsWith('#')) continue
-      let m = line.match(/^\s*(\w+)\s*=\s*(.*)$/)
-      if (!m || m[1] in c || m[1] === '__proto__') {
-        rawBad = true
-        break
-      }
-      c[m[1]] = m[2].trim()
-    }
-    if (!rawBad) {
-      if (c.orientation !== p.C.orientation) {
-        if (['landscape','portrait'].includes(c.orientation)) return switchOrientation(c.orientation)
-        rawBad = true
-      } else {
-        const inherited = D.DB.Defaults?.[p.C.lhm_url] && !p.LocalActivation
-        if (inherited && c.lhm === 'true') {
-          if (p.C.lhm == null) delete c.lhm
-          else c.lhm = p.C.lhm
-        } else if (inherited && c.lhm === 'false') p.LocalActivation = true
-        p.C = c
-        list()
-      }
-    }
-    err.textContent = rawBad
-      ? tr('Ausrichtung, Gleichheitszeichen und doppelte Schlüssel prüfen')
-      : tr('Übernommen')
-    mark()
-  }
 }
 function checks() {
   let d = card(tr('Profilprüfung'))

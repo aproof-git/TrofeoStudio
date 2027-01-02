@@ -60,6 +60,14 @@ jobs:
         working-directory: display
         run: cargo +1.91.1 test --locked --release
       - run: cargo +1.91.1 build --locked --release --manifest-path display/Cargo.toml
+      - name: Test native media bridge
+        shell: bash
+        run: |
+          export PULSE_MEDIA_TEST_BIN="$GITHUB_WORKSPACE/display/target/release/trofeo-display"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            export PULSE_MEDIA_TEST_BIN="$(cygpath -w "$GITHUB_WORKSPACE/display/target/release/trofeo-display.exe")"
+          fi
+          go test -count=1 -v -run '^TestPersonalLibrary$' .
       - run: bash linux/build.sh
       - run: xvfb-run -a python3 tools/desktop_smoke.py dist/TrofeoStudio/trofeo-studio
       - run: python3 tools/ci_package.py linux
@@ -74,7 +82,7 @@ jobs:
           compression-level: 0
       - run: python3 installer/test_install.py dist/TrofeoStudio
       - name: Test Pulse installed upgrade on Linux
-        if: github.event_name == 'pull_request' && github.base_ref == 'maintenance/1.8' && contains(github.head_ref, 'update') && runner.environment == 'github-hosted'
+        if: github.event_name == 'pull_request' && github.base_ref == 'maintenance/1.8' && runner.environment == 'github-hosted'
         timeout-minutes: 14
         env:
           GH_TOKEN: ${{ github.token }}
@@ -117,6 +125,14 @@ jobs:
         working-directory: display
         run: cargo +1.91.1 test --locked --release
       - run: cargo +1.91.1 build --locked --release --manifest-path display/Cargo.toml
+      - name: Test native media bridge
+        shell: bash
+        run: |
+          export PULSE_MEDIA_TEST_BIN="$GITHUB_WORKSPACE/display/target/release/trofeo-display"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            export PULSE_MEDIA_TEST_BIN="$(cygpath -w "$GITHUB_WORKSPACE/display/target/release/trofeo-display.exe")"
+          fi
+          go test -count=1 -v -run '^TestPersonalLibrary$' .
       - shell: pwsh
         run: |
           $hash = ""
@@ -143,14 +159,14 @@ jobs:
           retention-days: 14
           compression-level: 0
       - name: Test Pulse portable upgrade and restore
-        if: github.event_name == 'pull_request' && github.base_ref == 'maintenance/1.8' && contains(github.head_ref, 'update')
+        if: github.event_name == 'pull_request' && github.base_ref == 'maintenance/1.8'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python tools/pulse_package_check.py
       - run: ./installer/build.ps1
       - run: ./installer/smoke.ps1
       - name: Test Pulse installed upgrade on Windows
-        if: github.event_name == 'pull_request' && github.base_ref == 'maintenance/1.8' && contains(github.head_ref, 'update') && runner.environment == 'github-hosted'
+        if: github.event_name == 'pull_request' && github.base_ref == 'maintenance/1.8' && runner.environment == 'github-hosted'
         timeout-minutes: 14
         env:
           GH_TOKEN: ${{ github.token }}
