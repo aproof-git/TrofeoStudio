@@ -107,15 +107,8 @@ with sync_playwright() as pw:
         f("#media-only").uncheck()
         assert page.evaluate("p.Layout") == layout
         page.evaluate("choose(D.DB.Profiles[18], 1)")
-        bars = f("#layers [data-kind=spectrum]")
-        assert not f("#show-spectrum").is_checked() and bars.count() == 0
-        f("#show-spectrum").check()
-        assert bars.count() > 0
-        f("#orientation").select_option("landscape")
-        assert f("#show-spectrum").is_checked() and bars.count() > 0
-        f("#show-spectrum").uncheck()
-        f("#orientation").select_option("portrait")
-        assert bars.count() == 0
+        assert f("#show-spectrum").count() == 0
+        assert f("#layers [data-kind=spectrum]").count() == 0
         page.evaluate("choose(D.DB.Profiles[18])")
         before = page.evaluate("JSON.stringify(p)")
         f("#ui-language").select_option("en")
@@ -264,6 +257,8 @@ with sync_playwright() as pw:
         page.locator("#work").evaluate("n=>n.scrollTop=0")
         click("Parameter")
         page.get_by_placeholder("Parameter oder Beschreibung suchen …").fill("background")
+        assert not page.locator("#body textarea").count()
+        assert page.evaluate("activeParams(p.C).every(k=>!/pihole|effect|spectrum|music|gaming/i.test(k))")
         shot("parameters")
         click("Prüfung")
         click("Alle prüfen")

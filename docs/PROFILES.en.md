@@ -18,7 +18,7 @@ The seven Classic designs appear only under **Templates → Classic templates**.
 | Cooling | Pump, radiator, rear and top fan speeds |
 | Neon | CPU clock and CPU/GPU power |
 
-Choose an Atlas design under **Profile → Background** or **Media**. Studio selects the matching orientation and fills the other view if its background is empty. Existing choices are preserved. In Pulse, custom media appear only in the preview. If an edited older profile hides the image, check the first layer in the editor for a full-screen rectangle.
+Choose an Atlas design under **Profile → Background** or **Media**. Studio selects the matching orientation and fills the other view if its background is empty. Existing choices are preserved. Import personal images and GIFs under **Media**. If an edited older profile hides the image, check the first layer in the editor for a full-screen rectangle.
 
 You can archive a personal profile individually. The active profile and last visible profile are protected. To archive an active profile, apply another one to the LCD first.
 
