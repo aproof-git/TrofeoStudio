@@ -23,3 +23,9 @@ Ein fehlender Messwert erscheint als Strich. Bei einem Konflikt prüfe andere LC
 Studio setzt beim nächsten Start die letzte Ausgabe fort. Ein manueller Stopp bleibt gespeichert. Bei portabler Nutzung kann Studio dafür im Hintergrund bleiben.
 
 [Installation](INSTALL.md) · [Linux](Linux.md)
+
+## Laufende Ausgabe aktualisieren
+
+Unter **System → Native Displaysteuerung** ist bei laufender Ausgabe **Aktuelle Ausgabe** ausgewählt. **Ausgabe aktualisieren** übernimmt Bildrate und JPEG-Farbunterabtastung. Das LCD behält Layout, Hintergrund, Ausrichtung, Drehung und Sensorzuordnung auch dann, wenn im Editor ein anderes Profil geöffnet ist.
+
+Wähle eine Vorlage ausdrücklich aus, um zur Standardansicht dieser Vorlage zu wechseln. Um ein bearbeitetes Profil oder eine andere Profilausrichtung zu übertragen, verwende **Auf LCD anwenden**.
